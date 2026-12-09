@@ -16,6 +16,7 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.1",
     "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.65.2",
     "@types/react": "^19.3.3",
