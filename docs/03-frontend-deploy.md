@@ -30,7 +30,7 @@ npm run dev
 4. Environment variables (Production และ Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 5. กด Deploy แล้วจดโดเมน เช่น `https://<project>.pages.dev`
 
-ไฟล์ `public/_redirects` ทำให้เปิดลิงก์ตรงหรือกดรีเฟรชหน้าใดก็ได้ และ `public/_headers` ใส่ security headers ให้
+ไฟล์ `wrangler.jsonc` ตั้งค่า `not_found_handling: "single-page-application"` ทำให้เปิดลิงก์ตรงหรือกดรีเฟรชหน้าใดก็ได้ และ `public/_headers` ใส่ security headers ให้
 
 ## หลัง Deploy
 1. Supabase → Authentication → URL Configuration: ตั้ง Site URL เป็นโดเมน Cloudflare Pages
