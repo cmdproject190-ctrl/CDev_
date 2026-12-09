@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { Category, Profile, SystemSetting } from '../types/database';
-import { listCategories, listMembers, listSettings } from '../services/lookups';
+import type { CaseFunction, CaseModule, Category, Profile, SystemSetting } from '../types/database';
+import { listCategories, listFunctions, listMembers, listModules, listSettings } from '../services/lookups';
 
 export interface AppSettings {
   organization_name: string;
@@ -14,6 +14,10 @@ const DEFAULTS: AppSettings = { organization_name: 'ລະບົບຈັດກ�
 interface Lookups {
   categories: Category[];
   activeCategories: Category[];
+  modules: CaseModule[];
+  functions: CaseFunction[];
+  moduleName: (id: string | null | undefined) => string;
+  functionName: (id: string | null | undefined) => string;
   members: Profile[];
   activeMembers: Profile[];
   settings: AppSettings;
@@ -41,14 +45,18 @@ function toSettings(rows: SystemSetting[]): AppSettings {
 export function LookupsProvider({ children }: { children: ReactNode }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [members, setMembers] = useState<Profile[]>([]);
+  const [modules, setModules] = useState<CaseModule[]>([]);
+  const [functions, setFunctions] = useState<CaseFunction[]>([]);
   const [rawSettings, setRawSettings] = useState<SystemSetting[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
   const reload = useCallback(async () => {
     try {
-      const [c, m, s] = await Promise.all([listCategories(), listMembers(), listSettings()]);
+      const [c, m, s, mods, fns] = await Promise.all([listCategories(), listMembers(), listSettings(), listModules(), listFunctions()]);
       setCategories(c);
+      setModules(mods);
+      setFunctions(fns);
       setMembers(m);
       setRawSettings(s);
       setError(null);
@@ -63,9 +71,15 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Lookups>(() => {
     const byId = new Map(members.map((m) => [m.id, m.full_name]));
+    const modById = new Map(modules.map((m) => [m.id, m.name]));
+    const fnById = new Map(functions.map((f) => [f.id, f.name]));
     return {
       categories,
       activeCategories: categories.filter((c) => c.is_active),
+      modules,
+      functions,
+      moduleName: (id) => (id ? modById.get(id) ?? 'Module ທີ່ຖືກລຶບ' : '-'),
+      functionName: (id) => (id ? fnById.get(id) ?? 'Function ທີ່ຖືກລຶບ' : '-'),
       members,
       activeMembers: members.filter((m) => m.is_active),
       settings: toSettings(rawSettings),
@@ -75,7 +89,7 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
       reload,
       memberName: (id) => (id ? byId.get(id) ?? 'ຜູ້ໃຊ້ທີ່ຖືກລຶບ' : '-'),
     };
-  }, [categories, members, rawSettings, loading, error, reload]);
+  }, [categories, members, modules, functions, rawSettings, loading, error, reload]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

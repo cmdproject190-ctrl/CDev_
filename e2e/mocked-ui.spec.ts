@@ -20,6 +20,16 @@ const categories = [
   { id: CAT[1], name: 'ซอฟต์แวร์', description: null, is_active: true, created_at: now },
   { id: CAT[2], name: 'เครือข่าย', description: null, is_active: true, created_at: now },
 ];
+const MOD = ['30000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000002'];
+const modules = [
+  { id: MOD[0], name: 'Accounting', sort_order: 1, is_active: true, created_at: now },
+  { id: MOD[1], name: 'Budget', sort_order: 2, is_active: true, created_at: now },
+];
+const functions = [
+  { id: '40000000-0000-4000-8000-000000000001', module_id: MOD[0], name: 'Customers › Invoices', sort_order: 1, is_active: true, created_at: now },
+  { id: '40000000-0000-4000-8000-000000000002', module_id: MOD[0], name: 'General Ledger › Journal Vouchers', sort_order: 2, is_active: true, created_at: now },
+  { id: '40000000-0000-4000-8000-000000000003', module_id: MOD[1], name: 'Planning › OPEX', sort_order: 1, is_active: true, created_at: now },
+];
 const statuses = ['new', 'pending', 'in_progress', 'resolved', 'closed', 'rejected', 'in_progress', 'new'];
 const cases = statuses.map((status, i) => ({
   id: `20000000-0000-4000-8000-00000000000${i + 1}`,
@@ -85,6 +95,8 @@ async function mockSupabase(page: Page, me: string) {
       return send(id ? profiles.filter((p) => `eq.${p.id}` === id) : profiles);
     }
     if (path === '/rest/v1/case_categories') return send(categories);
+    if (path === '/rest/v1/case_modules') return send(modules);
+    if (path === '/rest/v1/case_functions') return send(functions);
     if (path === '/rest/v1/system_settings') return send([{ id: 's1', setting_key: 'organization_name', setting_value: 'สำนักงานตัวอย่าง', updated_at: now, updated_by: ADMIN }]);
     if (path === '/rest/v1/rpc/dashboard_summary') return send(summary);
     if (path === '/rest/v1/cases_report') return send(cases, cases.length);
@@ -139,4 +151,28 @@ test('create form validates before saving', async ({ page }, info) => {
   await expect(page.getByText('ຫົວຂໍ້ເລື່ອງຕ້ອງມີຢ່າງໜ້ອຍ 3 ຕົວອັກສອນ')).toBeVisible();
   await expect(page.getByText('ກະລຸນາເລືອກປະເພດເຄສ')).toBeVisible();
   await page.screenshot({ path: `test-results/create-${info.project.name}.png`, fullPage: true });
+});
+
+test('module/function search box filters across modules and fills both fields', async ({ page }, info) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases/new');
+  const box = page.getByRole('combobox', { name: 'Module / Function' });
+  await box.click();
+  const options = page.getByRole('listbox', { name: 'Module / Function' }).getByRole('option');
+  await expect(options).toHaveCount(3);
+  await page.screenshot({ path: `test-results/picker-open-${info.project.name}.png` });
+  await box.fill('journal');
+  await expect(options).toHaveText(['General Ledger › Journal Vouchers']);
+  await box.press('Enter');
+  await expect(box).toHaveValue('Accounting › General Ledger › Journal Vouchers');
+  await box.click();
+  await box.fill('opex');
+  await options.first().click();
+  await expect(box).toHaveValue('Budget › Planning › OPEX');
+  await box.fill('ไม่มีแน่นอน');
+  await expect(page.getByText('ບໍ່ພົບລາຍການ')).toBeVisible();
+  await box.press('Escape');
+  await expect(box).toHaveValue('Budget › Planning › OPEX');
+  await page.getByRole('button', { name: 'ລ້າງ Module / Function' }).click();
+  await expect(box).toHaveValue('');
 });

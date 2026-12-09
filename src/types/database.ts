@@ -29,6 +29,23 @@ export interface Category {
   created_at: string;
 }
 
+export interface CaseModule {
+  id: string;
+  name: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface CaseFunction {
+  id: string;
+  module_id: string;
+  name: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+}
+
 export interface CaseRow {
   id: string;
   case_number: string;
@@ -36,6 +53,8 @@ export interface CaseRow {
   title: string;
   description: string | null;
   category_id: string;
+  module_id: string | null;
+  function_id: string | null;
   reporter_name: string;
   department: string | null;
   priority: Priority;
@@ -80,6 +99,10 @@ export interface CaseReportRow {
   updated_at: string;
   category_id: string;
   assigned_to: string | null;
+  module_name: string | null;
+  function_name: string | null;
+  module_id: string | null;
+  function_id: string | null;
 }
 
 export interface CaseHistoryRow {

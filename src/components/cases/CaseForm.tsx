@@ -3,6 +3,7 @@ import { useLookups } from '../../contexts/LookupsContext';
 import { PRIORITIES, PRIORITY_LABEL, STATUSES, STATUS_LABEL } from '../../utils/labels';
 import type { CaseFormValues, FormErrors } from '../../utils/validation';
 import { FormField } from '../ui/FormField';
+import { FunctionPicker } from './FunctionPicker';
 
 interface Props {
   values: CaseFormValues;
@@ -13,11 +14,14 @@ interface Props {
   mode: 'create' | 'edit';
   /** ประเภทเดิมของเคสที่อาจถูกปิดใช้งานไปแล้ว */
   currentCategoryId?: string;
+  /** Module / Function เดิมของเคสที่อาจถูกปิดใช้งานไปแล้ว */
+  currentModuleId?: string | null;
+  currentFunctionId?: string | null;
   disabled?: boolean;
   extra?: ReactNode;
 }
 
-export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCategoryId, disabled, extra }: Props) {
+export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCategoryId, currentModuleId, currentFunctionId, disabled, extra }: Props) {
   const { categories, activeMembers } = useLookups();
   const catOptions = categories.filter((c) => c.is_active || c.id === currentCategoryId);
   const field = (k: keyof CaseFormValues) => ({
@@ -66,6 +70,15 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
           <select className={cls('priority', 'form-select')} {...field('priority')}>
             {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
           </select>
+        </FormField>
+      </div>
+
+      <div className="col-12">
+        <FormField label="Module / Function" htmlFor="f-function" error={errors.function_id ?? errors.module_id}
+          hint="ພິມຊື່ເມນູ ຫຼື ຊື່ Module ເພື່ອຄົ້ນຫາ (ບໍ່ບັງຄັບ)">
+          <FunctionPicker id="f-function" moduleId={values.module_id} functionId={values.function_id}
+            currentModuleId={currentModuleId} currentFunctionId={currentFunctionId} disabled={disabled}
+            invalid={!!(errors.function_id || errors.module_id)} onChange={onChange} />
         </FormField>
       </div>
 

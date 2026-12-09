@@ -19,7 +19,7 @@ export function CaseCreatePage() {
   const navigate = useNavigate();
   const today = todayBangkok();
   const [values, setValues] = useState<CaseFormValues>(() => ({
-    received_date: today, title: '', category_id: '', reporter_name: '', department: '', description: '',
+    received_date: today, title: '', category_id: '', module_id: '', function_id: '', reporter_name: '', department: '', description: '',
     priority: 'medium', status: 'new', assigned_to: '', resolution: '',
     due_date: settings.default_due_days > 0 ? addDays(today, settings.default_due_days) : '', note: '',
   }));

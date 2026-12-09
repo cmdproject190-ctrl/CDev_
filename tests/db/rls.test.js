@@ -250,3 +250,45 @@ test('service_role has table privileges needed by Edge Functions', async () => {
   });
   assert.ok(rows.length >= 4);
 });
+
+test('modules/functions: seeded from PDF, staff read-only, function must match module', async () => {
+  const counts = await q(db, `select (select count(*)::int from case_modules) m, (select count(*)::int from case_functions) f`);
+  assert.deepEqual(counts[0], { m: 8, f: 119 });
+  assert.deepEqual((await q(db, 'select name from case_modules order by sort_order')).map((r) => r.name),
+    ['Assets', 'Secretary', 'Accounting', 'Budget', 'Purchase', 'Finance', 'Expenses', 'Settings']);
+  const acc = await q(db, `select m.id, count(f.*)::int n from case_modules m join case_functions f on f.module_id = m.id
+                           where m.name = 'Accounting' group by m.id`);
+  assert.equal(acc[0].n, 46);
+  const accFn = (await q(db, `select id from case_functions where module_id = $1 limit 1`, [acc[0].id]))[0].id;
+  const salesId = (await q(db, `select id from case_modules where name = 'Budget'`))[0].id;
+
+  // staff เห็นแต่แก้ไม่ได้
+  assert.equal((await as(db, s1, (tx) => q(tx, 'select * from case_functions'))).length, 119);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`insert into case_modules (name) values ('X')`)), /row-level security/);
+  assert.equal((await as(db, s1, (tx) => q(tx, `update case_functions set name = 'x' where id = $1 returning id`, [accFn]))).length, 0);
+  assert.equal((await as(db, s3inactive, (tx) => q(tx, 'select * from case_modules'))).length, 0);
+
+  // เคสไม่บังคับ, ถ้าเลือกต้องตรงกัน
+  const c = await as(db, s1, (tx) => newCase(tx));
+  assert.equal(c.module_id, null);
+  const ok = await as(db, s1, (tx) => q(tx, `update cases set module_id = $2, function_id = $3 where id = $1 returning module_id`, [c.id, acc[0].id, accFn]));
+  assert.equal(ok[0].module_id, acc[0].id);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`update cases set module_id = $2 where id = $1`, [c.id, salesId])), /cases_function_fkey/);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`update cases set module_id = null where id = $1`, [c.id])), /cases_function_needs_module/);
+
+  const r = await as(db, s2, (tx) => q(tx, 'select module_name, function_name from cases_report where id = $1', [c.id]));
+  assert.equal(r[0].module_name, 'Accounting');
+  assert.ok(r[0].function_name);
+
+  // ปิดใช้งานแล้วเลือกใหม่ไม่ได้ แต่เคสเดิมยังแก้ field อื่นได้
+  await as(db, admin, (tx) => tx.query(`update case_modules set is_active = false where id = $1`, [salesId]));
+  await assert.rejects(as(db, s1, (tx) => tx.query(`update cases set module_id = $2, function_id = null where id = $1`, [c.id, salesId])), /module must be active/);
+  await as(db, admin, (tx) => tx.query(`update case_modules set is_active = false where id = $1`, [acc[0].id]));
+  await as(db, s1, (tx) => tx.query(`update cases set title = 'แก้หัวข้อ' where id = $1`, [c.id]));
+  await as(db, admin, (tx) => tx.query(`update case_modules set is_active = true where id in ($1, $2)`, [salesId, acc[0].id]));
+
+  // ลบ module ที่มีเคสใช้ไม่ได้; ประวัติบันทึกการเปลี่ยน module_id
+  await assert.rejects(as(db, admin, (tx) => tx.query(`delete from case_modules where id = $1`, [acc[0].id])), /foreign key/);
+  const h = await q(db, `select new_value from case_history where case_id = $1 and action = 'updated'`, [c.id]);
+  assert.ok(h.some((x) => x.new_value.module_id === acc[0].id));
+});

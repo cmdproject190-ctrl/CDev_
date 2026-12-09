@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function CaseFilters({ value, onChange }: Props) {
-  const { categories, members } = useLookups();
+  const { categories, members, modules } = useLookups();
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
   const active = Object.entries(value).some(([k, v]) => k !== 'q' && !!v);
 
@@ -38,6 +38,10 @@ export function CaseFilters({ value, onChange }: Props) {
         <select className="form-select form-select-sm" aria-label="ປະເພດເຄສ" value={value.categoryId ?? ''} onChange={(e) => set({ categoryId: e.target.value })}>
           <option value="">ທຸກປະເພດ</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select className="form-select form-select-sm" aria-label="Module" value={value.moduleId ?? ''} onChange={(e) => set({ moduleId: e.target.value })}>
+          <option value="">ທຸກ Module</option>
+          {modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
         <select className="form-select form-select-sm" aria-label="ຜູ້ຮັບຜິດຊອບ" value={value.assignedTo ?? ''} onChange={(e) => set({ assignedTo: e.target.value })}>
           <option value="">ຜູ້ຮັບຜິດຊອບທັງໝົດ</option>

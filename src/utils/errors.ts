@@ -19,6 +19,11 @@ export function toThaiError(err: unknown): string {
   if (m.includes('email already registered')) return 'ອີເມວນີ້ມີບັນຊີຢູ່ແລ້ວ';
   if (m.includes('admin only')) return 'ສະເພາະຜູ້ດູແລລະບົບເທົ່ານັ້ນ';
   if (m.includes('assignee must be an active member')) return 'ຜູ້ຮັບຜິດຊອບຕ້ອງເປັນສະມາຊິກທີ່ໃຊ້ງານຢູ່';
+  if (m.includes('update or delete on table') && (m.includes('case_modules') || m.includes('case_functions'))) return 'ລຶບບໍ່ໄດ້ເພາະມີເຄສໃຊ້ຢູ່ ໃຫ້ປິດໃຊ້ງານແທນ';
+  if (m.includes('module must be active')) return 'Module ນີ້ຖືກປິດໃຊ້ງານແລ້ວ ກະລຸນາເລືອກ Module ອື່ນ';
+  if (m.includes('function must be active')) return 'Function ນີ້ຖືກປິດໃຊ້ງານແລ້ວ ກະລຸນາເລືອກ Function ອື່ນ';
+  if (m.includes('cases_function_fkey') || m.includes('cases_function_needs_module')) return 'Function ທີ່ເລືອກບໍ່ຢູ່ໃນ Module ນີ້';
+  if (m.includes('case_modules_name_key') || m.includes('case_functions_name_key')) return 'ມີຊື່ນີ້ຢູ່ແລ້ວ';
   if (m.includes('category must be active')) return 'ປະເພດເຄສນີ້ຖືກປິດໃຊ້ງານແລ້ວ ກະລຸນາເລືອກປະເພດອື່ນ';
   if (m.includes('cases_due_after_received')) return 'ວັນທີກຳນົດສຳເລັດຕ້ອງບໍ່ກ່ອນວັນທີຮັບເລື່ອງ';
   if (m.includes('case_categories_name_key') || (m.includes('duplicate key') && m.includes('categor'))) return 'ມີປະເພດເຄສຊື່ນີ້ຢູ່ແລ້ວ';
