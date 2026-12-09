@@ -11,7 +11,7 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: false,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:5173', locale: 'th-TH', timezoneId: 'Asia/Bangkok', trace: 'retain-on-failure' },
+  use: { baseURL: 'http://localhost:5173', locale: 'lo-LA', timezoneId: 'Asia/Vientiane', trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /smoke|mocked/ },

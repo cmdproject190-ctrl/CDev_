@@ -16,20 +16,20 @@ export function Pagination({ page, pageSize, total, onPage, onPageSize }: Props)
   return (
     <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3">
       <div className="text-secondary small">
-        แสดง {formatNumber(from)}–{formatNumber(to)} จาก {formatNumber(total)} รายการ
+        ສະແດງ {formatNumber(from)}–{formatNumber(to)} ຈາກ {formatNumber(total)} ລາຍການ
       </div>
       <div className="d-flex align-items-center gap-2">
         {onPageSize && (
-          <select className="form-select form-select-sm w-auto" value={pageSize} aria-label="จำนวนต่อหน้า"
+          <select className="form-select form-select-sm w-auto" value={pageSize} aria-label="ຈຳນວນຕໍ່ໜ້າ"
             onChange={(e) => onPageSize(Number(e.target.value))}>
-            {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n} / หน้า</option>)}
+            {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n} / ໜ້າ</option>)}
           </select>
         )}
-        <button type="button" className="btn btn-sm btn-outline-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="หน้าก่อน">
+        <button type="button" className="btn btn-sm btn-outline-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="ໜ້າກ່ອນ">
           <ChevronLeft size={16} />
         </button>
-        <span className="small text-nowrap">หน้า {page} / {pages}</span>
-        <button type="button" className="btn btn-sm btn-outline-secondary" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="หน้าถัดไป">
+        <span className="small text-nowrap">ໜ້າ {page} / {pages}</span>
+        <button type="button" className="btn btn-sm btn-outline-secondary" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="ໜ້າຖັດໄປ">
           <ChevronRight size={16} />
         </button>
       </div>

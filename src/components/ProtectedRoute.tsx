@@ -9,11 +9,11 @@ export function ProtectedRoute() {
     return (
       <div className="vh-100 d-grid align-content-center">
         <ErrorState error={profileError} onRetry={() => void refreshProfile()} />
-        <div className="text-center"><button type="button" className="btn btn-link" onClick={() => void signOut()}>ออกจากระบบ</button></div>
+        <div className="text-center"><button type="button" className="btn btn-link" onClick={() => void signOut()}>ອອກຈາກລະບົບ</button></div>
       </div>
     );
   }
-  if (loading || (session && !profile)) return <div className="vh-100 d-grid"><LoadingState label="กำลังตรวจสอบการเข้าสู่ระบบ..." /></div>;
+  if (loading || (session && !profile)) return <div className="vh-100 d-grid"><LoadingState label="ກຳລັງກວດສອບການເຂົ້າສູ່ລະບົບ..." /></div>;
   if (!session || !profile) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return <Outlet />;
 }

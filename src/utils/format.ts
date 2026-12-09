@@ -1,12 +1,32 @@
-const TZ = 'Asia/Bangkok';
+const TZ = 'Asia/Vientiane';
 
-const dateFmt = new Intl.DateTimeFormat('th-TH', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' });
-const dateTimeFmt = new Intl.DateTimeFormat('th-TH', {
-  timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+const LAO_MONTHS = [
+  'ມ.ກ.', 'ກ.ພ.', 'ມີ.ນ.', 'ມ.ສ.', 'ພ.ພ.', 'ມິ.ຖ.',
+  'ກ.ລ.', 'ສ.ຫ.', 'ກ.ຍ.', 'ຕ.ລ.', 'ພ.ຈ.', 'ທ.ວ.',
+];
+
+const numFmt = new Intl.NumberFormat('en-US');
+
+const partsFmt = new Intl.DateTimeFormat('en-GB', {
+  timeZone: TZ,
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
 });
-const monthFmt = new Intl.DateTimeFormat('th-TH', { timeZone: 'UTC', month: 'short', year: '2-digit' });
-const dayFmt = new Intl.DateTimeFormat('th-TH', { timeZone: 'UTC', day: 'numeric', month: 'short' });
-const numFmt = new Intl.NumberFormat('th-TH');
+
+function getTzParts(date: Date) {
+  const m = new Map(partsFmt.formatToParts(date).map((p) => [p.type, p.value]));
+  return {
+    year: Number(m.get('year')),
+    month: Number(m.get('month')),
+    day: Number(m.get('day')),
+    hour: m.get('hour') ?? '00',
+    minute: m.get('minute') ?? '00',
+  };
+}
 
 /** 'YYYY-MM-DD' (date only, ไม่มีเขตเวลา) -> Date ที่เวลาเที่ยงวัน UTC เพื่อไม่ให้วันเลื่อน */
 function parseDateOnly(d: string): Date {
@@ -15,17 +35,26 @@ function parseDateOnly(d: string): Date {
 
 export function formatDate(d: string | null | undefined): string {
   if (!d) return '-';
-  return dateFmt.format(d.length <= 10 ? parseDateOnly(d) : new Date(d));
+  if (d.length <= 10) {
+    const [y, m, day] = d.split('-').map(Number);
+    return `${day} ${LAO_MONTHS[m - 1] ?? m} ${y}`;
+  }
+  const p = getTzParts(new Date(d));
+  return `${p.day} ${LAO_MONTHS[p.month - 1] ?? p.month} ${p.year}`;
 }
 
 export function formatDateTime(d: string | null | undefined): string {
   if (!d) return '-';
-  return dateTimeFmt.format(new Date(d));
+  const p = getTzParts(new Date(d));
+  return `${p.day} ${LAO_MONTHS[p.month - 1] ?? p.month} ${p.year} ${p.hour}:${p.minute}`;
 }
 
 export function formatPeriod(d: string, bucket: 'day' | 'week' | 'month'): string {
   const date = parseDateOnly(d);
-  return bucket === 'month' ? monthFmt.format(date) : dayFmt.format(date);
+  const y = date.getUTCFullYear();
+  const m = date.getUTCMonth();
+  const day = date.getUTCDate();
+  return bucket === 'month' ? `${LAO_MONTHS[m]} ${String(y).slice(-2)}` : `${day} ${LAO_MONTHS[m]}`;
 }
 
 export function formatNumber(n: number): string {

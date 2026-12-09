@@ -26,29 +26,29 @@ export function HistoryPage() {
 
   return (
     <>
-      <PageHeader title="ประวัติการดำเนินงาน" subtitle="บันทึกทุกการเปลี่ยนแปลงของทุกเคส แก้ไขหรือลบย้อนหลังไม่ได้"
+      <PageHeader title="ປະຫວັດການດຳເນີນງານ" subtitle="ບັນທຶກທຸກການປ່ຽນແປງຂອງທຸກເຄສ ແກ້ໄຂ ຫຼື ລຶບຍ້ອນຫຼັງບໍ່ໄດ້"
         actions={<RealtimeIndicator status={rt} onRefresh={() => void reload()} refreshing={loading} />} />
       <div className="card panel">
         <div className="panel-body">
           <div className="filter-row mb-3">
-            <input type="search" className="form-control form-control-sm" placeholder="รหัสเคส" aria-label="รหัสเคส" value={f.caseNumber ?? ''} onChange={(e) => set({ caseNumber: e.target.value })} />
-            <select className="form-select form-select-sm" aria-label="การกระทำ" value={f.action ?? ''} onChange={(e) => set({ action: e.target.value as HistoryAction | '' })}>
-              <option value="">ทุกการกระทำ</option>
+            <input type="search" className="form-control form-control-sm" placeholder="ລະຫັດເຄສ" aria-label="ລະຫັດເຄສ" value={f.caseNumber ?? ''} onChange={(e) => set({ caseNumber: e.target.value })} />
+            <select className="form-select form-select-sm" aria-label="ການກະທຳ" value={f.action ?? ''} onChange={(e) => set({ action: e.target.value as HistoryAction | '' })}>
+              <option value="">ທຸກການກະທຳ</option>
               {(Object.keys(ACTION_LABEL) as HistoryAction[]).map((a) => <option key={a} value={a}>{ACTION_LABEL[a]}</option>)}
             </select>
-            <select className="form-select form-select-sm" aria-label="ผู้ดำเนินการ" value={f.changedBy ?? ''} onChange={(e) => set({ changedBy: e.target.value })}>
-              <option value="">ทุกคน</option>
+            <select className="form-select form-select-sm" aria-label="ຜູ້ດຳເນີນການ" value={f.changedBy ?? ''} onChange={(e) => set({ changedBy: e.target.value })}>
+              <option value="">ທຸກຄົນ</option>
               {members.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
             </select>
             <div className="d-flex align-items-center gap-1">
-              <input type="date" className="form-control form-control-sm" aria-label="ตั้งแต่วันที่" value={f.from ?? ''} onChange={(e) => set({ from: e.target.value })} />
-              <span className="small text-secondary">ถึง</span>
-              <input type="date" className="form-control form-control-sm" aria-label="ถึงวันที่" value={f.to ?? ''} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} />
+              <input type="date" className="form-control form-control-sm" aria-label="ຕັ້ງແຕ່ວັນທີ" value={f.from ?? ''} onChange={(e) => set({ from: e.target.value })} />
+              <span className="small text-secondary">ເຖິງ</span>
+              <input type="date" className="form-control form-control-sm" aria-label="ເຖິງວັນທີ" value={f.to ?? ''} min={f.from || undefined} onChange={(e) => set({ to: e.target.value })} />
             </div>
           </div>
           {error && !data ? <ErrorState error={error} onRetry={() => void reload()} />
             : !data ? <LoadingState />
-              : data.rows.length === 0 ? <EmptyState title="ไม่พบประวัติตามเงื่อนไข" />
+              : data.rows.length === 0 ? <EmptyState title="ບໍ່ພົບປະຫວັດຕາມເງື່ອນໄຂ" />
                 : <div className={loading ? 'opacity-50' : ''}><HistoryTimeline rows={data.rows} showCase /></div>}
           {data && data.total > 0 && <Pagination page={page} pageSize={pageSize} total={data.total} onPage={setPage} />}
         </div>

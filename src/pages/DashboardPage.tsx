@@ -15,10 +15,10 @@ import { addDays, formatDateTime, formatNumber, formatPeriod, todayBangkok } fro
 
 type Range = '30d' | '90d' | 'year' | 'all';
 const RANGES: { key: Range; label: string }[] = [
-  { key: '30d', label: '30 วัน' },
-  { key: '90d', label: '90 วัน' },
-  { key: 'year', label: 'ปีนี้' },
-  { key: 'all', label: 'ทั้งหมด' },
+  { key: '30d', label: '30 ວັນ' },
+  { key: '90d', label: '90 ວັນ' },
+  { key: 'year', label: 'ປີນີ້' },
+  { key: 'all', label: 'ທັງໝົດ' },
 ];
 
 function rangeParams(r: Range): { from: string | null; bucket: 'day' | 'week' | 'month' } {
@@ -39,7 +39,7 @@ export function DashboardPage() {
     if (!data) return [];
     const s = data.by_status;
     return [
-      { key: 'total', label: 'เคสทั้งหมด', value: data.total, to: '/cases' },
+      { key: 'total', label: 'ເຄສທັງໝົດ', value: data.total, to: '/cases' },
       ...STATUSES.filter((st) => st !== 'rejected').map((st) => ({ key: st, label: STATUS_LABEL[st], value: s[st] ?? 0, to: `/cases?status=${st}` })),
       { key: 'rejected', label: STATUS_LABEL.rejected, value: s.rejected ?? 0, to: '/cases?status=rejected' },
     ];
@@ -49,15 +49,15 @@ export function DashboardPage() {
     <>
       <PageHeader
         title="Dashboard"
-        subtitle={data ? `ภาพรวมเดียวกันสำหรับสมาชิกทุกคน · ข้อมูล ณ ${formatDateTime(data.generated_at)}` : 'ภาพรวมเดียวกันสำหรับสมาชิกทุกคน'}
+        subtitle={data ? `ພາບລວມດຽວກັນສຳລັບສະມາຊິກທຸກຄົນ · ຂໍ້ມູນ ນະ ${formatDateTime(data.generated_at)}` : 'ພາບລວມດຽວກັນສຳລັບສະມາຊິກທຸກຄົນ'}
         actions={(
           <>
             <RealtimeIndicator status={rt} onRefresh={() => void reload()} refreshing={loading} />
-            <Link to="/cases/new" className="btn btn-primary btn-sm"><FilePlus2 size={14} className="me-1" />เพิ่มเคส</Link>
+            <Link to="/cases/new" className="btn btn-primary btn-sm"><FilePlus2 size={14} className="me-1" />ເພີ່ມເຄສ</Link>
           </>
         )}
       />
-      <div className="btn-group btn-group-sm mb-3" role="group" aria-label="ช่วงเวลา (ตามวันที่รับเรื่อง)">
+      <div className="btn-group btn-group-sm mb-3" role="group" aria-label="ຊ່ວງເວລາ (ຕາມວັນທີຮັບເລື່ອງ)">
         {RANGES.map((r) => (
           <button key={r.key} type="button" className={`btn ${range === r.key ? 'btn-primary' : 'btn-outline-secondary'}`} onClick={() => setRange(r.key)} aria-pressed={range === r.key}>
             {r.label}
@@ -75,7 +75,7 @@ export function DashboardPage() {
               </Link>
             ))}
             <Link to="/cases?overdue=1" className={`stat-tile stat-overdue${data.overdue > 0 ? ' has-overdue' : ''}`}>
-              <span className="stat-label"><AlertCircle size={14} aria-hidden="true" /> เกินกำหนด</span>
+              <span className="stat-label"><AlertCircle size={14} aria-hidden="true" /> ກາຍກຳນົດ</span>
               <span className="stat-value">{formatNumber(data.overdue)}</span>
             </Link>
           </div>
@@ -83,30 +83,30 @@ export function DashboardPage() {
           <div className="row g-3">
             <div className="col-12">
               <ChartCard
-                title="จำนวนเคสที่รับเรื่อง"
-                subtitle={`ราย${bucket === 'day' ? 'วัน' : bucket === 'week' ? 'สัปดาห์ (เริ่มวันจันทร์)' : 'เดือน'}`}
-                table={{ headers: ['ช่วงเวลา', 'จำนวนเคส'], rows: data.timeline.map((t) => [formatPeriod(t.period, bucket), t.created]) }}
+                title="ຈຳນວນເຄສທີ່ຮັບເລື່ອງ"
+                subtitle={`ລາຍ${bucket === 'day' ? 'ວັນ' : bucket === 'week' ? 'ອາທິດ (ເລີ່ມວັນຈັນ)' : 'ເດືອນ'}`}
+                table={{ headers: ['ຊ່ວງເວລາ', 'ຈຳນວນເຄສ'], rows: data.timeline.map((t) => [formatPeriod(t.period, bucket), t.created]) }}
               >
                 {data.timeline.length === 0
-                  ? <div className="text-secondary small py-5 text-center">ไม่มีเคสในช่วงเวลานี้</div>
+                  ? <div className="text-secondary small py-5 text-center">ບໍ່ມີເຄສໃນຊ່ວງເວລານີ້</div>
                   : <TimelineChart data={data.timeline.map((t) => ({ label: formatPeriod(t.period, bucket), value: t.created }))} />}
               </ChartCard>
             </div>
             <div className="col-lg-6">
               <ChartCard
-                title="จำนวนเคสตามประเภท"
-                table={{ headers: ['ประเภท', 'จำนวนเคส'], rows: data.by_category.map((c) => [c.name, c.count]) }}
+                title="ຈຳນວນເຄສຕາມປະເພດ"
+                table={{ headers: ['ປະເພດ', 'ຈຳນວນເຄສ'], rows: data.by_category.map((c) => [c.name, c.count]) }}
               >
                 <RankedBars items={data.by_category.map((c) => ({ key: c.id, label: c.name, value: c.count }))} />
               </ChartCard>
             </div>
             <div className="col-lg-6">
               <ChartCard
-                title="จำนวนเคสตามผู้รับผิดชอบ"
-                subtitle="ค่าที่ปลายแท่งคือเคสทั้งหมด ตัวเลขด้านล่างคือเคสที่ยังเปิดอยู่"
-                table={{ headers: ['ผู้รับผิดชอบ', 'ทั้งหมด', 'ยังเปิดอยู่'], rows: data.by_assignee.map((a) => [a.name, a.count, a.open]) }}
+                title="ຈຳນວນເຄສຕາມຜູ້ຮັບຜິດຊອບ"
+                subtitle="ຄ່າທີ່ປາຍແຖບແມ່ນເຄສທັງໝົດ ຕົວເລກດ້ານລຸ່ມແມ່ນເຄສທີ່ຍັງເປີດຢູ່"
+                table={{ headers: ['ຜູ້ຮັບຜິດຊອບ', 'ທັງໝົດ', 'ຍັງເປີດຢູ່'], rows: data.by_assignee.map((a) => [a.name, a.count, a.open]) }}
               >
-                <RankedBars items={data.by_assignee.map((a) => ({ key: a.id ?? 'none', label: a.name, value: a.count, detail: `ยังเปิดอยู่ ${formatNumber(a.open)}` }))} />
+                <RankedBars items={data.by_assignee.map((a) => ({ key: a.id ?? 'none', label: a.name, value: a.count, detail: `ຍັງເປີດຢູ່ ${formatNumber(a.open)}` }))} />
               </ChartCard>
             </div>
           </div>

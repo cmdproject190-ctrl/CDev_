@@ -10,14 +10,14 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
         <table className="table table-hover align-middle data-table mb-0">
           <thead>
             <tr>
-              <th>รหัสเคส</th>
-              <th>ชื่อเรื่อง</th>
-              <th>ประเภท</th>
-              <th>ความสำคัญ</th>
-              <th>สถานะ</th>
-              <th>ผู้รับผิดชอบ</th>
-              <th>รับเรื่อง</th>
-              <th>กำหนดเสร็จ</th>
+              <th>ລະຫັດເຄສ</th>
+              <th>ຫົວຂໍ້ເລື່ອງ</th>
+              <th>ປະເພດ</th>
+              <th>ຄວາມສຳຄັນ</th>
+              <th>ສະຖານະ</th>
+              <th>ຜູ້ຮັບຜິດຊອບ</th>
+              <th>ຮັບເລື່ອງ</th>
+              <th>ກຳນົດສຳເລັດ</th>
             </tr>
           </thead>
           <tbody>
@@ -31,7 +31,7 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
                 <td className="small">{r.category_name}</td>
                 <td><PriorityBadge priority={r.priority} /></td>
                 <td><StatusBadge status={r.status} /></td>
-                <td className="small">{r.assignee_name ?? <span className="text-secondary">ยังไม่มอบหมาย</span>}</td>
+                <td className="small">{r.assignee_name ?? <span className="text-secondary">ຍັງບໍ່ມອບໝາຍ</span>}</td>
                 <td className="small text-nowrap">{formatDate(r.received_date)}</td>
                 <td className="small text-nowrap">
                   {formatDate(r.due_date)}
@@ -55,7 +55,7 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
               <div className="d-flex flex-wrap gap-2 align-items-center small text-secondary">
                 <PriorityBadge priority={r.priority} />
                 <span>{r.category_name}</span>
-                <span>· {r.assignee_name ?? 'ยังไม่มอบหมาย'}</span>
+                <span>· {r.assignee_name ?? 'ຍັງບໍ່ມອບໝາຍ'}</span>
                 {r.is_overdue && <OverdueBadge />}
               </div>
             </Link>

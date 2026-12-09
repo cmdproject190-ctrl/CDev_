@@ -16,13 +16,13 @@ export function StatusModal({ kase, onClose, onDone }: { kase: CaseRow; onClose:
   const needsNote = status === 'rejected' || status === 'closed';
 
   const save = async () => {
-    if (status === kase.status) return setError('กรุณาเลือกสถานะใหม่');
-    if (needsNote && !note.trim()) return setError('กรุณาระบุหมายเหตุสำหรับการปิดเคสหรือไม่รับดำเนินการ');
+    if (status === kase.status) return setError('ກະລຸນາເລືອກສະຖານະໃໝ່');
+    if (needsNote && !note.trim()) return setError('ກະລຸນາລະບຸໝາຍເຫດສຳລັບການປິດເຄສ ຫຼື ບໍ່ຮັບດຳເນີນການ');
     setBusy(true);
     setError(null);
     try {
       await changeStatus(kase.id, status, note, kase.updated_at);
-      toast.success(`เปลี่ยนสถานะเป็น "${STATUS_LABEL[status]}" แล้ว`);
+      toast.success(`ປ່ຽນສະຖານະເປັນ "${STATUS_LABEL[status]}" ແລ້ວ`);
       onDone();
     } catch (e) {
       setError(e);
@@ -31,23 +31,23 @@ export function StatusModal({ kase, onClose, onDone }: { kase: CaseRow; onClose:
   };
 
   return (
-    <Modal title={`เปลี่ยนสถานะ ${kase.case_number}`} onClose={onClose} busy={busy}
+    <Modal title={`ປ່ຽນສະຖານະ ${kase.case_number}`} onClose={onClose} busy={busy}
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ยกเลิก</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
           <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" />}บันทึก
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}ບັນທຶກ
           </button>
         </>
       )}>
       <InlineError error={error} />
-      <div className="mb-3 small">สถานะปัจจุบัน: <strong>{STATUS_LABEL[kase.status]}</strong></div>
-      <FormField label="สถานะใหม่" htmlFor="st-new" required>
+      <div className="mb-3 small">ສະຖານະປັດຈຸບັນ: <strong>{STATUS_LABEL[kase.status]}</strong></div>
+      <FormField label="ສະຖານະໃໝ່" htmlFor="st-new" required>
         <select id="st-new" className="form-select" value={status} onChange={(e) => setStatus(e.target.value as CaseStatus)}>
           {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
         </select>
       </FormField>
-      <FormField label="หมายเหตุ" htmlFor="st-note" required={needsNote} hint="จะถูกบันทึกในประวัติการดำเนินงาน" className="mb-0">
+      <FormField label="ໝາຍເຫດ" htmlFor="st-note" required={needsNote} hint="ຈະຖືກບັນທຶກໃນປະຫວັດການດຳເນີນງານ" className="mb-0">
         <textarea id="st-note" className="form-control" rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
       </FormField>
     </Modal>

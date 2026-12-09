@@ -15,11 +15,11 @@ const ICON: Record<HistoryAction, typeof Pencil> = {
 function useDisplayValue() {
   const { categories, memberName } = useLookups();
   return (key: string, v: unknown): string => {
-    if (v === null || v === undefined || v === '') return '(ว่าง)';
+    if (v === null || v === undefined || v === '') return '(ວ່າງ)';
     if (key === 'status') return STATUS_LABEL[v as CaseStatus] ?? String(v);
     if (key === 'priority') return PRIORITY_LABEL[v as Priority] ?? String(v);
     if (key === 'assigned_to') return memberName(String(v));
-    if (key === 'category_id') return categories.find((c) => c.id === v)?.name ?? 'ประเภทที่ถูกลบ';
+    if (key === 'category_id') return categories.find((c) => c.id === v)?.name ?? 'ປະເພດທີ່ຖືກລຶບ';
     if (key.endsWith('_date')) return formatDate(String(v));
     const s = String(v);
     return s.length > 120 ? `${s.slice(0, 120)}…` : s;
@@ -65,7 +65,7 @@ export function HistoryTimeline({ rows, showCase }: { rows: CaseHistoryRow[]; sh
             <span className="timeline-icon" aria-hidden="true"><Icon size={14} /></span>
             <div className="timeline-body">
               <div className="d-flex flex-wrap gap-2 align-items-baseline">
-                <strong>{h.actor?.full_name ?? 'ระบบ'}</strong>
+                <strong>{h.actor?.full_name ?? 'ລະບົບ'}</strong>
                 <span>{ACTION_LABEL[h.action]}</span>
                 {showCase && (h.case_id
                   ? <Link to={`/cases/${h.case_id}`} className="small">{h.case_number}</Link>

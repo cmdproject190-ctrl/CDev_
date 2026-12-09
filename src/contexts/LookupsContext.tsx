@@ -9,7 +9,7 @@ export interface AppSettings {
   max_upload_mb: number;
 }
 
-const DEFAULTS: AppSettings = { organization_name: 'ระบบจัดการเคส', case_number_prefix: 'CASE', default_due_days: 7, max_upload_mb: 10 };
+const DEFAULTS: AppSettings = { organization_name: 'ລະບົບຈັດການເຄສ', case_number_prefix: 'CASE', default_due_days: 7, max_upload_mb: 10 };
 
 interface Lookups {
   categories: Category[];
@@ -73,7 +73,7 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       reload,
-      memberName: (id) => (id ? byId.get(id) ?? 'ผู้ใช้ที่ถูกลบ' : '-'),
+      memberName: (id) => (id ? byId.get(id) ?? 'ຜູ້ໃຊ້ທີ່ຖືກລຶບ' : '-'),
     };
   }, [categories, members, rawSettings, loading, error, reload]);
 

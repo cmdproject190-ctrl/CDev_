@@ -10,7 +10,7 @@ function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload
   return (
     <div className="viz-tooltip">
       <div className="text-secondary">{p.label}</div>
-      <div><strong>{formatNumber(p.value)}</strong> เคส</div>
+      <div><strong>{formatNumber(p.value)}</strong> ເຄສ</div>
     </div>
   );
 }

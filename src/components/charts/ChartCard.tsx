@@ -19,7 +19,7 @@ export function ChartCard({ title, subtitle, children, table }: Props) {
           {subtitle && <div className="small text-secondary">{subtitle}</div>}
         </div>
         <button type="button" className="btn btn-sm btn-light" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>
-          {asTable ? <><BarChart3 size={14} className="me-1" />กราฟ</> : <><Table2 size={14} className="me-1" />ตาราง</>}
+          {asTable ? <><BarChart3 size={14} className="me-1" />ກຣາຟ</> : <><Table2 size={14} className="me-1" />ຕາຕະລາງ</>}
         </button>
       </div>
       <div className="panel-body">

@@ -242,3 +242,11 @@ test('realtime publication includes the shared tables', async () => {
   const r = await q(db, `select tablename from pg_publication_tables where pubname = 'supabase_realtime' order by 1`);
   assert.deepEqual(r.map((x) => x.tablename), ['case_attachments', 'case_history', 'cases']);
 });
+
+test('service_role has table privileges needed by Edge Functions', async () => {
+  const rows = await db.transaction(async (tx) => {
+    await tx.query('set local role service_role');
+    return q(tx, 'select id, role from profiles');
+  });
+  assert.ok(rows.length >= 4);
+});

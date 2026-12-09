@@ -31,9 +31,9 @@ test('login form signs in and lands on the dashboard', async ({ page }) => {
   });
 
   await page.goto('/login');
-  await page.getByLabel('อีเมล').fill('a@test.local');
-  await page.getByLabel('รหัสผ่าน').fill('abc12345');
-  await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
+  await page.getByLabel('ອີເມວ').fill('a@test.local');
+  await page.getByLabel('ລະຫັດຜ່ານ').fill('abc12345');
+  await page.getByRole('button', { name: 'ເຂົ້າສູ່ລະບົບ' }).click();
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible({ timeout: 10_000 });
   console.log('console errors:', logs);
 });

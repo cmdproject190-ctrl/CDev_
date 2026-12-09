@@ -20,9 +20,9 @@ test('profile load failure after sign-in is shown to the user', async ({ page })
     return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
   await page.goto('/login');
-  await page.getByLabel('อีเมล').fill('a@test.local');
-  await page.getByLabel('รหัสผ่าน').fill('abc12345');
-  await page.getByRole('button', { name: 'เข้าสู่ระบบ' }).click();
-  await expect(page.getByRole('alert')).toContainText('โหลดข้อมูลผู้ใช้ไม่สำเร็จ', { timeout: 10_000 });
+  await page.getByLabel('ອີເມວ').fill('a@test.local');
+  await page.getByLabel('ລະຫັດຜ່ານ').fill('abc12345');
+  await page.getByRole('button', { name: 'ເຂົ້າສູ່ລະບົບ' }).click();
+  await expect(page.getByRole('alert')).toContainText('ໂຫຼດຂໍ້ມູນຜູ້ໃຊ້ບໍ່ສຳເລັດ', { timeout: 10_000 });
   await expect(page.getByRole('alert')).toContainText('permission denied for function is_active_member');
 });

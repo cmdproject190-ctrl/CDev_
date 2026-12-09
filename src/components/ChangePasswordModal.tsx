@@ -21,44 +21,44 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     const pwErr = validatePassword(next);
     if (pwErr) return setError(pwErr);
-    if (next !== confirm) return setError('รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน');
-    if (next === current) return setError('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม');
+    if (next !== confirm) return setError('ລະຫັດຜ່ານໃໝ່ທັງສອງຊ່ອງບໍ່ກົງກັນ');
+    if (next === current) return setError('ລະຫັດຜ່ານໃໝ່ຕ້ອງບໍ່ຊ້ຳກັບລະຫັດຜ່ານເດີມ');
     setBusy(true);
     setError(null);
     try {
       // ยืนยันรหัสผ่านเดิมก่อน
       const { error: reauth } = await supabase.auth.signInWithPassword({ email: profile!.email, password: current });
-      if (reauth) throw new Error('รหัสผ่านเดิมไม่ถูกต้อง');
+      if (reauth) throw new Error('ລະຫັດຜ່ານເດີມບໍ່ຖືກຕ້ອງ');
       const { error: upd } = await supabase.auth.updateUser({ password: next });
       if (upd) throw upd;
-      toast.success('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว');
+      toast.success('ປ່ຽນລະຫັດຜ່ານຮຽບຮ້ອຍແລ້ວ');
       onClose();
     } catch (err) {
-      setError(err instanceof Error && err.message.startsWith('รหัสผ่าน') ? err.message : toThaiError(err));
+      setError(err instanceof Error && err.message.startsWith('ລະຫັດຜ່ານ') ? err.message : toThaiError(err));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Modal title="เปลี่ยนรหัสผ่าน" onClose={onClose} busy={busy} size="sm"
+    <Modal title="ປ່ຽນລະຫັດຜ່ານ" onClose={onClose} busy={busy} size="sm"
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ยกเลิก</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
           <button type="submit" form="pw-form" className="btn btn-primary" disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" />}บันทึก
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}ບັນທຶກ
           </button>
         </>
       )}>
       <form id="pw-form" onSubmit={submit} noValidate>
         <InlineError error={error} />
-        <FormField label="รหัสผ่านเดิม" htmlFor="pw-current" required>
+        <FormField label="ລະຫັດຜ່ານເດີມ" htmlFor="pw-current" required>
           <input id="pw-current" type="password" className="form-control" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
         </FormField>
-        <FormField label="รหัสผ่านใหม่" htmlFor="pw-new" required hint="8–72 ตัวอักษร มีทั้งตัวอักษรและตัวเลข">
+        <FormField label="ລະຫັດຜ່ານໃໝ່" htmlFor="pw-new" required hint="8–72 ຕົວອັກສອນ ມີທັງຕົວອັກສອນ ແລະ ຕົວເລກ">
           <input id="pw-new" type="password" className="form-control" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
         </FormField>
-        <FormField label="ยืนยันรหัสผ่านใหม่" htmlFor="pw-confirm" required className="mb-0">
+        <FormField label="ຢືນຢັນລະຫັດຜ່ານໃໝ່" htmlFor="pw-confirm" required className="mb-0">
           <input id="pw-confirm" type="password" className="form-control" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
         </FormField>
       </form>

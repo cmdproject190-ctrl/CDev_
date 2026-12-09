@@ -31,7 +31,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div key={t.id} className={`app-toast app-toast-${t.kind}`} role={t.kind === 'error' ? 'alert' : 'status'}>
             {t.kind === 'success' ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
             <span className="flex-grow-1">{t.message}</span>
-            <button type="button" className="btn-close-plain" aria-label="ปิด" onClick={() => dismiss(t.id)}><X size={16} /></button>
+            <button type="button" className="btn-close-plain" aria-label="ປິດ" onClick={() => dismiss(t.id)}><X size={16} /></button>
           </div>
         ))}
       </div>

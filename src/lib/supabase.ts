@@ -4,7 +4,7 @@ const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!url || !anonKey) {
-  throw new Error('ยังไม่ได้ตั้งค่า VITE_SUPABASE_URL และ VITE_SUPABASE_ANON_KEY ในไฟล์ .env');
+  throw new Error('ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ VITE_SUPABASE_URL ແລະ VITE_SUPABASE_ANON_KEY ໃນໄຟລ໌ .env');
 }
 
 // ใช้ได้เฉพาะ anon key (เปิดเผยได้) ความปลอดภัยของข้อมูลทั้งหมดอยู่ที่ RLS ใน Supabase

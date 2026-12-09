@@ -37,8 +37,8 @@ describe('passwords', () => {
 describe('files', () => {
   it('allows listed types and falls back to extension', () => {
     expect(resolveFileType({ name: 'a.csv', type: '' })).toBe('text/csv');
-    expect(checkFile({ name: 'a.exe', type: 'application/x-msdownload', size: 10 })).toMatch('ไม่รองรับ');
-    expect(checkFile({ name: 'a.pdf', type: 'application/pdf', size: 11 * 1024 * 1024 })).toMatch('ใหญ่เกิน');
+    expect(checkFile({ name: 'a.exe', type: 'application/x-msdownload', size: 10 })).toMatch('ບໍ່ຮອງຮັບ');
+    expect(checkFile({ name: 'a.pdf', type: 'application/pdf', size: 11 * 1024 * 1024 })).toMatch('ໃຫຍ່ເກີນ');
     expect(checkFile({ name: 'a.pdf', type: 'application/pdf', size: 100 })).toBeNull();
   });
   it('makes safe storage names', () => {
@@ -61,9 +61,9 @@ describe('csv', () => {
 
 describe('errors', () => {
   it('maps known messages to Thai', () => {
-    expect(toThaiError(new TypeError('Failed to fetch'))).toMatch('อินเทอร์เน็ต');
-    expect(toThaiError({ message: 'new row violates row-level security policy' })).toBe('คุณไม่มีสิทธิ์ทำรายการนี้');
-    expect(toThaiError({ message: 'Invalid login credentials' })).toBe('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+    expect(toThaiError(new TypeError('Failed to fetch'))).toMatch('ອິນເຕີເນັດ');
+    expect(toThaiError({ message: 'new row violates row-level security policy' })).toBe('ທ່ານບໍ່ມີສິດເຮັດລາຍການນີ້');
+    expect(toThaiError({ message: 'Invalid login credentials' })).toBe('ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ');
   });
 });
 

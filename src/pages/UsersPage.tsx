@@ -27,7 +27,7 @@ function UserModal({ user, selfId, onClose, onSaved }: { user: ManagedUser | nul
   const isSelf = user?.id === selfId;
 
   const save = async () => {
-    if (!fullName.trim()) return setError('กรุณาระบุชื่อ-นามสกุล');
+    if (!fullName.trim()) return setError('ກະລຸນາລະບຸຊື່-ນາມສະກຸນ');
     if (!user) {
       const e = validateEmail(email) ?? validatePassword(password);
       if (e) return setError(e);
@@ -37,10 +37,10 @@ function UserModal({ user, selfId, onClose, onSaved }: { user: ManagedUser | nul
     try {
       if (user) {
         await updateUser(user.id, { full_name: fullName.trim(), department: department.trim() || null, ...(isSelf ? {} : { role }) });
-        toast.success('บันทึกข้อมูลผู้ใช้แล้ว');
+        toast.success('ບັນທຶກຂໍ້ມູນຜູ້ໃຊ້ແລ້ວ');
       } else {
         await createUser({ email: email.trim(), password, full_name: fullName.trim(), department: department.trim(), role });
-        toast.success(`สร้างบัญชี ${email.trim()} แล้ว แจ้งรหัสผ่านชั่วคราวให้ผู้ใช้และให้เปลี่ยนหลังเข้าสู่ระบบ`);
+        toast.success(`ສ້າງບັນຊີ ${email.trim()} ແລ້ວ ແຈ້ງລະຫັດຜ່ານຊົ່ວຄາວໃຫ້ຜູ້ໃຊ້ ແລະ ໃຫ້ປ່ຽນຫຼັງເຂົ້າສູ່ລະບົບ`);
       }
       onSaved();
     } catch (e) {
@@ -50,34 +50,34 @@ function UserModal({ user, selfId, onClose, onSaved }: { user: ManagedUser | nul
   };
 
   return (
-    <Modal title={user ? 'แก้ไขผู้ใช้งาน' : 'เพิ่มผู้ใช้งาน'} onClose={onClose} busy={busy}
+    <Modal title={user ? 'ແກ້ໄຂຜູ້ໃຊ້ງານ' : 'ເພີ່ມຜູ້ໃຊ້ງານ'} onClose={onClose} busy={busy}
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ยกเลิก</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
           <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" />}บันทึก
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}ບັນທຶກ
           </button>
         </>
       )}>
       <InlineError error={error} />
-      <FormField label="อีเมล" htmlFor="u-email" required={!user}>
+      <FormField label="ອີເມວ" htmlFor="u-email" required={!user}>
         <input id="u-email" type="email" className="form-control" value={email} onChange={(e) => setEmail(e.target.value)} disabled={!!user} autoComplete="off" />
       </FormField>
       {!user && (
-        <FormField label="รหัสผ่านชั่วคราว" htmlFor="u-pw" required hint="8–72 ตัวอักษร มีทั้งตัวอักษรและตัวเลข">
+        <FormField label="ລະຫັດຜ່ານຊົ່ວຄາວ" htmlFor="u-pw" required hint="8–72 ຕົວອັກສອນ ມີທັງຕົວອັກສອນ ແລະ ຕົວເລກ">
           <input id="u-pw" type="text" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
         </FormField>
       )}
-      <FormField label="ชื่อ-นามสกุล" htmlFor="u-name" required>
+      <FormField label="ຊື່-ນາມສະກຸນ" htmlFor="u-name" required>
         <input id="u-name" className="form-control" maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </FormField>
-      <FormField label="หน่วยงาน" htmlFor="u-dept">
+      <FormField label="ໜ່ວຍງານ" htmlFor="u-dept">
         <input id="u-dept" className="form-control" maxLength={120} value={department} onChange={(e) => setDepartment(e.target.value)} />
       </FormField>
-      <FormField label="บทบาท" htmlFor="u-role" className="mb-0" hint={isSelf ? 'เปลี่ยนบทบาทของตนเองไม่ได้' : undefined}>
+      <FormField label="ບົດບາດ" htmlFor="u-role" className="mb-0" hint={isSelf ? 'ປ່ຽນບົດບາດຂອງຕົນເອງບໍ່ໄດ້' : undefined}>
         <select id="u-role" className="form-select" value={role} onChange={(e) => setRole(e.target.value as Role)} disabled={isSelf}>
-          <option value="staff">เจ้าหน้าที่ (Staff)</option>
-          <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+          <option value="staff">ເຈົ້າໜ້າທີ່ (Staff)</option>
+          <option value="admin">ຜູ້ດູແລລະບົບ (Admin)</option>
         </select>
       </FormField>
     </Modal>
@@ -95,7 +95,7 @@ function ResetPasswordModal({ user, onClose }: { user: ManagedUser; onClose: () 
     setBusy(true);
     try {
       await resetUserPassword(user.id, password);
-      toast.success(`ตั้งรหัสผ่านใหม่ให้ ${user.full_name} แล้ว`);
+      toast.success(`ຕັ້ງລະຫັດຜ່ານໃໝ່ໃຫ້ ${user.full_name} ແລ້ວ`);
       onClose();
     } catch (err) {
       setError(err);
@@ -103,17 +103,17 @@ function ResetPasswordModal({ user, onClose }: { user: ManagedUser; onClose: () 
     }
   };
   return (
-    <Modal title={`รีเซ็ตรหัสผ่าน: ${user.full_name}`} onClose={onClose} busy={busy} size="sm"
+    <Modal title={`ຣີເຊັດລະຫັດຜ່ານ: ${user.full_name}`} onClose={onClose} busy={busy} size="sm"
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ยกเลิก</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
           <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" />}ตั้งรหัสผ่าน
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}ຕັ້ງລະຫັດຜ່ານ
           </button>
         </>
       )}>
       <InlineError error={error} />
-      <FormField label="รหัสผ่านใหม่" htmlFor="rp-pw" required hint="แจ้งผู้ใช้และให้เปลี่ยนหลังเข้าสู่ระบบ" className="mb-0">
+      <FormField label="ລະຫັດຜ່ານໃໝ່" htmlFor="rp-pw" required hint="ແຈ້ງຜູ້ໃຊ້ ແລະ ໃຫ້ປ່ຽນຫຼັງເຂົ້າສູ່ລະບົບ" className="mb-0">
         <input id="rp-pw" type="text" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
       </FormField>
     </Modal>
@@ -139,7 +139,7 @@ export function UsersPage() {
     setBusy(true);
     try {
       await setUserActive(toggling.id, !toggling.is_active);
-      toast.success(toggling.is_active ? `ระงับบัญชี ${toggling.full_name} แล้ว` : `เปิดใช้งานบัญชี ${toggling.full_name} แล้ว`);
+      toast.success(toggling.is_active ? `ລະງັບບັນຊີ ${toggling.full_name} ແລ້ວ` : `ເປີດໃຊ້ງານບັນຊີ ${toggling.full_name} ແລ້ວ`);
       setToggling(null);
       await afterChange();
     } catch (e) {
@@ -151,32 +151,32 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeader title="จัดการผู้ใช้งาน" subtitle="เฉพาะผู้ดูแลระบบ · บัญชีที่ถูกระงับจะเข้าสู่ระบบและเห็นข้อมูลไม่ได้"
-        actions={<button type="button" className="btn btn-sm btn-primary" onClick={() => setEditing('new')}><UserPlus size={14} className="me-1" />เพิ่มผู้ใช้งาน</button>} />
+      <PageHeader title="ຈັດການຜູ້ໃຊ້ງານ" subtitle="ສະເພາະຜູ້ດູແລລະບົບ · ບັນຊີທີ່ຖືກລະງັບຈະເຂົ້າສູ່ລະບົບ ແລະ ເຫັນຂໍ້ມູນບໍ່ໄດ້"
+        actions={<button type="button" className="btn btn-sm btn-primary" onClick={() => setEditing('new')}><UserPlus size={14} className="me-1" />ເພີ່ມຜູ້ໃຊ້ງານ</button>} />
       <div className="card panel">
         <div className="panel-body">
           {error && !data ? <ErrorState error={error} onRetry={() => void reload()} />
             : loading && !data ? <LoadingState />
-              : !data?.length ? <EmptyState title="ยังไม่มีผู้ใช้งาน" />
+              : !data?.length ? <EmptyState title="ຍັງບໍ່ມີຜູ້ໃຊ້ງານ" />
                 : (
                   <div className="table-responsive">
                     <table className="table align-middle data-table mb-0">
-                      <thead><tr><th>ชื่อ</th><th>หน่วยงาน</th><th>บทบาท</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th className="text-end">จัดการ</th></tr></thead>
+                      <thead><tr><th>ຊື່</th><th>ໜ່ວຍງານ</th><th>ບົດບາດ</th><th>ສະຖານະ</th><th>ເຂົ້າໃຊ້ຫຼ້າສຸດ</th><th className="text-end">ຈັດການ</th></tr></thead>
                       <tbody>
                         {data.map((u) => {
                           const self = u.id === profile?.id;
                           return (
                             <tr key={u.id} className={u.is_active ? '' : 'text-secondary'}>
-                              <td><div className="fw-semibold">{u.full_name}{self && <span className="small text-secondary"> (คุณ)</span>}</div><div className="small text-secondary">{u.email}</div></td>
+                              <td><div className="fw-semibold">{u.full_name}{self && <span className="small text-secondary"> (ທ່ານ)</span>}</div><div className="small text-secondary">{u.email}</div></td>
                               <td className="small">{u.department ?? '-'}</td>
                               <td><RoleBadge role={u.role} /></td>
-                              <td>{u.is_active ? <span className="badge-status badge-status-resolved">ใช้งาน</span> : <span className="badge-status badge-status-rejected">ระงับ</span>}</td>
-                              <td className="small text-nowrap">{u.last_sign_in_at ? formatDateTime(u.last_sign_in_at) : 'ยังไม่เคย'}</td>
+                              <td>{u.is_active ? <span className="badge-status badge-status-resolved">ໃຊ້ງານ</span> : <span className="badge-status badge-status-rejected">ລະງັບ</span>}</td>
+                              <td className="small text-nowrap">{u.last_sign_in_at ? formatDateTime(u.last_sign_in_at) : 'ຍັງບໍ່ເຄີຍ'}</td>
                               <td className="text-end text-nowrap">
-                                <button type="button" className="btn btn-sm btn-light" title="แก้ไข" aria-label={`แก้ไข ${u.full_name}`} onClick={() => setEditing(u)}><Pencil size={14} /></button>
-                                <button type="button" className="btn btn-sm btn-light" title="รีเซ็ตรหัสผ่าน" aria-label={`รีเซ็ตรหัสผ่าน ${u.full_name}`} onClick={() => setResetting(u)}><KeyRound size={14} /></button>
+                                <button type="button" className="btn btn-sm btn-light" title="ແກ້ໄຂ" aria-label={`ແກ້ໄຂ ${u.full_name}`} onClick={() => setEditing(u)}><Pencil size={14} /></button>
+                                <button type="button" className="btn btn-sm btn-light" title="ຣີເຊັດລະຫັດຜ່ານ" aria-label={`ຣີເຊັດລະຫັດຜ່ານ ${u.full_name}`} onClick={() => setResetting(u)}><KeyRound size={14} /></button>
                                 <button type="button" className={`btn btn-sm btn-light ${u.is_active ? 'text-danger' : 'text-success'}`} disabled={self}
-                                  title={self ? 'ระงับบัญชีตนเองไม่ได้' : u.is_active ? 'ระงับบัญชี' : 'เปิดใช้งาน'} aria-label={`${u.is_active ? 'ระงับ' : 'เปิดใช้งาน'} ${u.full_name}`} onClick={() => setToggling(u)}><Power size={14} /></button>
+                                  title={self ? 'ລະງັບບັນຊີຕົນເອງບໍ່ໄດ້' : u.is_active ? 'ລະງັບບັນຊີ' : 'ເປີດໃຊ້ງານ'} aria-label={`${u.is_active ? 'ລະງັບ' : 'ເປີດໃຊ້ງານ'} ${u.full_name}`} onClick={() => setToggling(u)}><Power size={14} /></button>
                               </td>
                             </tr>
                           );
@@ -194,13 +194,13 @@ export function UsersPage() {
       {resetting && <ResetPasswordModal user={resetting} onClose={() => setResetting(null)} />}
       {toggling && (
         <ConfirmDialog
-          title={toggling.is_active ? 'ระงับบัญชี' : 'เปิดใช้งานบัญชี'}
+          title={toggling.is_active ? 'ລະງັບບັນຊີ' : 'ເປີດໃຊ້ງານບັນຊີ'}
           danger={toggling.is_active}
           busy={busy}
-          confirmLabel={toggling.is_active ? 'ระงับบัญชี' : 'เปิดใช้งาน'}
+          confirmLabel={toggling.is_active ? 'ລະງັບບັນຊີ' : 'ເປີດໃຊ້ງານ'}
           message={toggling.is_active
-            ? <>ระงับบัญชี <strong>{toggling.full_name}</strong>? ผู้ใช้จะถูกตัดการเข้าถึงข้อมูลทันที เคสและประวัติที่เคยบันทึกยังคงอยู่</>
-            : <>เปิดใช้งานบัญชี <strong>{toggling.full_name}</strong> อีกครั้ง?</>}
+            ? <>ລະງັບບັນຊີ <strong>{toggling.full_name}</strong>? ຜູ້ໃຊ້ຈະຖືກຕັດການເຂົ້າເຖິງຂໍ້ມູນທັນທີ ເຄສ ແລະ ປະຫວັດທີ່ເຄີຍບັນທຶກຍັງຄົງຢູ່</>
+            : <>ເປີດໃຊ້ງານບັນຊີ <strong>{toggling.full_name}</strong> ອີກຄັ້ງ?</>}
           onConfirm={() => void toggle()} onClose={() => setToggling(null)} />
       )}
     </>

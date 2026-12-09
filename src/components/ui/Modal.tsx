@@ -36,7 +36,7 @@ export function Modal({ title, onClose, children, footer, size = 'md', busy }: P
       <div ref={ref} className={`app-modal app-modal-${size}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="app-modal-header">
           <h2 id={titleId} className="h6 mb-0">{title}</h2>
-          <button type="button" className="btn-close-plain modal-x" aria-label="ปิด" onClick={onClose} disabled={busy}><X size={18} /></button>
+          <button type="button" className="btn-close-plain modal-x" aria-label="ປິດ" onClick={onClose} disabled={busy}><X size={18} /></button>
         </div>
         <div className="app-modal-body">{children}</div>
         {footer && <div className="app-modal-footer">{footer}</div>}
@@ -55,7 +55,7 @@ interface ConfirmProps {
   onClose: () => void;
 }
 
-export function ConfirmDialog({ title, message, confirmLabel = 'ยืนยัน', danger, busy, onConfirm, onClose }: ConfirmProps) {
+export function ConfirmDialog({ title, message, confirmLabel = 'ຢືນຢັນ', danger, busy, onConfirm, onClose }: ConfirmProps) {
   return (
     <Modal
       title={title}
@@ -64,7 +64,7 @@ export function ConfirmDialog({ title, message, confirmLabel = 'ยืนยั�
       size="sm"
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ยกเลิก</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
           <button type="button" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm} disabled={busy}>
             {busy && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}{confirmLabel}
           </button>

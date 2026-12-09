@@ -1,41 +1,41 @@
-/** แปลง error จาก Supabase / เครือข่าย เป็นข้อความภาษาไทยที่ผู้ใช้เข้าใจ */
+/** แปลง error จาก Supabase / เครือข่าย เป็นข้อความภาษาลาวที่ผู้ใช้เข้าใจ */
 export function toThaiError(err: unknown): string {
   const raw = extractMessage(err);
   const m = raw.toLowerCase();
 
   if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('network request failed') || m.includes('load failed')) {
-    return 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง ข้อมูลยังไม่ถูกบันทึก';
+    return 'ເຊື່ອມຕໍ່ເຊີບເວີບໍ່ໄດ້ ກະລຸນາກວດສອບອິນເຕີເນັດແລ້ວລອງໃໝ່ອີກຄັ້ງ ຂໍ້ມູນຍັງບໍ່ໄດ້ຖືກບັນທຶກ';
   }
-  if (m.includes('invalid login credentials')) return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
-  if (m.includes('user is banned') || m.includes('account is not active')) return 'บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ';
-  if (m.includes('email not confirmed')) return 'บัญชียังไม่ได้ยืนยันอีเมล กรุณาติดต่อผู้ดูแลระบบ';
+  if (m.includes('invalid login credentials')) return 'ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ';
+  if (m.includes('user is banned') || m.includes('account is not active')) return 'ບັນຊີນີ້ຖືກລະງັບການໃຊ້ງານ ກະລຸນາຕິດຕໍ່ຜູ້ດູແລລະບົບ';
+  if (m.includes('email not confirmed')) return 'ບັນຊີຍັງບໍ່ໄດ້ຢືນຢັນອີເມວ ກະລຸນາຕິດຕໍ່ຜູ້ດູແລລະບົບ';
   if (m.includes('jwt expired') || m.includes('invalid or expired session') || m.includes('missing bearer')) {
-    return 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่';
+    return 'ເຊສຊັນໝົດອາຍຸ ກະລຸນາເຂົ້າສູ່ລະບົບໃໝ່';
   }
-  if (m.includes('modified by someone else')) return 'มีผู้อื่นแก้ไขเคสนี้ก่อนหน้าแล้ว กรุณาโหลดข้อมูลล่าสุดแล้วลองอีกครั้ง';
-  if (m.includes('last active admin')) return 'ไม่สามารถลดสิทธิ์หรือระงับผู้ดูแลระบบคนสุดท้ายได้';
-  if (m.includes('cannot change your own role')) return 'ไม่สามารถเปลี่ยนบทบาทของตนเองได้';
-  if (m.includes('cannot deactivate your own')) return 'ไม่สามารถระงับบัญชีของตนเองได้';
-  if (m.includes('email already registered')) return 'อีเมลนี้มีบัญชีอยู่แล้ว';
-  if (m.includes('admin only')) return 'เฉพาะผู้ดูแลระบบเท่านั้น';
-  if (m.includes('assignee must be an active member')) return 'ผู้รับผิดชอบต้องเป็นสมาชิกที่ใช้งานอยู่';
-  if (m.includes('category must be active')) return 'ประเภทเคสนี้ถูกปิดใช้งานแล้ว กรุณาเลือกประเภทอื่น';
-  if (m.includes('cases_due_after_received')) return 'วันที่กำหนดเสร็จต้องไม่ก่อนวันที่รับเรื่อง';
-  if (m.includes('case_categories_name_key') || (m.includes('duplicate key') && m.includes('categor'))) return 'มีประเภทเคสชื่อนี้อยู่แล้ว';
-  if (m.includes('duplicate key')) return 'ข้อมูลซ้ำกับที่มีอยู่แล้ว';
-  if (m.includes('violates foreign key') && m.includes('case_categories')) return 'ลบไม่ได้เพราะมีเคสใช้ประเภทนี้อยู่ ให้ปิดใช้งานแทน';
-  if (m.includes('violates foreign key')) return 'ข้อมูลอ้างอิงไม่ถูกต้องหรือถูกใช้งานอยู่';
-  if (m.includes('check constraint')) return 'ข้อมูลไม่ถูกต้องตามเงื่อนไขของระบบ กรุณาตรวจสอบอีกครั้ง';
+  if (m.includes('modified by someone else')) return 'ມີຜູ້ອື່ນແກ້ໄຂເຄສນີ້ກ່ອນໜ້າແລ້ວ ກະລຸນາໂຫຼດຂໍ້ມູນຫຼ້າສຸດແລ້ວລອງໃໝ່';
+  if (m.includes('last active admin')) return 'ບໍ່ສາມາດຫຼຸດສິດ ຫຼື ລະງັບຜູ້ດູແລລະບົບຄົນສຸດທ້າຍໄດ້';
+  if (m.includes('cannot change your own role')) return 'ບໍ່ສາມາດປ່ຽນບົດບາດຂອງຕົນເອງໄດ້';
+  if (m.includes('cannot deactivate your own')) return 'ບໍ່ສາມາດລະງັບບັນຊີຂອງຕົນເອງໄດ້';
+  if (m.includes('email already registered')) return 'ອີເມວນີ້ມີບັນຊີຢູ່ແລ້ວ';
+  if (m.includes('admin only')) return 'ສະເພາະຜູ້ດູແລລະບົບເທົ່ານັ້ນ';
+  if (m.includes('assignee must be an active member')) return 'ຜູ້ຮັບຜິດຊອບຕ້ອງເປັນສະມາຊິກທີ່ໃຊ້ງານຢູ່';
+  if (m.includes('category must be active')) return 'ປະເພດເຄສນີ້ຖືກປິດໃຊ້ງານແລ້ວ ກະລຸນາເລືອກປະເພດອື່ນ';
+  if (m.includes('cases_due_after_received')) return 'ວັນທີກຳນົດສຳເລັດຕ້ອງບໍ່ກ່ອນວັນທີຮັບເລື່ອງ';
+  if (m.includes('case_categories_name_key') || (m.includes('duplicate key') && m.includes('categor'))) return 'ມີປະເພດເຄສຊື່ນີ້ຢູ່ແລ້ວ';
+  if (m.includes('duplicate key')) return 'ຂໍ້ມູນຊ້ຳກັບທີ່ມີຢູ່ແລ້ວ';
+  if (m.includes('violates foreign key') && m.includes('case_categories')) return 'ລຶບບໍ່ໄດ້ເພາະມີເຄສໃຊ້ປະເພດນີ້ຢູ່ ໃຫ້ປິດໃຊ້ງານແທນ';
+  if (m.includes('violates foreign key')) return 'ຂໍ້ມູນອ້າງອີງບໍ່ຖືກຕ້ອງ ຫຼື ກຳລັງຖືກໃຊ້ງານຢູ່';
+  if (m.includes('check constraint')) return 'ຂໍ້ມູນບໍ່ຖືກຕ້ອງຕາມເງື່ອນໄຂຂອງລະບົບ ກະລຸນາກວດສອບອີກຄັ້ງ';
   if (m.includes('row-level security') || m.includes('permission denied') || m.includes('not permitted')) {
-    return 'คุณไม่มีสิทธิ์ทำรายการนี้';
+    return 'ທ່ານບໍ່ມີສິດເຮັດລາຍການນີ້';
   }
-  if (m.includes('mime type') || m.includes('invalid_mime_type')) return 'ไม่รองรับไฟล์ชนิดนี้';
-  if (m.includes('payload too large') || m.includes('exceeded the maximum allowed size')) return 'ไฟล์มีขนาดใหญ่เกินกำหนด';
-  if (m.includes('resource already exists')) return 'มีไฟล์ชื่อนี้อยู่แล้ว';
+  if (m.includes('mime type') || m.includes('invalid_mime_type')) return 'ບໍ່ຮອງຮັບໄຟລ໌ຊະນິດນີ້';
+  if (m.includes('payload too large') || m.includes('exceeded the maximum allowed size')) return 'ໄຟລ໌ມີຂະໜາດໃຫຍ່ເກີນກຳນົດ';
+  if (m.includes('resource already exists')) return 'ມີໄຟລ໌ຊື່ນີ້ຢູ່ແລ້ວ';
   if (m.includes('function') && (m.includes('not found') || m.includes('404'))) {
-    return 'ยังไม่ได้ติดตั้ง Edge Function บน Supabase กรุณาให้ผู้ดูแลระบบ deploy ตามคู่มือ';
+    return 'ຍັງບໍ່ໄດ້ຕິດຕັ້ງ Edge Function ເທິງ Supabase ກະລຸນາໃຫ້ຜູ້ດູແລລະບົບ deploy ຕາມຄູ່ມື';
   }
-  return raw ? `เกิดข้อผิดพลาด: ${raw}` : 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ';
+  return raw ? `ເກີດຂໍ້ຜິດພາດ: ${raw}` : 'ເກີດຂໍ້ຜິດພາດທີ່ບໍ່ຮູ້ສາເຫດ';
 }
 
 function extractMessage(err: unknown): string {

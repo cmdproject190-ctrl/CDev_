@@ -12,15 +12,15 @@ import { ChangePasswordModal } from '../components/ChangePasswordModal';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/cases', label: 'จัดการเคส', icon: FolderKanban, end: true },
-  { to: '/cases/new', label: 'เพิ่มเคส', icon: FilePlus2 },
-  { to: '/history', label: 'ประวัติการดำเนินงาน', icon: History },
-  { to: '/reports', label: 'รายงาน', icon: BarChart3 },
-  { to: '/categories', label: 'ประเภทเคส', icon: Tags },
+  { to: '/cases', label: 'ຈັດການເຄສ', icon: FolderKanban, end: true },
+  { to: '/cases/new', label: 'ເພີ່ມເຄສ', icon: FilePlus2 },
+  { to: '/history', label: 'ປະຫວັດການດຳເນີນງານ', icon: History },
+  { to: '/reports', label: 'ລາຍງານ', icon: BarChart3 },
+  { to: '/categories', label: 'ປະເພດເຄສ', icon: Tags },
 ];
 const ADMIN_NAV = [
-  { to: '/users', label: 'จัดการผู้ใช้งาน', icon: Users },
-  { to: '/settings', label: 'ตั้งค่าระบบ', icon: Settings },
+  { to: '/users', label: 'ຈັດການຜູ້ໃຊ້ງານ', icon: Users },
+  { to: '/settings', label: 'ຕັ້ງຄ່າລະບົບ', icon: Settings },
 ];
 
 export function AppLayout() {
@@ -45,20 +45,20 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar${sidebarOpen ? ' open' : ''}`} aria-label="เมนูหลัก">
+      <aside className={`sidebar${sidebarOpen ? ' open' : ''}`} aria-label="ເມນູຫຼັກ">
         <div className="sidebar-brand">
           <div className="brand-mark" aria-hidden="true">C</div>
           <div className="min-w-0">
             <div className="fw-semibold text-truncate">{settings.organization_name}</div>
-            <div className="small opacity-75">ระบบจัดการเคส</div>
+            <div className="small opacity-75">ລະບົບຈັດການເຄສ</div>
           </div>
-          <button type="button" className="btn-close-plain text-white d-lg-none ms-auto" aria-label="ปิดเมนู" onClick={() => setSidebarOpen(false)}><X size={20} /></button>
+          <button type="button" className="btn-close-plain text-white d-lg-none ms-auto" aria-label="ປິດເມນູ" onClick={() => setSidebarOpen(false)}><X size={20} /></button>
         </div>
         <nav className="sidebar-nav">
           {NAV.map(link)}
           {isAdmin && (
             <>
-              <div className="side-section">ผู้ดูแลระบบ</div>
+              <div className="side-section">ຜູ້ດູແລລະບົບ</div>
               {ADMIN_NAV.map((n) => link({ ...n, end: false }))}
             </>
           )}
@@ -68,7 +68,7 @@ export function AppLayout() {
 
       <div className="main-col">
         <header className="topbar">
-          <button type="button" className="btn btn-light d-lg-none" aria-label="เปิดเมนู" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
+          <button type="button" className="btn btn-light d-lg-none" aria-label="ເປີດເມນູ" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
           <div className="flex-grow-1" />
           <div className="position-relative">
             <button type="button" className="user-chip" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-haspopup="menu">
@@ -83,10 +83,10 @@ export function AppLayout() {
               <div className="user-menu" role="menu">
                 <div className="px-3 py-2 small text-secondary border-bottom">{profile.email}</div>
                 <button type="button" role="menuitem" className="user-menu-item" onClick={() => { setPwOpen(true); setMenuOpen(false); }}>
-                  <KeyRound size={16} />เปลี่ยนรหัสผ่าน
+                  <KeyRound size={16} />ປ່ຽນລະຫັດຜ່ານ
                 </button>
                 <button type="button" role="menuitem" className="user-menu-item text-danger" onClick={() => void signOut()}>
-                  <LogOut size={16} />ออกจากระบบ
+                  <LogOut size={16} />ອອກຈາກລະບົບ
                 </button>
               </div>
             )}
@@ -94,7 +94,7 @@ export function AppLayout() {
         </header>
         {!online && (
           <div className="offline-banner" role="alert">
-            <WifiOff size={16} />ไม่มีการเชื่อมต่ออินเทอร์เน็ต ข้อมูลที่แสดงอาจไม่ใช่ล่าสุด และจะบันทึกไม่ได้จนกว่าจะกลับมาออนไลน์
+            <WifiOff size={16} />ບໍ່ມີການເຊື່ອມຕໍ່ອິນເຕີເນັດ ຂໍ້ມູນທີ່ສະແດງອາດບໍ່ແມ່ນຫຼ້າສຸດ ແລະ ຈະບັນທຶກບໍ່ໄດ້ຈົນກວ່າຈະກັບມາອອນລາຍ
           </div>
         )}
         <main className="content">

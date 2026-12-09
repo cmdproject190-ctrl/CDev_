@@ -32,9 +32,9 @@ export function resolveFileType(file: { name: string; type: string }): string | 
 }
 
 export function checkFile(file: { name: string; type: string; size: number }, maxBytes = MAX_FILE_BYTES): string | null {
-  if (!resolveFileType(file)) return `ไม่รองรับไฟล์ชนิดนี้ (${file.name})`;
-  if (file.size <= 0) return `ไฟล์ว่าง (${file.name})`;
-  if (file.size > maxBytes) return `ไฟล์ใหญ่เกิน ${Math.round(maxBytes / 1024 / 1024)} MB (${file.name})`;
+  if (!resolveFileType(file)) return `ບໍ່ຮອງຮັບໄຟລ໌ຊະນິດນີ້ (${file.name})`;
+  if (file.size <= 0) return `ໄຟລ໌ວ່າງ (${file.name})`;
+  if (file.size > maxBytes) return `ໄຟລ໌ໃຫຍ່ເກີນ ${Math.round(maxBytes / 1024 / 1024)} MB (${file.name})`;
   return null;
 }
 

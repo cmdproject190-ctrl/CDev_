@@ -6,7 +6,7 @@ export interface RankedItem { key: string; label: string; value: number; detail?
  * แท่งแนวนอนเรียงจากมากไปน้อย สีเดียว ค่าที่ปลายแท่ง
  * ใช้ HTML ล้วนเพื่อให้ชื่อภาษาไทยยาวๆ ตัดบรรทัดได้ดีบนมือถือ
  */
-export function RankedBars({ items, emptyText = 'ไม่มีข้อมูล' }: { items: RankedItem[]; emptyText?: string }) {
+export function RankedBars({ items, emptyText = 'ບໍ່ມີຂໍ້ມູນ' }: { items: RankedItem[]; emptyText?: string }) {
   if (!items.length) return <div className="text-secondary small py-4 text-center">{emptyText}</div>;
   const max = Math.max(...items.map((i) => i.value), 1);
   return (

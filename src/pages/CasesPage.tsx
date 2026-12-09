@@ -62,12 +62,12 @@ export function CasesPage() {
   return (
     <>
       <PageHeader
-        title="จัดการเคส"
-        subtitle="เคสทั้งหมดในระบบ สมาชิกทุกคนเห็นรายการเดียวกัน"
+        title="ຈັດການເຄສ"
+        subtitle="ເຄສທັງໝົດໃນລະບົບ ສະມາຊິກທຸກຄົນເຫັນລາຍການດຽວກັນ"
         actions={(
           <>
             <RealtimeIndicator status={rt} onRefresh={() => void reload()} refreshing={loading} />
-            <Link to="/cases/new" className="btn btn-primary btn-sm"><FilePlus2 size={14} className="me-1" />เพิ่มเคส</Link>
+            <Link to="/cases/new" className="btn btn-primary btn-sm"><FilePlus2 size={14} className="me-1" />ເພີ່ມເຄສ</Link>
           </>
         )}
       />
@@ -75,20 +75,20 @@ export function CasesPage() {
         <div className="panel-body">
           <CaseFilters value={filters} onChange={onFilters} />
           <div className="d-flex justify-content-end mb-2">
-            <select className="form-select form-select-sm w-auto" aria-label="เรียงลำดับ" value={sort} onChange={(e) => { setSort(e.target.value as CaseSort); setPage(1); }}>
-              <option value="created_desc">สร้างล่าสุดก่อน</option>
-              <option value="updated_desc">แก้ไขล่าสุดก่อน</option>
-              <option value="received_desc">วันที่รับเรื่องล่าสุดก่อน</option>
-              <option value="due_asc">ใกล้ครบกำหนดก่อน</option>
-              <option value="created_asc">สร้างเก่าสุดก่อน</option>
+            <select className="form-select form-select-sm w-auto" aria-label="ຈັດລຽງລຳດັບ" value={sort} onChange={(e) => { setSort(e.target.value as CaseSort); setPage(1); }}>
+              <option value="created_desc">ສ້າງຫຼ້າສຸດກ່ອນ</option>
+              <option value="updated_desc">ແກ້ໄຂຫຼ້າສຸດກ່ອນ</option>
+              <option value="received_desc">ວັນທີຮັບເລື່ອງຫຼ້າສຸດກ່ອນ</option>
+              <option value="due_asc">ໃກ້ຄົບກຳນົດກ່ອນ</option>
+              <option value="created_asc">ສ້າງເກົ່າສຸດກ່ອນ</option>
             </select>
           </div>
           {error && !data ? <ErrorState error={error} onRetry={() => void reload()} />
             : !data ? <LoadingState />
               : data.rows.length === 0 ? (
                 <EmptyState
-                  title={Object.values(effective).some(Boolean) ? 'ไม่พบเคสที่ตรงกับเงื่อนไข' : 'ยังไม่มีเคสในระบบ'}
-                  action={<Link to="/cases/new" className="btn btn-sm btn-primary mt-2">เพิ่มเคสแรก</Link>}
+                  title={Object.values(effective).some(Boolean) ? 'ບໍ່ພົບເຄສທີ່ຕົງກັບເງື່ອນໄຂ' : 'ຍັງບໍ່ມີເຄສໃນລະບົບ'}
+                  action={<Link to="/cases/new" className="btn btn-sm btn-primary mt-2">ເພີ່ມເຄສທຳອິດ</Link>}
                 />
               ) : (
                 <div className={loading ? 'opacity-50' : ''}>

@@ -19,14 +19,14 @@ function CategoryModal({ item, onClose, onSaved }: { item: Category | null; onCl
   const [error, setError] = useState<unknown>(null);
 
   const save = async () => {
-    if (!name.trim()) return setError('กรุณาระบุชื่อประเภท');
-    if (name.trim().length > 100) return setError('ชื่อประเภทยาวเกิน 100 ตัวอักษร');
+    if (!name.trim()) return setError('ກະລຸນາລະບຸຊື່ປະເພດ');
+    if (name.trim().length > 100) return setError('ຊື່ປະເພດຍາວເກີນ 100 ຕົວອັກສອນ');
     setBusy(true);
     setError(null);
     try {
       if (item) await updateCategory(item.id, { name: name.trim(), description: description.trim() || null });
       else await createCategory(name, description);
-      toast.success(item ? 'บันทึกประเภทเคสแล้ว' : `เพิ่มประเภท "${name.trim()}" แล้ว`);
+      toast.success(item ? 'ບັນທຶກປະເພດເຄສແລ້ວ' : `ເພີ່ມປະເພດ "${name.trim()}" ແລ້ວ`);
       onSaved();
     } catch (e) {
       setError(e);
@@ -35,20 +35,20 @@ function CategoryModal({ item, onClose, onSaved }: { item: Category | null; onCl
   };
 
   return (
-    <Modal title={item ? 'แก้ไขประเภทเคส' : 'เพิ่มประเภทเคส'} onClose={onClose} busy={busy}
+    <Modal title={item ? 'ແກ້ໄຂປະເພດເຄສ' : 'ເພີ່ມປະເພດເຄສ'} onClose={onClose} busy={busy}
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ยกเลิก</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
           <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" />}บันทึก
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}ບັນທຶກ
           </button>
         </>
       )}>
       <InlineError error={error} />
-      <FormField label="ชื่อประเภท" htmlFor="cat-name" required>
+      <FormField label="ຊື່ປະເພດ" htmlFor="cat-name" required>
         <input id="cat-name" className="form-control" maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
       </FormField>
-      <FormField label="คำอธิบาย" htmlFor="cat-desc" className="mb-0">
+      <FormField label="ຄຳອະທິບາຍ" htmlFor="cat-desc" className="mb-0">
         <textarea id="cat-desc" className="form-control" rows={2} maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} />
       </FormField>
     </Modal>
@@ -66,7 +66,7 @@ export function CategoriesPage() {
   const toggle = async (c: Category) => {
     try {
       await updateCategory(c.id, { is_active: !c.is_active });
-      toast.success(c.is_active ? `ปิดใช้งาน "${c.name}" แล้ว` : `เปิดใช้งาน "${c.name}" แล้ว`);
+      toast.success(c.is_active ? `ປິດໃຊ້ງານ "${c.name}" ແລ້ວ` : `ເປີດໃຊ້ງານ "${c.name}" ແລ້ວ`);
       await reload();
     } catch (e) {
       toast.error(toThaiError(e));
@@ -78,7 +78,7 @@ export function CategoriesPage() {
     setBusy(true);
     try {
       await deleteCategory(toDelete.id);
-      toast.success(`ลบประเภท "${toDelete.name}" แล้ว`);
+      toast.success(`ລຶບປະເພດ "${toDelete.name}" ແລ້ວ`);
       setToDelete(null);
       await reload();
     } catch (e) {
@@ -90,28 +90,28 @@ export function CategoriesPage() {
 
   return (
     <>
-      <PageHeader title="ประเภทเคส" subtitle={isAdmin ? 'ประเภทที่ปิดใช้งานจะไม่แสดงในฟอร์มเพิ่มเคส แต่เคสเดิมยังคงอยู่' : 'ดูได้อย่างเดียว เฉพาะผู้ดูแลระบบที่แก้ไขได้'}
-        actions={isAdmin && <button type="button" className="btn btn-sm btn-primary" onClick={() => setEditing('new')}><Plus size={14} className="me-1" />เพิ่มประเภท</button>} />
+      <PageHeader title="ປະເພດເຄສ" subtitle={isAdmin ? 'ປະເພດທີ່ປິດໃຊ້ງານຈະບໍ່ສະແດງໃນຟອມເພີ່ມເຄສ ແຕ່ເຄສເດີມຍັງຄົງຢູ່' : 'ເບິ່ງໄດ້ຢ່າງດຽວ ສະເພາະຜູ້ດູແລລະບົບທີ່ແກ້ໄຂໄດ້'}
+        actions={isAdmin && <button type="button" className="btn btn-sm btn-primary" onClick={() => setEditing('new')}><Plus size={14} className="me-1" />ເພີ່ມປະເພດ</button>} />
       <div className="card panel">
         <div className="panel-body">
           {error && !categories.length ? <ErrorState error={error} onRetry={() => void reload()} />
             : loading ? <LoadingState />
-              : categories.length === 0 ? <EmptyState title="ยังไม่มีประเภทเคส" />
+              : categories.length === 0 ? <EmptyState title="ຍັງບໍ່ມີປະເພດເຄສ" />
                 : (
                   <div className="table-responsive">
                     <table className="table align-middle data-table mb-0">
-                      <thead><tr><th>ชื่อประเภท</th><th>คำอธิบาย</th><th>สถานะ</th>{isAdmin && <th className="text-end">จัดการ</th>}</tr></thead>
+                      <thead><tr><th>ຊື່ປະເພດ</th><th>ຄຳອະທິບາຍ</th><th>ສະຖານະ</th>{isAdmin && <th className="text-end">ຈັດການ</th>}</tr></thead>
                       <tbody>
                         {categories.map((c) => (
                           <tr key={c.id} className={c.is_active ? '' : 'text-secondary'}>
                             <td className="fw-semibold">{c.name}</td>
                             <td className="small">{c.description ?? '-'}</td>
-                            <td>{c.is_active ? <span className="badge-status badge-status-resolved">ใช้งาน</span> : <span className="badge-status badge-status-closed">ปิดใช้งาน</span>}</td>
+                            <td>{c.is_active ? <span className="badge-status badge-status-resolved">ໃຊ້ງານ</span> : <span className="badge-status badge-status-closed">ປິດໃຊ້ງານ</span>}</td>
                             {isAdmin && (
                               <td className="text-end text-nowrap">
-                                <button type="button" className="btn btn-sm btn-light" title="แก้ไข" aria-label={`แก้ไข ${c.name}`} onClick={() => setEditing(c)}><Pencil size={14} /></button>
-                                <button type="button" className="btn btn-sm btn-light" title={c.is_active ? 'ปิดใช้งาน' : 'เปิดใช้งาน'} aria-label={`${c.is_active ? 'ปิดใช้งาน' : 'เปิดใช้งาน'} ${c.name}`} onClick={() => void toggle(c)}><Power size={14} /></button>
-                                <button type="button" className="btn btn-sm btn-light text-danger" title="ลบ" aria-label={`ลบ ${c.name}`} onClick={() => setToDelete(c)}><Trash2 size={14} /></button>
+                                <button type="button" className="btn btn-sm btn-light" title="ແກ້ໄຂ" aria-label={`ແກ້ໄຂ ${c.name}`} onClick={() => setEditing(c)}><Pencil size={14} /></button>
+                                <button type="button" className="btn btn-sm btn-light" title={c.is_active ? 'ປິດໃຊ້ງານ' : 'ເປີດໃຊ້ງານ'} aria-label={`${c.is_active ? 'ປິດໃຊ້ງານ' : 'ເປີດໃຊ້ງານ'} ${c.name}`} onClick={() => void toggle(c)}><Power size={14} /></button>
+                                <button type="button" className="btn btn-sm btn-light text-danger" title="ລຶບ" aria-label={`ລຶບ ${c.name}`} onClick={() => setToDelete(c)}><Trash2 size={14} /></button>
                               </td>
                             )}
                           </tr>
@@ -124,8 +124,8 @@ export function CategoriesPage() {
       </div>
       {editing && <CategoryModal item={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void reload(); }} />}
       {toDelete && (
-        <ConfirmDialog title="ลบประเภทเคส" danger busy={busy} confirmLabel="ลบ"
-          message={<>ต้องการลบประเภท <strong>{toDelete.name}</strong> ใช่หรือไม่? ถ้ามีเคสใช้ประเภทนี้อยู่ ระบบจะไม่ให้ลบ ให้ปิดใช้งานแทน</>}
+        <ConfirmDialog title="ລຶບປະເພດເຄສ" danger busy={busy} confirmLabel="ລຶບ"
+          message={<>ຕ້ອງການລຶບປະເພດ <strong>{toDelete.name}</strong> ແທ້ບໍ່? ຖ້າມີເຄສໃຊ້ປະເພດນີ້ຢູ່ ລະບົບຈະບໍ່ໃຫ້ລຶບ ໃຫ້ປິດໃຊ້ງານແທນ</>}
           onConfirm={() => void remove()} onClose={() => setToDelete(null)} />
       )}
     </>

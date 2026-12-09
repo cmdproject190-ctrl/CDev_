@@ -5,12 +5,12 @@ export const PRIORITIES: Priority[] = ['low', 'medium', 'high', 'urgent'];
 export const OPEN_STATUSES: CaseStatus[] = ['new', 'pending', 'in_progress'];
 
 export const STATUS_LABEL: Record<CaseStatus, string> = {
-  new: 'เคสใหม่',
-  pending: 'รอดำเนินการ',
-  in_progress: 'กำลังดำเนินการ',
-  resolved: 'แก้ไขแล้ว',
-  closed: 'ปิดเคส',
-  rejected: 'ไม่รับดำเนินการ',
+  new: 'ເຄສໃໝ່',
+  pending: 'ລໍຖ້າດຳເນີນການ',
+  in_progress: 'ກຳລັງດຳເນີນການ',
+  resolved: 'ແກ້ໄຂແລ້ວ',
+  closed: 'ປິດເຄສ',
+  rejected: 'ບໍ່ຮັບດຳເນີນການ',
 };
 
 export const STATUS_BADGE: Record<CaseStatus, string> = {
@@ -23,10 +23,10 @@ export const STATUS_BADGE: Record<CaseStatus, string> = {
 };
 
 export const PRIORITY_LABEL: Record<Priority, string> = {
-  low: 'ต่ำ',
-  medium: 'ปานกลาง',
-  high: 'สูง',
-  urgent: 'เร่งด่วน',
+  low: 'ຕ່ຳ',
+  medium: 'ປານກາງ',
+  high: 'ສູງ',
+  urgent: 'ຮີບດ່ວນ',
 };
 
 export const PRIORITY_BADGE: Record<Priority, string> = {
@@ -36,31 +36,31 @@ export const PRIORITY_BADGE: Record<Priority, string> = {
   urgent: 'badge-priority badge-priority-urgent',
 };
 
-export const ROLE_LABEL: Record<Role, string> = { admin: 'ผู้ดูแลระบบ', staff: 'เจ้าหน้าที่' };
+export const ROLE_LABEL: Record<Role, string> = { admin: 'ຜູ້ດູແລລະບົບ', staff: 'ເຈົ້າໜ້າທີ່' };
 
 export const ACTION_LABEL: Record<HistoryAction, string> = {
-  created: 'สร้างเคส',
-  updated: 'แก้ไขข้อมูล',
-  status_changed: 'เปลี่ยนสถานะ',
-  assigned: 'เปลี่ยนผู้รับผิดชอบ',
-  note_added: 'เพิ่มบันทึก',
-  attachment_added: 'แนบไฟล์',
-  attachment_deleted: 'ลบไฟล์แนบ',
-  deleted: 'ลบเคส',
+  created: 'ສ້າງເຄສ',
+  updated: 'ແກ້ໄຂຂໍ້ມູນ',
+  status_changed: 'ປ່ຽນສະຖານະ',
+  assigned: 'ປ່ຽນຜູ້ຮັບຜິດຊອບ',
+  note_added: 'ເພີ່ມບັນທຶກ',
+  attachment_added: 'ແນບໄຟລ໌',
+  attachment_deleted: 'ລຶບໄຟລ໌ແນບ',
+  deleted: 'ລຶບເຄສ',
 };
 
 export const FIELD_LABEL: Record<string, string> = {
-  case_number: 'รหัสเคส',
-  received_date: 'วันที่รับเรื่อง',
-  title: 'ชื่อเรื่อง',
-  description: 'รายละเอียด',
-  category_id: 'ประเภทเคส',
-  reporter_name: 'ชื่อผู้แจ้ง',
-  department: 'หน่วยงาน',
-  priority: 'ระดับความสำคัญ',
-  status: 'สถานะ',
-  assigned_to: 'ผู้รับผิดชอบ',
-  resolution: 'แนวทางแก้ไข',
-  due_date: 'วันที่กำหนดเสร็จ',
-  note: 'หมายเหตุ',
+  case_number: 'ລະຫັດເຄສ',
+  received_date: 'ວັນທີຮັບເລື່ອງ',
+  title: 'ຫົວຂໍ້ເລື່ອງ',
+  description: 'ລາຍລະອຽດ',
+  category_id: 'ປະເພດເຄສ',
+  reporter_name: 'ຊື່ຜູ້ແຈ້ງ',
+  department: 'ໜ່ວຍງານ',
+  priority: 'ລະດັບຄວາມສຳຄັນ',
+  status: 'ສະຖານະ',
+  assigned_to: 'ຜູ້ຮັບຜິດຊອບ',
+  resolution: 'ແນວທາງແກ້ໄຂ',
+  due_date: 'ວັນທີກຳນົດສຳເລັດ',
+  note: 'ໝາຍເຫດ',
 };

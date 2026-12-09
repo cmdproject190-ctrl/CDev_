@@ -55,8 +55,8 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
     }
     setBusy(false);
     setPending(failed.length ? pending.filter((f) => failed.some((m) => m.startsWith(f.name))) : []);
-    if (ok) toast.success(`อัปโหลดสำเร็จ ${ok} ไฟล์`);
-    if (failed.length) toast.error(`อัปโหลดไม่สำเร็จ: ${failed.join(' / ')}`);
+    if (ok) toast.success(`ອັບໂຫຼດສຳເລັດ ${ok} ໄຟລ໌`);
+    if (failed.length) toast.error(`ອັບໂຫຼດບໍ່ສຳເລັດ: ${failed.join(' / ')}`);
     onChanged();
   };
 
@@ -65,7 +65,7 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
     setBusy(true);
     try {
       await deleteAttachment(toDelete);
-      toast.success(`ลบไฟล์ ${toDelete.file_name} แล้ว`);
+      toast.success(`ລຶບໄຟລ໌ ${toDelete.file_name} ແລ້ວ`);
       setToDelete(null);
       onChanged();
     } catch (e) {
@@ -78,7 +78,7 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
   return (
     <div>
       {items.length === 0 ? (
-        <EmptyState title="ยังไม่มีไฟล์แนบ" />
+        <EmptyState title="ຍັງບໍ່ມີໄຟລ໌ແນບ" />
       ) : (
         <ul className="list-group list-group-flush mb-3">
           {items.map((a) => {
@@ -92,11 +92,11 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
                   <div className="small text-secondary">{formatBytes(a.file_size)} · {a.uploader?.full_name ?? '-'} · {formatDateTime(a.created_at)}</div>
                 </div>
                 {viewable && (
-                  <button type="button" className="btn btn-sm btn-light" title="เปิดดู" aria-label={`เปิดดู ${a.file_name}`} onClick={() => void open(a, false)}><Eye size={16} /></button>
+                  <button type="button" className="btn btn-sm btn-light" title="ເປີດເບິ່ງ" aria-label={`ເປີດເບິ່ງ ${a.file_name}`} onClick={() => void open(a, false)}><Eye size={16} /></button>
                 )}
-                <button type="button" className="btn btn-sm btn-light" title="ดาวน์โหลด" aria-label={`ดาวน์โหลด ${a.file_name}`} onClick={() => void open(a, true)}><Download size={16} /></button>
+                <button type="button" className="btn btn-sm btn-light" title="ດາວໂຫຼດ" aria-label={`ດາວໂຫຼດ ${a.file_name}`} onClick={() => void open(a, true)}><Download size={16} /></button>
                 {canDelete && (
-                  <button type="button" className="btn btn-sm btn-light text-danger" title="ลบ" aria-label={`ลบ ${a.file_name}`} onClick={() => setToDelete(a)}><Trash2 size={16} /></button>
+                  <button type="button" className="btn btn-sm btn-light text-danger" title="ລຶບ" aria-label={`ລຶບ ${a.file_name}`} onClick={() => setToDelete(a)}><Trash2 size={16} /></button>
                 )}
               </li>
             );
@@ -106,12 +106,12 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
       <FilePicker files={pending} onChange={setPending} onReject={(m) => toast.error(m.join(' / '))} maxBytes={maxBytes} disabled={busy} />
       {pending.length > 0 && (
         <button type="button" className="btn btn-primary btn-sm mt-2" onClick={() => void upload()} disabled={busy}>
-          {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Upload size={14} className="me-1" />}อัปโหลด {pending.length} ไฟล์
+          {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Upload size={14} className="me-1" />}ອັບໂຫຼດ {pending.length} ໄຟລ໌
         </button>
       )}
       {toDelete && (
-        <ConfirmDialog title="ลบไฟล์แนบ" danger busy={busy} confirmLabel="ลบไฟล์"
-          message={<>ต้องการลบไฟล์ <strong>{toDelete.file_name}</strong> ใช่หรือไม่? การลบจะถูกบันทึกในประวัติ</>}
+        <ConfirmDialog title="ລຶບໄຟລ໌ແນບ" danger busy={busy} confirmLabel="ລຶບໄຟລ໌"
+          message={<>ຕ້ອງການລຶບໄຟລ໌ <strong>{toDelete.file_name}</strong> ແທ້ບໍ່? ການລຶບຈະຖືກບັນທຶກໃນປະຫວັດ</>}
           onConfirm={() => void remove()} onClose={() => setToDelete(null)} />
       )}
     </div>

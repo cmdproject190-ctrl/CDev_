@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     // ตั้งเวลาหมด 15 วินาที เพื่อไม่ให้หน้าจอค้างเงียบเมื่อเครือข่ายหรือเซิร์ฟเวอร์ไม่ตอบ
     const timeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('โหลดข้อมูลผู้ใช้นานเกินไป (timeout 15 วินาที)')), 15000));
+      setTimeout(() => reject(new Error('ໂຫຼດຂໍ້ມູນຜູ້ໃຊ້ນານເກີນໄປ (timeout 15 ວິນາທີ)')), 15000));
     let data: Profile | null = null;
     let error: { message: string } | null = null;
     try {
@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     // RLS คืนค่าว่างเมื่อบัญชีถูกระงับ (is_active = false)
     if (!data || !data.is_active) {
-      setNotice('บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ');
+      setNotice('ບັນຊີນີ້ຖືກລະງັບການໃຊ້ງານ ກະລຸນາຕິດຕໍ່ຜູ້ດູແລລະບົບ');
       setProfile(null);
       await supabase.auth.signOut();
       return;

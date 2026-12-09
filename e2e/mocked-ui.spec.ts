@@ -99,13 +99,13 @@ test('admin dashboard renders tiles and charts', async ({ page }, info) => {
   await mockSupabase(page, ADMIN);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
-  await expect(page.locator('.stat-label', { hasText: 'เคสทั้งหมด' })).toBeVisible();
-  await expect(page.getByText('จำนวนเคสตามประเภท')).toBeVisible();
+  await expect(page.locator('.stat-label', { hasText: 'ເຄສທັງໝົດ' })).toBeVisible();
+  await expect(page.getByText('ຈຳນວນເຄສຕາມປະເພດ')).toBeVisible();
   await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible();
-  if (info.project.name === 'desktop') await expect(page.getByRole('link', { name: 'จัดการผู้ใช้งาน' })).toBeVisible();
+  if (info.project.name === 'desktop') await expect(page.getByRole('link', { name: 'ຈັດການຜູ້ໃຊ້ງານ' })).toBeVisible();
   await page.screenshot({ path: `test-results/dashboard-${info.project.name}.png`, fullPage: true });
-  await page.getByRole('button', { name: 'ตาราง' }).first().click();
-  await expect(page.getByRole('cell', { name: '11' })).toBeVisible();
+  await page.getByRole('button', { name: 'ຕາຕະລາງ' }).first().click();
+  await expect(page.getByRole('cell', { name: '11', exact: true })).toBeVisible();
 });
 
 test('case list renders rows, badges and pagination', async ({ page }, info) => {
@@ -113,7 +113,7 @@ test('case list renders rows, badges and pagination', async ({ page }, info) => 
   await page.goto('/cases');
   await expect(page.getByText('CASE-2026-00001').filter({ visible: true }).first()).toBeVisible();
   await expect(page.locator('.badge-overdue').filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByText(/แสดง 1–8 จาก 8 รายการ/)).toBeVisible();
+  await expect(page.getByText(/ສະແດງ 1–8 ຈາກ 8 ລາຍການ/)).toBeVisible();
   await page.screenshot({ path: `test-results/cases-${info.project.name}.png`, fullPage: true });
 });
 
@@ -122,7 +122,7 @@ test('case detail renders info, history and staff has no delete button', async (
   await page.goto(`/cases/${detail.id}`);
   await expect(page.getByRole('heading', { name: 'CASE-2026-00001' })).toBeVisible();
   await expect(page.getByText('รับเรื่องแล้ว กำลังตรวจสอบ')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'ลบเคส' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'ລຶບເຄສ' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/detail-${info.project.name}.png`, fullPage: true });
 });
 
@@ -135,8 +135,8 @@ test('staff cannot open admin pages', async ({ page }) => {
 test('create form validates before saving', async ({ page }, info) => {
   await mockSupabase(page, S1);
   await page.goto('/cases/new');
-  await page.getByRole('button', { name: 'บันทึกเคส' }).click();
-  await expect(page.getByText('ชื่อเรื่องต้องมีอย่างน้อย 3 ตัวอักษร')).toBeVisible();
-  await expect(page.getByText('กรุณาเลือกประเภทเคส')).toBeVisible();
+  await page.getByRole('button', { name: 'ບັນທຶກເຄສ' }).click();
+  await expect(page.getByText('ຫົວຂໍ້ເລື່ອງຕ້ອງມີຢ່າງໜ້ອຍ 3 ຕົວອັກສອນ')).toBeVisible();
+  await expect(page.getByText('ກະລຸນາເລືອກປະເພດເຄສ')).toBeVisible();
   await page.screenshot({ path: `test-results/create-${info.project.name}.png`, fullPage: true });
 });

@@ -27,18 +27,18 @@ export function LoginPage() {
           {profileError ? (
             <>
               <div className="alert alert-danger text-start small" role="alert">
-                <div className="fw-semibold mb-1">เข้าสู่ระบบสำเร็จ แต่โหลดข้อมูลผู้ใช้ไม่สำเร็จ</div>
+                <div className="fw-semibold mb-1">ເຂົ້າສູ່ລະບົບສຳເລັດ ແຕ່ໂຫຼດຂໍ້ມູນຜູ້ໃຊ້ບໍ່ສຳເລັດ</div>
                 <div>{toThaiError(profileError)}</div>
-                <div className="text-secondary mt-2 font-monospace small text-break">รายละเอียด: {raw}</div>
+                <div className="text-secondary mt-2 font-monospace small text-break">ລາຍລະອຽດ: {raw}</div>
               </div>
               <div className="d-flex gap-2 justify-content-center">
-                <button type="button" className="btn btn-primary" onClick={() => void refreshProfile()}>ลองอีกครั้ง</button>
-                <button type="button" className="btn btn-light" onClick={() => void signOut()}>ออกจากระบบ</button>
+                <button type="button" className="btn btn-primary" onClick={() => void refreshProfile()}>ລອງອີກຄັ້ງ</button>
+                <button type="button" className="btn btn-light" onClick={() => void signOut()}>ອອກຈາກລະບົບ</button>
               </div>
             </>
           ) : (
             <div className="d-flex align-items-center justify-content-center gap-2 py-4" role="status">
-              <span className="spinner-border spinner-border-sm text-primary" />กำลังโหลดข้อมูลผู้ใช้...
+              <span className="spinner-border spinner-border-sm text-primary" />ກຳລັງໂຫຼດຂໍ້ມູນຜູ້ໃຊ້...
             </div>
           )}
         </div>
@@ -50,7 +50,7 @@ export function LoginPage() {
     e.preventDefault();
     const emailErr = validateEmail(email);
     if (emailErr) return setError(emailErr);
-    if (!password) return setError('กรุณากรอกรหัสผ่าน');
+    if (!password) return setError('ກະລຸນາປ້ອນລະຫັດຜ່ານ');
     setBusy(true);
     setError(null);
     try {
@@ -67,22 +67,22 @@ export function LoginPage() {
       <form className="login-card" onSubmit={submit} noValidate>
         <div className="text-center mb-4">
           <div className="brand-mark brand-mark-lg mx-auto mb-3" aria-hidden="true">C</div>
-          <h1 className="h4 mb-1">ระบบจัดการเคส</h1>
-          <div className="text-secondary small">เข้าสู่ระบบด้วยบัญชีที่ผู้ดูแลระบบสร้างให้</div>
+          <h1 className="h4 mb-1">ລະບົບຈັດການເຄສ</h1>
+          <div className="text-secondary small">ເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີທີ່ຜູ້ດູແລລະບົບສ້າງໃຫ້</div>
         </div>
         {(error || notice) && <div className="alert alert-danger py-2 small" role="alert">{error ?? notice}</div>}
         <div className="mb-3">
-          <label htmlFor="login-email" className="form-label">อีเมล</label>
+          <label htmlFor="login-email" className="form-label">ອີເມວ</label>
           <input id="login-email" type="email" className="form-control" autoComplete="username" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="mb-4">
-          <label htmlFor="login-password" className="form-label">รหัสผ่าน</label>
+          <label htmlFor="login-password" className="form-label">ລະຫັດຜ່ານ</label>
           <input id="login-password" type="password" className="form-control" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
         <button type="submit" className="btn btn-primary w-100" disabled={busy}>
-          {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <LogIn size={16} className="me-2" />}เข้าสู่ระบบ
+          {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <LogIn size={16} className="me-2" />}ເຂົ້າສູ່ລະບົບ
         </button>
-        <div className="text-center small text-secondary mt-3">ลืมรหัสผ่าน? ติดต่อผู้ดูแลระบบเพื่อรีเซ็ต</div>
+        <div className="text-center small text-secondary mt-3">ລືມລະຫັດຜ່ານ? ຕິດຕໍ່ຜູ້ດູແລລະບົບເພື່ອຣີເຊັດ</div>
       </form>
     </div>
   );

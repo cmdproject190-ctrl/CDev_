@@ -30,10 +30,10 @@ export function SettingsPage() {
   const save = async () => {
     const days = Number(dueDays);
     const mb = Number(maxMb);
-    if (!org.trim() || org.trim().length > 120) return setError('ชื่อหน่วยงานต้องมี 1–120 ตัวอักษร');
-    if (!/^[A-Z]{2,10}$/.test(prefix)) return setError('คำนำหน้ารหัสเคสต้องเป็นอักษรภาษาอังกฤษตัวพิมพ์ใหญ่ 2–10 ตัว');
-    if (!Number.isInteger(days) || days < 0 || days > 365) return setError('จำนวนวันกำหนดเสร็จต้องเป็นจำนวนเต็ม 0–365');
-    if (!Number.isInteger(mb) || mb < 1 || mb > 10) return setError('ขนาดไฟล์สูงสุดต้องเป็น 1–10 MB');
+    if (!org.trim() || org.trim().length > 120) return setError('ຊື່ໜ່ວຍງານຕ້ອງມີ 1–120 ຕົວອັກສອນ');
+    if (!/^[A-Z]{2,10}$/.test(prefix)) return setError('ຄຳນຳໜ້າລະຫັດເຄສຕ້ອງເປັນຕົວອັກສອນພາສາອັງກິດຕົວພິມໃຫຍ່ 2–10 ຕົວ');
+    if (!Number.isInteger(days) || days < 0 || days > 365) return setError('ຈຳນວນວັນກຳນົດສຳເລັດຕ້ອງເປັນຈຳນວນເຕັມ 0–365');
+    if (!Number.isInteger(mb) || mb < 1 || mb > 10) return setError('ຂະໜາດໄຟລ໌ສູງສຸດຕ້ອງເປັນ 1–10 MB');
     setBusy(true);
     setError(null);
     try {
@@ -42,7 +42,7 @@ export function SettingsPage() {
       await saveSetting('default_due_days', days);
       await saveSetting('max_upload_mb', mb);
       await reload();
-      toast.success('บันทึกการตั้งค่าแล้ว');
+      toast.success('ບັນທຶກການຕັ້ງຄ່າແລ້ວ');
     } catch (e) {
       setError(e);
     } finally {
@@ -54,26 +54,26 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="ตั้งค่าระบบ" subtitle={last ? `แก้ไขล่าสุดโดย ${memberName(last.updated_by)} เมื่อ ${formatDateTime(last.updated_at)}` : 'เฉพาะผู้ดูแลระบบ'} />
+      <PageHeader title="ຕັ້ງຄ່າລະບົບ" subtitle={last ? `ແກ້ໄຂຫຼ້າສຸດໂດຍ ${memberName(last.updated_by)} ເມື່ອ ${formatDateTime(last.updated_at)}` : 'ສະເພາະຜູ້ດູແລລະບົບ'} />
       <div className="card panel" style={{ maxWidth: 640 }}>
         <div className="panel-body">
           <InlineError error={error} />
-          <FormField label="ชื่อหน่วยงาน" htmlFor="s-org" required hint="แสดงที่เมนูด้านซ้ายและหัวรายงาน">
+          <FormField label="ຊື່ໜ່ວຍງານ" htmlFor="s-org" required hint="ສະແດງທີ່ເມນູດ້ານຊ້າຍ ແລະ ຫົວລາຍງານ">
             <input id="s-org" className="form-control" maxLength={120} value={org} onChange={(e) => setOrg(e.target.value)} />
           </FormField>
-          <FormField label="คำนำหน้ารหัสเคส" htmlFor="s-prefix" required hint={`ตัวอย่าง: ${prefix || 'CASE'}-${new Date().getFullYear()}-00001 · เลขลำดับต่อเนื่องเดิมแม้เปลี่ยนคำนำหน้า`}>
+          <FormField label="ຄຳນຳໜ້າລະຫັດເຄສ" htmlFor="s-prefix" required hint={`ຕົວຢ່າງ: ${prefix || 'CASE'}-${new Date().getFullYear()}-00001 · ເລກລຳດັບຕໍ່ເນື່ອງເດີມເຖິງແມ່ນປ່ຽນຄຳນຳໜ້າ`}>
             <input id="s-prefix" className="form-control" maxLength={10} value={prefix} onChange={(e) => setPrefix(e.target.value.toUpperCase())} />
           </FormField>
-          <FormField label="จำนวนวันกำหนดเสร็จเริ่มต้น" htmlFor="s-due" hint="ใช้เติมวันที่กำหนดเสร็จอัตโนมัติในฟอร์มเพิ่มเคส (0 = ไม่เติม)">
+          <FormField label="ຈຳນວນວັນກຳນົດສຳເລັດເລີ່ມຕົ້ນ" htmlFor="s-due" hint="ໃຊ້ຕື່ມວັນທີກຳນົດສຳເລັດອັດຕະໂນມັດໃນຟອມເພີ່ມເຄສ (0 = ບໍ່ຕື່ມ)">
             <input id="s-due" type="number" min={0} max={365} className="form-control" value={dueDays} onChange={(e) => setDueDays(e.target.value)} />
           </FormField>
-          <FormField label="ขนาดไฟล์แนบสูงสุด (MB)" htmlFor="s-mb" hint="ไม่เกิน 10 MB ตามขีดจำกัดของ Storage bucket" className="mb-0">
+          <FormField label="ຂະໜາດໄຟລ໌ແນບສູງສຸດ (MB)" htmlFor="s-mb" hint="ບໍ່ເກີນ 10 MB ຕາມຂີດຈຳກັດຂອງ Storage bucket" className="mb-0">
             <input id="s-mb" type="number" min={1} max={10} className="form-control" value={maxMb} onChange={(e) => setMaxMb(e.target.value)} />
           </FormField>
         </div>
         <div className="panel-footer">
           <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy}>
-            {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Save size={16} className="me-2" />}บันทึก
+            {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Save size={16} className="me-2" />}ບັນທຶກ
           </button>
         </div>
       </div>

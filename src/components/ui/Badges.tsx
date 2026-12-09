@@ -12,8 +12,8 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 
 export function OverdueBadge() {
   return (
-    <span className="badge-overdue" title="เกินกำหนด">
-      <AlertCircle size={12} aria-hidden="true" />เกินกำหนด
+    <span className="badge-overdue" title="ກາຍກຳນົດ">
+      <AlertCircle size={12} aria-hidden="true" />ກາຍກຳນົດ
     </span>
   );
 }

@@ -29,11 +29,11 @@ export function FilePicker({ files, onChange, onReject, maxBytes, disabled }: Pr
   return (
     <div>
       <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => input.current?.click()} disabled={disabled}>
-        <Paperclip size={14} className="me-1" />เลือกไฟล์
+        <Paperclip size={14} className="me-1" />ເລືອກໄຟລ໌
       </button>
       <input ref={input} type="file" multiple hidden accept={ACCEPT_ATTR} onChange={(e) => add(e.target.files)} />
       <div className="form-text">
-        รองรับ {Array.from(new Set(Object.values(ALLOWED_TYPES))).join(', ')} ขนาดไม่เกิน {Math.round(maxBytes / 1024 / 1024)} MB ต่อไฟล์ สูงสุด 10 ไฟล์
+        ຮອງຮັບ {Array.from(new Set(Object.values(ALLOWED_TYPES))).join(', ')} ຂະໜາດບໍ່ເກີນ {Math.round(maxBytes / 1024 / 1024)} MB ຕໍ່ໄຟລ໌ ສູງສຸດ 10 ໄຟລ໌
       </div>
       {files.length > 0 && (
         <ul className="list-group list-group-flush mt-2 border rounded">
@@ -42,7 +42,7 @@ export function FilePicker({ files, onChange, onReject, maxBytes, disabled }: Pr
               <Paperclip size={14} className="text-secondary" />
               <span className="text-truncate flex-grow-1">{f.name}</span>
               <span className="text-secondary text-nowrap">{formatBytes(f.size)}</span>
-              <button type="button" className="btn-close-plain" aria-label={`นำ ${f.name} ออก`} disabled={disabled}
+              <button type="button" className="btn-close-plain" aria-label={`ເອົາ ${f.name} ອອກ`} disabled={disabled}
                 onClick={() => onChange(files.filter((_, j) => j !== i))}><X size={14} /></button>
             </li>
           ))}
