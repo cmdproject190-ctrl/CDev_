@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import type { CaseRow, CaseStatus } from '../../types/database';
+import { STATUSES, STATUS_LABEL } from '../../utils/labels';
+import { changeStatus } from '../../services/cases';
+import { useToast } from '../../contexts/ToastContext';
+import { Modal } from '../ui/Modal';
+import { FormField } from '../ui/FormField';
+import { InlineError } from '../ui/States';
+
+export function StatusModal({ kase, onClose, onDone }: { kase: CaseRow; onClose: () => void; onDone: () => void }) {
+  const toast = useToast();
+  const [status, setStatus] = useState<CaseStatus>(kase.status);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const needsNote = status === 'rejected' || status === 'closed';
+
+  const save = async () => {
+    if (status === kase.status) return setError('กรุณาเลือกสถานะใหม่');
+    if (needsNote && !note.trim()) return setError('กรุณาระบุหมายเหตุสำหรับการปิดเคสหรือไม่รับดำเนินการ');
+    setBusy(true);
+    setError(null);
+    try {
+      await changeStatus(kase.id, status, note, kase.updated_at);
+      toast.success(`เปลี่ยนสถานะเป็น "${STATUS_LABEL[status]}" แล้ว`);
+      onDone();
+    } catch (e) {
+      setError(e);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal title={`เปลี่ยนสถานะ ${kase.case_number}`} onClose={onClose} busy={busy}
+      footer={(
+        <>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ยกเลิก</button>
+          <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}บันทึก
+          </button>
+        </>
+      )}>
+      <InlineError error={error} />
+      <div className="mb-3 small">สถานะปัจจุบัน: <strong>{STATUS_LABEL[kase.status]}</strong></div>
+      <FormField label="สถานะใหม่" htmlFor="st-new" required>
+        <select id="st-new" className="form-select" value={status} onChange={(e) => setStatus(e.target.value as CaseStatus)}>
+          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+        </select>
+      </FormField>
+      <FormField label="หมายเหตุ" htmlFor="st-note" required={needsNote} hint="จะถูกบันทึกในประวัติการดำเนินงาน" className="mb-0">
+        <textarea id="st-note" className="form-control" rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+      </FormField>
+    </Modal>
+  );
+}

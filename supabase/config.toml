@@ -1,0 +1,20 @@
+# Supabase CLI config (ค่าที่ไม่ระบุใช้ค่าเริ่มต้นของ CLI)
+project_id = "case-management"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+# ปิดการสมัครเอง: บัญชีสร้างโดย Admin ผ่าน Edge Function admin-users เท่านั้น
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+
+[storage]
+file_size_limit = "10MiB"
+
+[functions.admin-users]
+verify_jwt = true
+
+[functions.delete-case]
+verify_jwt = true

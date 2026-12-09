@@ -1,0 +1,39 @@
+{
+  "name": "case-management-system",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:db": "node --test tests/db/",
+    "test:functions": "npx -y deno test --allow-env supabase/functions/tests/",
+    "verify:backend": "node --env-file=.env scripts/verify-backend.mjs",
+    "deploy:functions": "npx supabase functions deploy admin-users && npx supabase functions deploy delete-case",
+    "build:sql": "node scripts/build-setup-sql.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.65.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-thai": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "bootstrap": "^5.3.9",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3",
+    "write-excel-file": "^4.1.9"
+  }
+}

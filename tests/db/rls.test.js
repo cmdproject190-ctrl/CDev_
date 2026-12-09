@@ -1,0 +1,244 @@
+// Phase 3 tests: schema, triggers, RLS and storage policies.
+// Run: npm run test:db
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { createDb, createUser, as } from './harness.js';
+
+let db, admin, s1, s2, s3inactive, catId;
+const q = async (tx, sql, params) => (await tx.query(sql, params)).rows;
+
+before(async () => {
+  db = await createDb();
+  admin = await createUser(db, 'admin@test.local', { role: 'admin', fullName: 'Admin' });
+  s1 = await createUser(db, 'staff1@test.local', { fullName: 'Staff One' });
+  s2 = await createUser(db, 'staff2@test.local', { fullName: 'Staff Two' });
+  s3inactive = await createUser(db, 'staff3@test.local', { fullName: 'Staff Three', active: false });
+  catId = (await db.query(`select id from case_categories order by name limit 1`)).rows[0].id;
+});
+
+const newCase = (tx, extra = {}) =>
+  tx.query(
+    `insert into cases (title, category_id, reporter_name, department, priority, case_number, created_by)
+     values ($1, $2, $3, $4, $5, $6, $7) returning *`,
+    [extra.title ?? 'เครื่องพิมพ์เสีย', catId, 'คุณสมชาย', 'บัญชี', extra.priority ?? 'medium',
+     extra.case_number ?? null, extra.created_by ?? null],
+  ).then((r) => r.rows[0]);
+
+test('profiles are created from auth.users with role from app_metadata only', async () => {
+  const rows = await q(db, `select email, role, is_active from profiles order by email`);
+  assert.deepEqual(rows.map((r) => r.role), ['admin', 'staff', 'staff', 'staff']);
+  assert.equal(rows.find((r) => r.email === 'staff3@test.local').is_active, false);
+});
+
+test('self sign-up (no app_metadata.role) starts suspended and sees nothing', async () => {
+  const { rows } = await db.query(
+    `insert into auth.users (email, raw_app_meta_data) values ('stranger@x.io', '{"provider":"email"}') returning id`);
+  const p = (await q(db, 'select role, is_active from profiles where id = $1', [rows[0].id]))[0];
+  assert.deepEqual(p, { role: 'staff', is_active: false });
+  assert.equal((await as(db, rows[0].id, (tx) => q(tx, 'select * from cases'))).length, 0);
+  await assert.rejects(as(db, rows[0].id, (tx) => newCase(tx)), /row-level security/);
+  await db.query('delete from auth.users where id = $1', [rows[0].id]);
+});
+
+test('15. anon cannot read or write any case data', async () => {
+  await assert.rejects(as(db, null, (tx) => tx.query('select * from cases')), /permission denied/);
+  await assert.rejects(as(db, null, (tx) => tx.query('select * from profiles')), /permission denied/);
+  await assert.rejects(as(db, null, (tx) => newCase(tx)), /permission denied/);
+});
+
+test('4/5. admin and staff can add cases; DB assigns case_number and created_by', async () => {
+  const a = await as(db, admin, (tx) => newCase(tx));
+  const b = await as(db, s1, (tx) => newCase(tx, { case_number: 'HACK-1', created_by: admin }));
+  assert.match(a.case_number, /^CASE-\d{4}-00001$/);
+  assert.match(b.case_number, /^CASE-\d{4}-00002$/);
+  assert.equal(a.created_by, admin);
+  assert.equal(b.created_by, s1, 'client-supplied created_by is ignored');
+  const h = await q(db, `select action, changed_by from case_history where case_id = $1`, [b.id]);
+  assert.deepEqual(h, [{ action: 'created', changed_by: s1 }]);
+});
+
+test('3. every active member sees the same full set of cases', async () => {
+  const counts = [];
+  for (const u of [admin, s1, s2]) {
+    counts.push((await as(db, u, (tx) => q(tx, 'select id from cases order by id'))).map((r) => r.id).join());
+  }
+  assert.equal(new Set(counts).size, 1);
+  assert.equal(counts[0].split(',').length, 2);
+});
+
+test('suspended account sees nothing and cannot write', async () => {
+  assert.equal((await as(db, s3inactive, (tx) => q(tx, 'select * from cases'))).length, 0);
+  await assert.rejects(as(db, s3inactive, (tx) => newCase(tx)), /row-level security/);
+});
+
+test('6/7. staff edits a case created by someone else; everyone sees the update', async () => {
+  const c = (await q(db, `select * from cases where created_by = $1`, [s1]))[0];
+  const updated = await as(db, s2, (tx) =>
+    q(tx, `update cases set title = 'เครื่องพิมพ์ชั้น 3 เสีย', case_number = 'X' where id = $1 returning *`, [c.id]));
+  assert.equal(updated.length, 1);
+  assert.equal(updated[0].updated_by, s2);
+  assert.equal(updated[0].case_number, c.case_number, 'case_number is immutable');
+  for (const u of [admin, s1]) {
+    const seen = await as(db, u, (tx) => q(tx, 'select title from cases where id = $1', [c.id]));
+    assert.equal(seen[0].title, 'เครื่องพิมพ์ชั้น 3 เสีย');
+  }
+  const h = await q(db, `select action, changed_by, old_value, new_value from case_history
+                         where case_id = $1 and action = 'updated'`, [c.id]);
+  assert.equal(h.length, 1);
+  assert.equal(h[0].changed_by, s2);
+  assert.deepEqual(Object.keys(h[0].new_value), ['title']);
+});
+
+test('12. status change and assignment via RPC are logged with note', async () => {
+  const c = (await q(db, `select * from cases order by case_number limit 1`))[0];
+  await as(db, s1, (tx) => tx.query(`select change_case_status($1, 'in_progress', 'เริ่มตรวจสอบ')`, [c.id]));
+  await as(db, s1, (tx) => tx.query(`select assign_case($1, $2, 'มอบให้ Staff Two')`, [c.id, s2]));
+  const h = await q(db, `select action, changed_by, old_value, new_value, note from case_history
+                         where case_id = $1 and action in ('status_changed','assigned') order by created_at`, [c.id]);
+  assert.deepEqual(h.map((r) => [r.action, r.note]), [['status_changed', 'เริ่มตรวจสอบ'], ['assigned', 'มอบให้ Staff Two']]);
+  assert.deepEqual(h[0].old_value, { status: 'new' });
+  assert.deepEqual(h[0].new_value, { status: 'in_progress' });
+});
+
+test('optimistic locking rejects a stale write', async () => {
+  const c = (await q(db, `select * from cases order by case_number limit 1`))[0];
+  await assert.rejects(
+    as(db, s2, (tx) => tx.query(`select change_case_status($1, 'resolved', null, $2)`, [c.id, '2000-01-01T00:00:00Z'])),
+    /modified by someone else/);
+  await as(db, s2, (tx) => tx.query(`select change_case_status($1, 'resolved', null, $2)`, [c.id, c.updated_at]));
+});
+
+test('invalid data is rejected by the database', async () => {
+  await assert.rejects(as(db, s1, (tx) => newCase(tx, { title: 'ab' })), /check constraint/);
+  await assert.rejects(as(db, s1, (tx) => newCase(tx, { priority: 'extreme' })), /check constraint/);
+  await assert.rejects(as(db, s1, (tx) => tx.query(
+    `insert into cases (title, category_id, reporter_name, received_date, due_date)
+     values ('ทดสอบวันที่', $1, 'x', '2026-12-09', '2026-12-01')`, [catId])), /cases_due_after_received/);
+  const c = (await q(db, `select id from cases limit 1`))[0];
+  await assert.rejects(as(db, s1, (tx) => tx.query(`select assign_case($1, $2)`, [c.id, s3inactive])),
+    /assignee must be an active member/);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`select change_case_status($1, 'done')`, [c.id])), /invalid status/);
+});
+
+test('8. staff cannot delete a case', async () => {
+  const before = (await q(db, 'select count(*)::int n from cases'))[0].n;
+  const res = await as(db, s1, (tx) => tx.query('delete from cases'));
+  assert.equal(res.affectedRows ?? 0, 0);
+  assert.equal((await q(db, 'select count(*)::int n from cases'))[0].n, before);
+});
+
+test('10. staff cannot change own role or active flag', async () => {
+  const r = await as(db, s1, (tx) => tx.query(`update profiles set role = 'admin' where id = $1`, [s1]));
+  assert.equal(r.affectedRows ?? 0, 0);
+  const r2 = await as(db, s1, (tx) => tx.query(`update profiles set is_active = false where id = $1`, [s2]));
+  assert.equal(r2.affectedRows ?? 0, 0);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`insert into profiles (id, full_name, email, role)
+    values (gen_random_uuid(), 'x', 'x@x', 'admin')`)), /row-level security|permission denied/);
+  assert.equal((await q(db, 'select role from profiles where id = $1', [s1]))[0].role, 'staff');
+});
+
+test('11. admin manages members but cannot remove the last admin', async () => {
+  await as(db, admin, (tx) => tx.query(`update profiles set department = 'IT', is_active = false where id = $1`, [s2]));
+  assert.equal((await q(db, 'select is_active from profiles where id = $1', [s2]))[0].is_active, false);
+  await as(db, admin, (tx) => tx.query(`update profiles set is_active = true where id = $1`, [s2]));
+  await assert.rejects(as(db, admin, (tx) => tx.query(`update profiles set role = 'staff' where id = $1`, [admin])),
+    /last active admin/);
+  await assert.rejects(as(db, admin, (tx) => tx.query(`update profiles set email = 'new@x' where id = $1`, [s1])),
+    /email must be changed/);
+});
+
+test('history is append-only for clients; staff may add notes only', async () => {
+  const c = (await q(db, 'select id from cases limit 1'))[0];
+  await assert.rejects(as(db, admin, (tx) => tx.query(`update case_history set note = 'tampered'`)), /permission denied/);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`delete from case_history`)), /permission denied/);
+  await as(db, s1, (tx) => tx.query(
+    `insert into case_history (case_id, action, note, changed_by) values ($1, 'note_added', 'โทรแจ้งผู้แจ้งแล้ว', $2)`, [c.id, s1]));
+  await assert.rejects(as(db, s1, (tx) => tx.query(
+    `insert into case_history (case_id, action, new_value) values ($1, 'status_changed', '{"status":"closed"}')`, [c.id])),
+    /row-level security/);
+  const note = await q(db, `select changed_by, case_number from case_history where action = 'note_added'`);
+  assert.equal(note[0].changed_by, s1);
+  assert.ok(note[0].case_number);
+});
+
+test('categories and settings: staff read-only, admin manages', async () => {
+  assert.ok((await as(db, s1, (tx) => q(tx, 'select * from case_categories'))).length >= 5);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`insert into case_categories (name) values ('ใหม่')`)), /row-level security/);
+  await as(db, admin, (tx) => tx.query(`insert into case_categories (name) values ('ใหม่')`));
+  await assert.rejects(as(db, admin, (tx) => tx.query(`insert into case_categories (name) values (' ใหม่ ')`)), /duplicate key/);
+  const r = await as(db, s1, (tx) => tx.query(`update system_settings set setting_value = '"HACK"'`));
+  assert.equal(r.affectedRows ?? 0, 0);
+  const s = await as(db, admin, (tx) => q(tx,
+    `update system_settings set setting_value = '"IT"' where setting_key = 'case_number_prefix' returning updated_by`));
+  assert.equal(s[0].updated_by, admin);
+  const c = await as(db, s1, (tx) => newCase(tx));
+  assert.match(c.case_number, /^IT-\d{4}-00003$/, 'prefix change keeps the yearly sequence');
+  await as(db, admin, (tx) => tx.query(
+    `update system_settings set setting_value = '"CASE"' where setting_key = 'case_number_prefix'`));
+});
+
+test('13. attachments: storage + metadata policies and history', async () => {
+  const c = await as(db, s1, (tx) => newCase(tx, { title: 'เคสมีไฟล์แนบ' }));
+  const path = `${c.case_number}/11111111-report.pdf`;
+  await as(db, s1, (tx) => tx.query(`insert into storage.objects (bucket_id, name) values ('case-attachments', $1)`, [path]));
+  await assert.rejects(as(db, s1, (tx) => tx.query(
+    `insert into storage.objects (bucket_id, name) values ('case-attachments', 'NO-SUCH-CASE/x.pdf')`)), /row-level security/);
+  await as(db, s1, (tx) => tx.query(
+    `insert into case_attachments (case_id, file_name, file_path, file_type, file_size) values ($1, 'report.pdf', $2, 'application/pdf', 2048)`,
+    [c.id, path]));
+  await assert.rejects(as(db, s1, (tx) => tx.query(
+    `insert into case_attachments (case_id, file_name, file_path, file_type, file_size) values ($1, 'a.exe', $2, 'application/x-msdownload', 10)`,
+    [c.id, `${c.case_number}/a.exe`])), /check constraint/);
+  await assert.rejects(as(db, s1, (tx) => tx.query(
+    `insert into case_attachments (case_id, file_name, file_path, file_type, file_size) values ($1, 'big.pdf', $2, 'application/pdf', 20000000)`,
+    [c.id, `${c.case_number}/big.pdf`])), /check constraint/);
+  // everyone can see it
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select * from storage.objects where name = $1', [path]))).length, 1);
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select * from case_attachments where case_id = $1', [c.id]))).length, 1);
+  // another staff cannot delete it; admin can
+  const r = await as(db, s2, (tx) => tx.query('delete from case_attachments where case_id = $1', [c.id]));
+  assert.equal(r.affectedRows ?? 0, 0);
+  const r2 = await as(db, s2, (tx) => tx.query('delete from storage.objects where name = $1', [path]));
+  assert.equal(r2.affectedRows ?? 0, 0);
+  const h = await q(db, `select action, changed_by from case_history where case_id = $1 order by created_at`, [c.id]);
+  assert.deepEqual(h.map((x) => x.action), ['created', 'attachment_added']);
+  assert.equal(h[1].changed_by, s1);
+});
+
+test('9. admin deletes a case (with attachments); deletion history survives', async () => {
+  const c = (await q(db, `select c.* from cases c join case_attachments a on a.case_id = c.id limit 1`))[0];
+  const r = await as(db, admin, (tx) => tx.query('delete from cases where id = $1', [c.id]));
+  assert.equal(r.affectedRows, 1);
+  assert.equal((await q(db, 'select count(*)::int n from case_attachments where case_id = $1', [c.id]))[0].n, 0);
+  const h = await q(db, `select action, case_id, changed_by, old_value from case_history where case_number = $1 order by created_at`,
+    [c.case_number]);
+  assert.deepEqual(h.map((x) => x.action), ['created', 'attachment_added', 'deleted']);
+  assert.ok(h.every((x) => x.case_id === null), 'links are nulled, rows kept');
+  assert.equal(h[2].changed_by, admin);
+  assert.equal(h[2].old_value.attachments.length, 1);
+});
+
+test('16. case numbers stay unique under many inserts', async () => {
+  for (let i = 0; i < 50; i++) await as(db, i % 2 ? s1 : s2, (tx) => newCase(tx, { title: `เคสทดสอบ ${i}` }));
+  const r = await q(db, 'select count(*)::int n, count(distinct case_number)::int d from cases');
+  assert.equal(r[0].n, r[0].d);
+});
+
+test('dashboard_summary and cases_report show the same overview to everyone', async () => {
+  const a = await as(db, admin, (tx) => q(tx, `select dashboard_summary() d`));
+  const b = await as(db, s1, (tx) => q(tx, `select dashboard_summary() d`));
+  delete a[0].d.generated_at; delete b[0].d.generated_at;
+  assert.deepEqual(a, b);
+  const d = a[0].d;
+  assert.equal(d.total, (await q(db, 'select count(*)::int n from cases'))[0].n);
+  assert.ok(d.by_status.new > 0 && Array.isArray(d.by_category) && Array.isArray(d.timeline));
+  const rep = await as(db, s2, (tx) => q(tx, 'select * from cases_report'));
+  assert.equal(rep.length, d.total);
+  assert.equal((await as(db, s3inactive, (tx) => q(tx, 'select * from cases_report'))).length, 0);
+  await assert.rejects(as(db, null, (tx) => tx.query('select dashboard_summary()')), /permission denied/);
+});
+
+test('realtime publication includes the shared tables', async () => {
+  const r = await q(db, `select tablename from pg_publication_tables where pubname = 'supabase_realtime' order by 1`);
+  assert.deepEqual(r.map((x) => x.tablename), ['case_attachments', 'case_history', 'cases']);
+});

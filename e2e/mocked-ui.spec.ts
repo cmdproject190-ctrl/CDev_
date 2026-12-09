@@ -1,0 +1,142 @@
+// ทดสอบหน้าจอที่ต้อง login โดยจำลองคำตอบของ Supabase (ไม่แตะฐานข้อมูลจริง)
+// ใช้ตรวจ layout, การแสดงผลภาษาไทย, Dashboard, ตาราง และหน้าเคส บน desktop และมือถือ
+import { expect, test, type Page, type Route } from '@playwright/test';
+
+const SUPA = process.env.VITE_SUPABASE_URL ?? 'https://example.supabase.co';
+const STORAGE_KEY = `sb-${new URL(SUPA).hostname.split('.')[0]}-auth-token`;
+const ADMIN = '00000000-0000-4000-8000-000000000001';
+const S1 = '00000000-0000-4000-8000-000000000002';
+const S2 = '00000000-0000-4000-8000-000000000003';
+const CAT = ['10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003'];
+
+const now = new Date().toISOString();
+const profiles = [
+  { id: ADMIN, full_name: 'สมศักดิ์ ผู้ดูแล', email: 'admin@test.local', role: 'admin', department: 'IT', is_active: true, created_at: now, updated_at: now },
+  { id: S1, full_name: 'สมหญิง ใจดี', email: 's1@test.local', role: 'staff', department: 'บริการ', is_active: true, created_at: now, updated_at: now },
+  { id: S2, full_name: 'วิชัย ขยันงาน', email: 's2@test.local', role: 'staff', department: 'บริการ', is_active: true, created_at: now, updated_at: now },
+];
+const categories = [
+  { id: CAT[0], name: 'ฮาร์ดแวร์', description: 'อุปกรณ์คอมพิวเตอร์', is_active: true, created_at: now },
+  { id: CAT[1], name: 'ซอฟต์แวร์', description: null, is_active: true, created_at: now },
+  { id: CAT[2], name: 'เครือข่าย', description: null, is_active: true, created_at: now },
+];
+const statuses = ['new', 'pending', 'in_progress', 'resolved', 'closed', 'rejected', 'in_progress', 'new'];
+const cases = statuses.map((status, i) => ({
+  id: `20000000-0000-4000-8000-00000000000${i + 1}`,
+  case_number: `CASE-2026-0000${i + 1}`,
+  received_date: `2026-12-0${(i % 8) + 1}`,
+  title: ['เครื่องพิมพ์ชั้น 3 กระดาษติด', 'ขอติดตั้งโปรแกรมบัญชี', 'Wi-Fi ห้องประชุมใหญ่ใช้งานไม่ได้', 'จอคอมพิวเตอร์กะพริบ', 'ขอสิทธิ์เข้าระบบเอกสาร', 'ขอซื้อเมาส์ใหม่', 'อีเมลส่งออกไม่ได้', 'คอมพิวเตอร์เปิดไม่ติด'][i],
+  reporter_name: ['คุณสมชาย', 'คุณมาลี', 'คุณประยุทธ', 'คุณอรุณี', 'คุณวีระ', 'คุณนภา', 'คุณกิตติ', 'คุณสุดา'][i],
+  department: ['บัญชี', 'การเงิน', 'ธุรการ', null, 'บุคคล', 'บัญชี', 'การตลาด', 'ธุรการ'][i],
+  category_name: categories[i % 3].name, category_id: categories[i % 3].id,
+  priority: ['high', 'medium', 'urgent', 'low', 'medium', 'low', 'high', 'urgent'][i],
+  status,
+  assignee_name: i === 7 ? null : profiles[i % 3].full_name, assigned_to: i === 7 ? null : profiles[i % 3].id,
+  due_date: i < 3 ? '2026-12-05' : '2026-12-20',
+  resolution: null,
+  is_overdue: i < 3 && ['new', 'pending', 'in_progress'].includes(status),
+  created_by_name: profiles[1].full_name, created_at: now, updated_by_name: profiles[2].full_name, updated_at: now,
+}));
+const summary = {
+  generated_at: now, total: 8,
+  by_status: { new: 2, pending: 1, in_progress: 2, resolved: 1, closed: 1, rejected: 1 },
+  by_priority: { low: 2, medium: 2, high: 2, urgent: 2 }, overdue: 3,
+  by_category: [{ id: CAT[0], name: 'ฮาร์ดแวร์', count: 3 }, { id: CAT[1], name: 'ซอฟต์แวร์', count: 3 }, { id: CAT[2], name: 'เครือข่าย', count: 2 }],
+  by_assignee: [{ id: ADMIN, name: 'สมศักดิ์ ผู้ดูแล', count: 3, open: 2 }, { id: S1, name: 'สมหญิง ใจดี', count: 3, open: 1 }, { id: S2, name: 'วิชัย ขยันงาน', count: 1, open: 1 }, { id: null, name: 'ยังไม่มอบหมาย', count: 1, open: 1 }],
+  timeline: Array.from({ length: 12 }, (_, i) => ({ period: `2026-${String(i + 1).padStart(2, '0')}-01`, created: [3, 5, 2, 8, 6, 4, 9, 7, 5, 11, 6, 8][i] })),
+};
+const detail = {
+  ...cases[0], description: 'กระดาษติดบ่อยหลังเปลี่ยนตลับหมึก\nเกิดขึ้นทุกเช้า', note: null, created_by: S1, updated_by: S2,
+  category: { id: CAT[0], name: 'ฮาร์ดแวร์' }, assignee: { id: ADMIN, full_name: profiles[0].full_name },
+  creator: { id: S1, full_name: profiles[1].full_name }, updater: { id: S2, full_name: profiles[2].full_name },
+};
+const history = [
+  { id: 'h3', case_id: detail.id, case_number: detail.case_number, changed_by: S2, action: 'status_changed', old_value: { status: 'new' }, new_value: { status: 'high' === 'x' ? '' : 'new' }, note: 'รับเรื่องแล้ว กำลังตรวจสอบ', created_at: now, actor: { full_name: profiles[2].full_name } },
+  { id: 'h2', case_id: detail.id, case_number: detail.case_number, changed_by: S2, action: 'updated', old_value: { title: 'เครื่องพิมพ์เสีย' }, new_value: { title: detail.title }, note: null, created_at: now, actor: { full_name: profiles[2].full_name } },
+  { id: 'h1', case_id: detail.id, case_number: detail.case_number, changed_by: S1, action: 'created', old_value: null, new_value: { title: 'เครื่องพิมพ์เสีย' }, note: null, created_at: now, actor: { full_name: profiles[1].full_name } },
+];
+
+function b64url(o: object) {
+  return Buffer.from(JSON.stringify(o)).toString('base64url');
+}
+
+async function mockSupabase(page: Page, me: string) {
+  const exp = Math.floor(Date.now() / 1000) + 3600;
+  const token = `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url({ sub: me, exp, role: 'authenticated', aud: 'authenticated' })}.sig`;
+  const user = { id: me, aud: 'authenticated', role: 'authenticated', email: profiles.find((p) => p.id === me)!.email, app_metadata: {}, user_metadata: {}, created_at: now };
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORAGE_KEY, JSON.stringify({
+    access_token: token, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: 'fake-refresh', user,
+  })]);
+
+  await page.route(`${SUPA}/**`, async (route: Route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const path = url.pathname;
+    const single = (req.headers().accept ?? '').includes('vnd.pgrst.object');
+    const send = (body: unknown, total?: number) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: total !== undefined ? { 'content-range': `0-${Math.max(0, total - 1)}/${total}`, 'access-control-expose-headers': 'content-range' } : {},
+      body: JSON.stringify(single && Array.isArray(body) ? body[0] ?? null : body),
+    });
+    if (path.startsWith('/auth/v1/user')) return send(user);
+    if (path === '/rest/v1/profiles') {
+      const id = url.searchParams.get('id');
+      return send(id ? profiles.filter((p) => `eq.${p.id}` === id) : profiles);
+    }
+    if (path === '/rest/v1/case_categories') return send(categories);
+    if (path === '/rest/v1/system_settings') return send([{ id: 's1', setting_key: 'organization_name', setting_value: 'สำนักงานตัวอย่าง', updated_at: now, updated_by: ADMIN }]);
+    if (path === '/rest/v1/rpc/dashboard_summary') return send(summary);
+    if (path === '/rest/v1/cases_report') return send(cases, cases.length);
+    if (path === '/rest/v1/cases') return send([detail]);
+    if (path === '/rest/v1/case_history') return send(history, history.length);
+    if (path === '/rest/v1/case_attachments') return send([]);
+    return route.fulfill({ status: 404, body: '{}' });
+  });
+}
+
+test('admin dashboard renders tiles and charts', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.locator('.stat-label', { hasText: 'เคสทั้งหมด' })).toBeVisible();
+  await expect(page.getByText('จำนวนเคสตามประเภท')).toBeVisible();
+  await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible();
+  if (info.project.name === 'desktop') await expect(page.getByRole('link', { name: 'จัดการผู้ใช้งาน' })).toBeVisible();
+  await page.screenshot({ path: `test-results/dashboard-${info.project.name}.png`, fullPage: true });
+  await page.getByRole('button', { name: 'ตาราง' }).first().click();
+  await expect(page.getByRole('cell', { name: '11' })).toBeVisible();
+});
+
+test('case list renders rows, badges and pagination', async ({ page }, info) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases');
+  await expect(page.getByText('CASE-2026-00001').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.locator('.badge-overdue').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/แสดง 1–8 จาก 8 รายการ/)).toBeVisible();
+  await page.screenshot({ path: `test-results/cases-${info.project.name}.png`, fullPage: true });
+});
+
+test('case detail renders info, history and staff has no delete button', async ({ page }, info) => {
+  await mockSupabase(page, S1);
+  await page.goto(`/cases/${detail.id}`);
+  await expect(page.getByRole('heading', { name: 'CASE-2026-00001' })).toBeVisible();
+  await expect(page.getByText('รับเรื่องแล้ว กำลังตรวจสอบ')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ลบเคส' })).toHaveCount(0);
+  await page.screenshot({ path: `test-results/detail-${info.project.name}.png`, fullPage: true });
+});
+
+test('staff cannot open admin pages', async ({ page }) => {
+  await mockSupabase(page, S1);
+  await page.goto('/users');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+});
+
+test('create form validates before saving', async ({ page }, info) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases/new');
+  await page.getByRole('button', { name: 'บันทึกเคส' }).click();
+  await expect(page.getByText('ชื่อเรื่องต้องมีอย่างน้อย 3 ตัวอักษร')).toBeVisible();
+  await expect(page.getByText('กรุณาเลือกประเภทเคส')).toBeVisible();
+  await page.screenshot({ path: `test-results/create-${info.project.name}.png`, fullPage: true });
+});

@@ -1,0 +1,89 @@
+import { useState, type FormEvent } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { LogIn } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { toThaiError } from '../utils/errors';
+import { validateEmail } from '../utils/validation';
+
+export function LoginPage() {
+  const { session, profile, signIn, signOut, notice, profileError, refreshProfile } = useAuth();
+  const location = useLocation();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (session && profile) {
+    const from = (location.state as { from?: string } | null)?.from;
+    return <Navigate to={from && from !== '/login' ? from : '/'} replace />;
+  }
+
+  // เข้าสู่ระบบสำเร็จแล้ว (มี session) แต่ยังไม่มีโปรไฟล์: กำลังโหลด หรือโหลดไม่สำเร็จ
+  if (session && !profile) {
+    const raw = profileError ? String((profileError as { message?: string }).message ?? profileError) : '';
+    return (
+      <div className="login-page">
+        <div className="login-card text-center">
+          {profileError ? (
+            <>
+              <div className="alert alert-danger text-start small" role="alert">
+                <div className="fw-semibold mb-1">เข้าสู่ระบบสำเร็จ แต่โหลดข้อมูลผู้ใช้ไม่สำเร็จ</div>
+                <div>{toThaiError(profileError)}</div>
+                <div className="text-secondary mt-2 font-monospace small text-break">รายละเอียด: {raw}</div>
+              </div>
+              <div className="d-flex gap-2 justify-content-center">
+                <button type="button" className="btn btn-primary" onClick={() => void refreshProfile()}>ลองอีกครั้ง</button>
+                <button type="button" className="btn btn-light" onClick={() => void signOut()}>ออกจากระบบ</button>
+              </div>
+            </>
+          ) : (
+            <div className="d-flex align-items-center justify-content-center gap-2 py-4" role="status">
+              <span className="spinner-border spinner-border-sm text-primary" />กำลังโหลดข้อมูลผู้ใช้...
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const emailErr = validateEmail(email);
+    if (emailErr) return setError(emailErr);
+    if (!password) return setError('กรุณากรอกรหัสผ่าน');
+    setBusy(true);
+    setError(null);
+    try {
+      await signIn(email, password);
+    } catch (err) {
+      setError(toThaiError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="login-page">
+      <form className="login-card" onSubmit={submit} noValidate>
+        <div className="text-center mb-4">
+          <div className="brand-mark brand-mark-lg mx-auto mb-3" aria-hidden="true">C</div>
+          <h1 className="h4 mb-1">ระบบจัดการเคส</h1>
+          <div className="text-secondary small">เข้าสู่ระบบด้วยบัญชีที่ผู้ดูแลระบบสร้างให้</div>
+        </div>
+        {(error || notice) && <div className="alert alert-danger py-2 small" role="alert">{error ?? notice}</div>}
+        <div className="mb-3">
+          <label htmlFor="login-email" className="form-label">อีเมล</label>
+          <input id="login-email" type="email" className="form-control" autoComplete="username" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div className="mb-4">
+          <label htmlFor="login-password" className="form-label">รหัสผ่าน</label>
+          <input id="login-password" type="password" className="form-control" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </div>
+        <button type="submit" className="btn btn-primary w-100" disabled={busy}>
+          {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <LogIn size={16} className="me-2" />}เข้าสู่ระบบ
+        </button>
+        <div className="text-center small text-secondary mt-3">ลืมรหัสผ่าน? ติดต่อผู้ดูแลระบบเพื่อรีเซ็ต</div>
+      </form>
+    </div>
+  );
+}

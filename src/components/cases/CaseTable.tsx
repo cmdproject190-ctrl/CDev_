@@ -1,0 +1,67 @@
+import { Link } from 'react-router-dom';
+import type { CaseReportRow } from '../../types/database';
+import { formatDate } from '../../utils/format';
+import { OverdueBadge, PriorityBadge, StatusBadge } from '../ui/Badges';
+
+export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
+  return (
+    <>
+      <div className="table-responsive d-none d-md-block">
+        <table className="table table-hover align-middle data-table mb-0">
+          <thead>
+            <tr>
+              <th>รหัสเคส</th>
+              <th>ชื่อเรื่อง</th>
+              <th>ประเภท</th>
+              <th>ความสำคัญ</th>
+              <th>สถานะ</th>
+              <th>ผู้รับผิดชอบ</th>
+              <th>รับเรื่อง</th>
+              <th>กำหนดเสร็จ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="text-nowrap"><Link to={`/cases/${r.id}`} className="fw-semibold text-decoration-none">{r.case_number}</Link></td>
+                <td className="mw-title">
+                  <Link to={`/cases/${r.id}`} className="text-body text-decoration-none d-block text-truncate" title={r.title}>{r.title}</Link>
+                  <div className="small text-secondary text-truncate">{r.reporter_name}{r.department ? ` · ${r.department}` : ''}</div>
+                </td>
+                <td className="small">{r.category_name}</td>
+                <td><PriorityBadge priority={r.priority} /></td>
+                <td><StatusBadge status={r.status} /></td>
+                <td className="small">{r.assignee_name ?? <span className="text-secondary">ยังไม่มอบหมาย</span>}</td>
+                <td className="small text-nowrap">{formatDate(r.received_date)}</td>
+                <td className="small text-nowrap">
+                  {formatDate(r.due_date)}
+                  {r.is_overdue && <div><OverdueBadge /></div>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ul className="list-unstyled d-md-none mb-0 case-cards">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link to={`/cases/${r.id}`} className="case-card">
+              <div className="d-flex justify-content-between gap-2">
+                <span className="fw-semibold">{r.case_number}</span>
+                <StatusBadge status={r.status} />
+              </div>
+              <div className="my-1">{r.title}</div>
+              <div className="d-flex flex-wrap gap-2 align-items-center small text-secondary">
+                <PriorityBadge priority={r.priority} />
+                <span>{r.category_name}</span>
+                <span>· {r.assignee_name ?? 'ยังไม่มอบหมาย'}</span>
+                {r.is_overdue && <OverdueBadge />}
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
