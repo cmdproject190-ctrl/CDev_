@@ -22,7 +22,7 @@ interface Props {
 }
 
 export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCategoryId, currentModuleId, currentFunctionId, disabled, extra }: Props) {
-  const { categories, activeMembers } = useLookups();
+  const { categories, activeMembers, departmentOptions } = useLookups();
   const catOptions = categories.filter((c) => c.is_active || c.id === currentCategoryId);
   const field = (k: keyof CaseFormValues) => ({
     id: `f-${k}`,
@@ -89,7 +89,10 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
       </div>
       <div className="col-md-6">
         <FormField label="ໜ່ວຍງານ" htmlFor="f-department" error={errors.department}>
-          <input className={cls('department')} maxLength={120} {...field('department')} />
+          <select className={cls('department', 'form-select')} {...field('department')}>
+            <option value="">— ເລືອກໜ່ວຍງານ —</option>
+            {departmentOptions(values.department).map((d) => <option key={d} value={d}>{d}</option>)}
+          </select>
         </FormField>
       </div>
 

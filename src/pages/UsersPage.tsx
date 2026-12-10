@@ -17,6 +17,7 @@ import { validateEmail, validatePassword } from '../utils/validation';
 
 function UserModal({ user, selfId, onClose, onSaved }: { user: ManagedUser | null; selfId: string; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
+  const { departmentOptions } = useLookups();
   const [email, setEmail] = useState(user?.email ?? '');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState(user?.full_name ?? '');
@@ -72,7 +73,10 @@ function UserModal({ user, selfId, onClose, onSaved }: { user: ManagedUser | nul
         <input id="u-name" className="form-control" maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </FormField>
       <FormField label="ໜ່ວຍງານ" htmlFor="u-dept">
-        <input id="u-dept" className="form-control" maxLength={120} value={department} onChange={(e) => setDepartment(e.target.value)} />
+        <select id="u-dept" className="form-select" value={department} onChange={(e) => setDepartment(e.target.value)}>
+          <option value="">— ບໍ່ລະບຸ —</option>
+          {departmentOptions(department).map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
       </FormField>
       <FormField label="ບົດບາດ" htmlFor="u-role" className="mb-0" hint={isSelf ? 'ປ່ຽນບົດບາດຂອງຕົນເອງບໍ່ໄດ້' : undefined}>
         <select id="u-role" className="form-select" value={role} onChange={(e) => setRole(e.target.value as Role)} disabled={isSelf}>

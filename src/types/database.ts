@@ -37,6 +37,14 @@ export interface CaseModule {
   created_at: string;
 }
 
+export interface Department {
+  id: string;
+  name: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+}
+
 export interface CaseFunction {
   id: string;
   module_id: string;

@@ -21,6 +21,11 @@ const categories = [
   { id: CAT[2], name: 'เครือข่าย', description: null, is_active: true, created_at: now },
 ];
 const MOD = ['30000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000002'];
+const departments = [
+  { id: 'd1', name: 'Accounting', sort_order: 1, is_active: true, created_at: now },
+  { id: 'd2', name: 'IT', sort_order: 2, is_active: true, created_at: now },
+  { id: 'd3', name: 'Legal', sort_order: 3, is_active: false, created_at: now },
+];
 const modules = [
   { id: MOD[0], name: 'Accounting', sort_order: 1, is_active: true, created_at: now },
   { id: MOD[1], name: 'Budget', sort_order: 2, is_active: true, created_at: now },
@@ -97,6 +102,7 @@ async function mockSupabase(page: Page, me: string) {
       return send(id ? profiles.filter((p) => `eq.${p.id}` === id) : profiles);
     }
     if (path === '/rest/v1/case_categories') return send(categories);
+    if (path === '/rest/v1/departments') return send(departments);
     if (path === '/rest/v1/case_modules') return send(modules);
     if (path === '/rest/v1/case_functions') return send(functions);
     if (path === '/rest/v1/system_settings') return send([{ id: 's1', setting_key: 'organization_name', setting_value: 'สำนักงานตัวอย่าง', updated_at: now, updated_by: ADMIN }]);
@@ -184,6 +190,23 @@ test('module/function search box filters across modules and fills both fields', 
   await expect(box).toHaveValue('Budget › Planning › OPEX');
   await page.getByRole('button', { name: 'ລ້າງ Module / Function' }).click();
   await expect(box).toHaveValue('');
+});
+
+test('department is a dropdown of active departments', async ({ page }) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases/new');
+  const sel = page.locator('#f-department');
+  await expect(sel.locator('option')).toHaveText(['— ເລືອກໜ່ວຍງານ —', 'Accounting', 'IT']);
+  await sel.selectOption('IT');
+  await expect(sel).toHaveValue('IT');
+});
+
+test('admin sees the departments management page', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/departments');
+  await expect(page.getByRole('cell', { name: 'Legal', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ເພີ່ມໜ່ວຍງານ' })).toBeVisible();
+  await page.screenshot({ path: `test-results/departments-${info.project.name}.png`, fullPage: true });
 });
 
 /** จำลองการกด Ctrl+V หลังแคปหน้าจอ: clipboard มีแต่ไฟล์ภาพชื่อ image.png */

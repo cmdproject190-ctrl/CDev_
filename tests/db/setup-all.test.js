@@ -11,7 +11,7 @@ test('setup-all.sql applies cleanly in one run', async () => {
   await db.exec(readFileSync(new URL('../../supabase/setup-all.sql', import.meta.url), 'utf8'));
   const t = await db.query(`select tablename, rowsecurity from pg_tables where schemaname = 'public' order by 1`);
   assert.deepEqual(t.rows.map((r) => r.tablename), [
-    'case_attachments', 'case_categories', 'case_functions', 'case_history', 'case_modules', 'case_number_counters', 'cases', 'profiles', 'system_settings']);
+    'case_attachments', 'case_categories', 'case_functions', 'case_history', 'case_modules', 'case_number_counters', 'cases', 'departments', 'profiles', 'system_settings']);
   assert.ok(t.rows.every((r) => r.rowsecurity), 'RLS enabled on every table');
   assert.equal((await db.query('select count(*)::int n from case_categories')).rows[0].n, 5);
   assert.equal((await db.query(`select public from storage.buckets where id = 'case-attachments'`)).rows[0].public, false);

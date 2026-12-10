@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import type { CaseFunction, CaseModule, Category, Profile, SystemSetting } from '../types/database';
+import type { CaseFunction, CaseModule, Category, Department, Profile, SystemSetting } from '../types/database';
 
 export async function listCategories(): Promise<Category[]> {
   const { data, error } = await supabase.from('case_categories').select('*').order('name');
@@ -36,7 +36,14 @@ export async function listFunctions(): Promise<CaseFunction[]> {
   return (data ?? []) as CaseFunction[];
 }
 
-type ModuleTable = 'case_modules' | 'case_functions';
+export async function listDepartments(): Promise<Department[]> {
+  const { data, error } = await supabase.from('departments').select('*').order('sort_order').order('name');
+  if (error) throw error;
+  return (data ?? []) as Department[];
+}
+
+/** ຕາຕະລາງລາຍການທີ່ມີ name + sort_order + is_active */
+type ModuleTable = 'case_modules' | 'case_functions' | 'departments';
 
 export async function createModuleItem(table: ModuleTable, row: { name: string; sort_order: number; module_id?: string }) {
   const { error } = await supabase.from(table).insert({ ...row, name: row.name.trim() });

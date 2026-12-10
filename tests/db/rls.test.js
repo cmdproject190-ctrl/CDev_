@@ -20,7 +20,7 @@ const newCase = (tx, extra = {}) =>
   tx.query(
     `insert into cases (title, category_id, reporter_name, department, priority, case_number, created_by)
      values ($1, $2, $3, $4, $5, $6, $7) returning *`,
-    [extra.title ?? 'เครื่องพิมพ์เสีย', catId, 'คุณสมชาย', 'บัญชี', extra.priority ?? 'medium',
+    [extra.title ?? 'เครื่องพิมพ์เสีย', catId, 'คุณสมชาย', extra.department ?? 'Accounting', extra.priority ?? 'medium',
      extra.case_number ?? null, extra.created_by ?? null],
   ).then((r) => r.rows[0]);
 
@@ -291,4 +291,24 @@ test('modules/functions: seeded from PDF, staff read-only, function must match m
   await assert.rejects(as(db, admin, (tx) => tx.query(`delete from case_modules where id = $1`, [acc[0].id])), /foreign key/);
   const h = await q(db, `select new_value from case_history where case_id = $1 and action = 'updated'`, [c.id]);
   assert.ok(h.some((x) => x.new_value.module_id === acc[0].id));
+});
+
+test('departments: seeded, staff read-only, new case value must be an active department', async () => {
+  assert.deepEqual((await q(db, 'select name from departments order by sort_order')).length, 13);
+  assert.equal((await as(db, s1, (tx) => q(tx, 'select * from departments'))).length, 13);
+  assert.equal((await as(db, s3inactive, (tx) => q(tx, 'select * from departments'))).length, 0);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`insert into departments (name) values ('X')`)), /row-level security/);
+
+  await assert.rejects(as(db, s1, (tx) => newCase(tx, { department: 'ไม่มีจริง' })), /department must be active/);
+  const c = await as(db, s1, (tx) => newCase(tx, { department: 'legal' }));
+  assert.equal(c.department, 'legal');
+
+  // ปิดใช้งานแล้วเลือกใหม่ไม่ได้ แต่เคสเดิมยังแก้ field อื่นได้
+  await as(db, admin, (tx) => tx.query(`update departments set is_active = false where name = 'Legal'`));
+  await as(db, s1, (tx) => tx.query(`update cases set title = 'แก้หัวข้อ' where id = $1`, [c.id]));
+  await assert.rejects(as(db, s1, (tx) => newCase(tx, { department: 'Legal' })), /department must be active/);
+  // ลบได้ เพราะเคสเก็บเป็นข้อความ
+  await as(db, admin, (tx) => tx.query(`delete from departments where name = 'Legal'`));
+  assert.equal((await q(db, 'select department from cases where id = $1', [c.id]))[0].department, 'legal');
+  await as(db, s1, (tx) => tx.query(`update cases set department = null where id = $1`, [c.id]));
 });
