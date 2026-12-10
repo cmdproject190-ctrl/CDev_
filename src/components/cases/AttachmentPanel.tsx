@@ -41,11 +41,11 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
     }
   };
 
-  const upload = async () => {
+  const upload = async (list: File[], fromQueue: boolean) => {
     setBusy(true);
     const failed: string[] = [];
     let ok = 0;
-    for (const f of pending) {
+    for (const f of list) {
       try {
         await uploadAttachment(caseId, caseNumber, f);
         ok++;
@@ -54,7 +54,9 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
       }
     }
     setBusy(false);
-    setPending(failed.length ? pending.filter((f) => failed.some((m) => m.startsWith(f.name))) : []);
+    const failedFiles = list.filter((f) => failed.some((m) => m.startsWith(f.name)));
+    // ไฟล์ที่วาง/ลากมาแล้วอัปโหลดไม่สำเร็จ ให้ค้างไว้ในคิวเพื่อกดลองใหม่ได้
+    setPending((p) => (fromQueue ? failedFiles : [...p, ...failedFiles]));
     if (ok) toast.success(`ອັບໂຫຼດສຳເລັດ ${ok} ໄຟລ໌`);
     if (failed.length) toast.error(`ອັບໂຫຼດບໍ່ສຳເລັດ: ${failed.join(' / ')}`);
     onChanged();
@@ -103,9 +105,10 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
           })}
         </ul>
       )}
-      <FilePicker files={pending} onChange={setPending} onReject={(m) => toast.error(m.join(' / '))} maxBytes={maxBytes} disabled={busy} />
+      <FilePicker files={pending} onChange={setPending} onReject={(m) => toast.error(m.join(' / '))} maxBytes={maxBytes} disabled={busy}
+        onInstant={(list) => void upload(list, false)} />
       {pending.length > 0 && (
-        <button type="button" className="btn btn-primary btn-sm mt-2" onClick={() => void upload()} disabled={busy}>
+        <button type="button" className="btn btn-primary btn-sm mt-2" onClick={() => void upload(pending, true)} disabled={busy}>
           {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Upload size={14} className="me-1" />}ອັບໂຫຼດ {pending.length} ໄຟລ໌
         </button>
       )}

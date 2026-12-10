@@ -192,3 +192,11 @@ a.stat-tile:hover { border-color: #84b9f3; }
 .fn-picker-option.active { background: #e8f1fc; }
 .fn-picker-option.selected { font-weight: 600; color: var(--brand); }
 .fn-picker-empty, .fn-picker-more { padding: .5rem .9rem; font-size: .85rem; color: #6c757d; }
+
+/* แนบไฟล์: ลากวาง / วางภาพจาก clipboard */
+.file-drop { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem; border: 1.5px dashed #c9d1dc; border-radius: 8px; background: #fafbfc; transition: background-color .15s, border-color .15s; }
+.file-drop.dragging { border-color: var(--brand); background: #e8f1fc; }
+.file-drop.disabled { opacity: .6; }
+.file-drop-hint { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .2rem; font-size: .85rem; color: #5f6b7a; }
+.file-drop-hint kbd { font-size: .75rem; padding: .05rem .35rem; background: #fff; color: #333; border: 1px solid #ccd2da; border-radius: 4px; box-shadow: 0 1px 0 #ccd2da; }
+.file-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid #e3e7ed; flex-shrink: 0; }

@@ -70,6 +70,8 @@ function b64url(o: object) {
   return Buffer.from(JSON.stringify(o)).toString('base64url');
 }
 
+const uploads: { path: string; method: string }[] = [];
+
 async function mockSupabase(page: Page, me: string) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const token = `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url({ sub: me, exp, role: 'authenticated', aud: 'authenticated' })}.sig`;
@@ -102,7 +104,14 @@ async function mockSupabase(page: Page, me: string) {
     if (path === '/rest/v1/cases_report') return send(cases, cases.length);
     if (path === '/rest/v1/cases') return send([detail]);
     if (path === '/rest/v1/case_history') return send(history, history.length);
-    if (path === '/rest/v1/case_attachments') return send([]);
+    if (path.startsWith('/storage/v1/object/case-attachments/')) {
+      uploads.push({ path, method: req.method() });
+      return send({ Key: path });
+    }
+    if (path === '/rest/v1/case_attachments') {
+      if (req.method() === 'POST') uploads.push({ path, method: 'POST' });
+      return send(req.method() === 'POST' ? null : []);
+    }
     return route.fulfill({ status: 404, body: '{}' });
   });
 }
@@ -175,4 +184,54 @@ test('module/function search box filters across modules and fills both fields', 
   await expect(box).toHaveValue('Budget › Planning › OPEX');
   await page.getByRole('button', { name: 'ລ້າງ Module / Function' }).click();
   await expect(box).toHaveValue('');
+});
+
+/** จำลองการกด Ctrl+V หลังแคปหน้าจอ: clipboard มีแต่ไฟล์ภาพชื่อ image.png */
+async function pasteScreenshot(page: Page) {
+  await page.evaluate(async () => {
+    const c = document.createElement('canvas');
+    c.width = 40; c.height = 30;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#1b64be'; ctx.fillRect(0, 0, 40, 30);
+    const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/png'));
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], 'image.png', { type: 'image/png' }));
+    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+}
+
+test('pasting a screenshot on the create page queues it as an attachment', async ({ page }, info) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases/new');
+  await expect(page.getByText('ແຄັບໜ້າຈໍແລ້ວກົດ')).toBeVisible();
+  await pasteScreenshot(page);
+  await expect(page.getByText(/^screenshot-\d{8}-\d{6}\.png$/)).toBeVisible();
+  await expect(page.locator('img.file-thumb')).toHaveCount(1);
+  await page.getByText('ເອກະສານແນບ').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/paste-create-${info.project.name}.png` });
+});
+
+test('pasting a screenshot on the case detail page uploads it right away', async ({ page }) => {
+  uploads.length = 0;
+  await mockSupabase(page, S1);
+  await page.goto(`/cases/${detail.id}`);
+  await expect(page.getByText('(ອັບໂຫຼດທັນທີ)')).toBeVisible();
+  await pasteScreenshot(page);
+  await expect(page.getByText('ອັບໂຫຼດສຳເລັດ 1 ໄຟລ໌')).toBeVisible();
+  expect(uploads.some((u) => /\/storage\/v1\/object\/case-attachments\/CASE-2026-00001\/.+-screenshot-\d{8}-\d{6}\.png$/.test(u.path))).toBe(true);
+  expect(uploads.some((u) => u.path === '/rest/v1/case_attachments' && u.method === 'POST')).toBe(true);
+});
+
+test('pasting text into a textarea is not hijacked', async ({ page }) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases/new');
+  const desc = page.locator('#f-description');
+  await desc.focus();
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.setData('text/plain', 'hello');
+    document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator('img.file-thumb')).toHaveCount(0);
+  await expect(page.getByText(/^screenshot-/)).toHaveCount(0);
 });
