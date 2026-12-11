@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CaseFunction, CaseModule, Category, Company, Department, Profile, SystemSetting } from '../types/database';
 import { listCategories, listCompanies, listDepartments, listFunctions, listMembers, listModules, listSettings } from '../services/lookups';
+import { t } from '../i18n';
 
 export interface AppSettings {
   organization_name: string;
@@ -9,7 +10,7 @@ export interface AppSettings {
   max_upload_mb: number;
 }
 
-const DEFAULTS: AppSettings = { organization_name: 'ລະບົບຈັດການເຄສ', case_number_prefix: 'CASE', default_due_days: 7, max_upload_mb: 10 };
+const DEFAULTS: AppSettings = { organization_name: t('ລະບົບຈັດການເຄສ'), case_number_prefix: 'CASE', default_due_days: 7, max_upload_mb: 10 };
 
 interface Lookups {
   categories: Category[];
@@ -92,15 +93,15 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
       functions,
       departments,
       companies,
-      companyName: (id) => (id ? coById.get(id) ?? 'ບໍລິສັດທີ່ຖືກລຶບ' : '-'),
+      companyName: (id) => (id ? coById.get(id) ?? t('ບໍລິສັດທີ່ຖືກລຶບ') : '-'),
       departmentOptions: (current) => {
         const list = departments.filter((d) => d.is_active).map((d) => d.name);
         const v = current?.trim();
         if (v && !list.some((n) => n.toLowerCase() === v.toLowerCase())) list.push(v);
         return list;
       },
-      moduleName: (id) => (id ? modById.get(id) ?? 'Module ທີ່ຖືກລຶບ' : '-'),
-      functionName: (id) => (id ? fnById.get(id) ?? 'Function ທີ່ຖືກລຶບ' : '-'),
+      moduleName: (id) => (id ? modById.get(id) ?? t('Module ທີ່ຖືກລຶບ') : '-'),
+      functionName: (id) => (id ? fnById.get(id) ?? t('Function ທີ່ຖືກລຶບ') : '-'),
       members,
       activeMembers: members.filter((m) => m.is_active),
       settings: toSettings(rawSettings),
@@ -108,7 +109,7 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       reload,
-      memberName: (id) => (id ? byId.get(id) ?? 'ຜູ້ໃຊ້ທີ່ຖືກລຶບ' : '-'),
+      memberName: (id) => (id ? byId.get(id) ?? t('ຜູ້ໃຊ້ທີ່ຖືກລຶບ') : '-'),
     };
   }, [categories, members, modules, functions, departments, companies, rawSettings, loading, error, reload]);
 

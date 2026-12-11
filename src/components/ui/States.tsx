@@ -1,8 +1,9 @@
 import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { toThaiError } from '../../utils/errors';
+import { t } from '../../i18n';
 
-export function LoadingState({ label = 'ກຳລັງໂຫຼດຂໍ້ມູນ...' }: { label?: string }) {
+export function LoadingState({ label = t('ກຳລັງໂຫຼດຂໍ້ມູນ...') }: { label?: string }) {
   return (
     <div className="state-box" role="status">
       <div className="spinner-border spinner-border-sm text-primary" aria-hidden="true" />
@@ -29,7 +30,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       <div>{toThaiError(error)}</div>
       {onRetry && (
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onRetry}>
-          <RefreshCw size={14} className="me-1" />ລອງອີກຄັ້ງ
+          <RefreshCw size={14} className="me-1" />{t('ລອງອີກຄັ້ງ')}
         </button>
       )}
     </div>

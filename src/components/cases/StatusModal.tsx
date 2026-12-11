@@ -6,6 +6,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { Modal } from '../ui/Modal';
 import { FormField } from '../ui/FormField';
 import { InlineError } from '../ui/States';
+import { t } from '../../i18n';
 
 export function StatusModal({ kase, onClose, onDone }: { kase: CaseRow; onClose: () => void; onDone: () => void }) {
   const toast = useToast();
@@ -16,13 +17,13 @@ export function StatusModal({ kase, onClose, onDone }: { kase: CaseRow; onClose:
   const needsNote = status === 'rejected' || status === 'closed';
 
   const save = async () => {
-    if (status === kase.status) return setError('ກະລຸນາເລືອກສະຖານະໃໝ່');
-    if (needsNote && !note.trim()) return setError('ກະລຸນາລະບຸໝາຍເຫດສຳລັບການປິດເຄສ ຫຼື ບໍ່ຮັບດຳເນີນການ');
+    if (status === kase.status) return setError(t('ກະລຸນາເລືອກສະຖານະໃໝ່'));
+    if (needsNote && !note.trim()) return setError(t('ກະລຸນາລະບຸໝາຍເຫດສຳລັບການປິດເຄສ ຫຼື ບໍ່ຮັບດຳເນີນການ'));
     setBusy(true);
     setError(null);
     try {
       await changeStatus(kase.id, status, note, kase.updated_at);
-      toast.success(`ປ່ຽນສະຖານະເປັນ "${STATUS_LABEL[status]}" ແລ້ວ`);
+      toast.success(t('ປ່ຽນສະຖານະເປັນ "{0}" ແລ້ວ', STATUS_LABEL[status]));
       onDone();
     } catch (e) {
       setError(e);
@@ -31,23 +32,23 @@ export function StatusModal({ kase, onClose, onDone }: { kase: CaseRow; onClose:
   };
 
   return (
-    <Modal title={`ປ່ຽນສະຖານະ ${kase.case_number}`} onClose={onClose} busy={busy}
+    <Modal title={t('ປ່ຽນສະຖານະ {0}', kase.case_number)} onClose={onClose} busy={busy}
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>{t('ຍົກເລີກ')}</button>
           <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" />}ບັນທຶກ
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}{t('ບັນທຶກ')}
           </button>
         </>
       )}>
       <InlineError error={error} />
-      <div className="mb-3 small">ສະຖານະປັດຈຸບັນ: <strong>{STATUS_LABEL[kase.status]}</strong></div>
-      <FormField label="ສະຖານະໃໝ່" htmlFor="st-new" required>
+      <div className="mb-3 small">{t('ສະຖານະປັດຈຸບັນ:')} <strong>{STATUS_LABEL[kase.status]}</strong></div>
+      <FormField label={t('ສະຖານະໃໝ່')} htmlFor="st-new" required>
         <select id="st-new" className="form-select" value={status} onChange={(e) => setStatus(e.target.value as CaseStatus)}>
           {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
         </select>
       </FormField>
-      <FormField label="ໝາຍເຫດ" htmlFor="st-note" required={needsNote} hint="ຈະຖືກບັນທຶກໃນປະຫວັດການດຳເນີນງານ" className="mb-0">
+      <FormField label={t('ໝາຍເຫດ')} htmlFor="st-note" required={needsNote} hint={t('ຈະຖືກບັນທຶກໃນປະຫວັດການດຳເນີນງານ')} className="mb-0">
         <textarea id="st-note" className="form-control" rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
       </FormField>
     </Modal>

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import type { Profile } from '../types/database';
+import { t } from '../i18n';
 
 interface AuthState {
   session: Session | null;
@@ -34,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     // ตั้งเวลาหมด 15 วินาที เพื่อไม่ให้หน้าจอค้างเงียบเมื่อเครือข่ายหรือเซิร์ฟเวอร์ไม่ตอบ
     const timeout = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error('ໂຫຼດຂໍ້ມູນຜູ້ໃຊ້ນານເກີນໄປ (timeout 15 ວິນາທີ)')), 15000));
+      setTimeout(() => reject(new Error(t('ໂຫຼດຂໍ້ມູນຜູ້ໃຊ້ນານເກີນໄປ (timeout 15 ວິນາທີ)'))), 15000));
     let data: Profile | null = null;
     let error: { message: string } | null = null;
     try {
@@ -55,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     // RLS คืนค่าว่างเมื่อบัญชีถูกระงับ (is_active = false)
     if (!data || !data.is_active) {
-      setNotice('ບັນຊີນີ້ຖືກລະງັບການໃຊ້ງານ ກະລຸນາຕິດຕໍ່ຜູ້ດູແລລະບົບ');
+      setNotice(t('ບັນຊີນີ້ຖືກລະງັບການໃຊ້ງານ ກະລຸນາຕິດຕໍ່ຜູ້ດູແລລະບົບ'));
       setProfile(null);
       await supabase.auth.signOut();
       return;

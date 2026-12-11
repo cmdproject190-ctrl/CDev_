@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 export const ALLOWED_TYPES: Record<string, string> = {
@@ -32,9 +33,9 @@ export function resolveFileType(file: { name: string; type: string }): string | 
 }
 
 export function checkFile(file: { name: string; type: string; size: number }, maxBytes = MAX_FILE_BYTES): string | null {
-  if (!resolveFileType(file)) return `ບໍ່ຮອງຮັບໄຟລ໌ຊະນິດນີ້ (${file.name})`;
-  if (file.size <= 0) return `ໄຟລ໌ວ່າງ (${file.name})`;
-  if (file.size > maxBytes) return `ໄຟລ໌ໃຫຍ່ເກີນ ${Math.round(maxBytes / 1024 / 1024)} MB (${file.name})`;
+  if (!resolveFileType(file)) return t('ບໍ່ຮອງຮັບໄຟລ໌ຊະນິດນີ້ ({0})', file.name);
+  if (file.size <= 0) return t('ໄຟລ໌ວ່າງ ({0})', file.name);
+  if (file.size > maxBytes) return t('ໄຟລ໌ໃຫຍ່ເກີນ {0} MB ({1})', Math.round(maxBytes / 1024 / 1024), file.name);
   return null;
 }
 

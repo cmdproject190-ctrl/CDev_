@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Search, X } from 'lucide-react';
 import { useLookups } from '../../contexts/LookupsContext';
+import { t } from '../../i18n';
 
 interface Props {
   id: string;
@@ -114,7 +115,7 @@ export function FunctionPicker({ id, moduleId, functionId, onChange, currentModu
           role="combobox"
           autoComplete="off"
           className={`form-control fn-picker-input${invalid ? ' is-invalid' : ''}`}
-          placeholder="ພິມຄົ້ນຫາ ເຊັ່ນ invoice, petty cash, budget transfer"
+          placeholder={t('ພິມຄົ້ນຫາ ເຊັ່ນ invoice, petty cash, budget transfer')}
           value={display}
           disabled={disabled}
           aria-expanded={open}
@@ -127,7 +128,7 @@ export function FunctionPicker({ id, moduleId, functionId, onChange, currentModu
           onKeyDown={onKeyDown}
         />
         {hasValue && !disabled && (
-          <button type="button" className="fn-picker-clear" aria-label="ລ້າງ Module / Function"
+          <button type="button" className="fn-picker-clear" aria-label={t('ລ້າງ Module / Function')}
             onClick={() => { onChange({ module_id: '', function_id: '' }); close(); }}>
             <X size={16} />
           </button>
@@ -136,7 +137,7 @@ export function FunctionPicker({ id, moduleId, functionId, onChange, currentModu
 
       {open && (
         <ul id={listId} ref={listRef} role="listbox" className="fn-picker-menu" aria-label="Module / Function">
-          {results.length === 0 && <li className="fn-picker-empty">ບໍ່ພົບລາຍການທີ່ກົງກັບ "{query}"</li>}
+          {results.length === 0 && <li className="fn-picker-empty">{t('ບໍ່ພົບລາຍການທີ່ກົງກັບ "')}{query}"</li>}
           {results.map((o, i) => {
             const first = i === 0 || results[i - 1].moduleId !== o.moduleId;
             return (
@@ -152,13 +153,13 @@ export function FunctionPicker({ id, moduleId, functionId, onChange, currentModu
                   onMouseEnter={() => setActive(i)}
                   onMouseDown={(e) => { e.preventDefault(); choose(o); }}
                 >
-                  {o.name}{o.inactive && <span className="text-secondary small ms-1">(ປິດໃຊ້ງານ)</span>}
+                  {o.name}{o.inactive && <span className="text-secondary small ms-1">{t('(ປິດໃຊ້ງານ)')}</span>}
                 </div>
               </li>
             );
           })}
           {totalHits > results.length && (
-            <li className="fn-picker-more">ສະແດງ {results.length} ຈາກ {totalHits} ລາຍການ ພິມເພີ່ມເພື່ອຄົ້ນຫາໃຫ້ແຄບລົງ</li>
+            <li className="fn-picker-more">{t('ສະແດງ')} {results.length} {t('ຈາກ')} {totalHits} {t('ລາຍການ ພິມເພີ່ມເພື່ອຄົ້ນຫາໃຫ້ແຄບລົງ')}</li>
           )}
         </ul>
       )}

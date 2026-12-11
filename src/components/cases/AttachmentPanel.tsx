@@ -10,6 +10,7 @@ import { toThaiError } from '../../utils/errors';
 import { ConfirmDialog } from '../ui/Modal';
 import { EmptyState } from '../ui/States';
 import { FilePicker } from './FilePicker';
+import { t } from '../../i18n';
 
 interface Props {
   caseId: string;
@@ -57,8 +58,8 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
     const failedFiles = list.filter((f) => failed.some((m) => m.startsWith(f.name)));
     // ไฟล์ที่วาง/ลากมาแล้วอัปโหลดไม่สำเร็จ ให้ค้างไว้ในคิวเพื่อกดลองใหม่ได้
     setPending((p) => (fromQueue ? failedFiles : [...p, ...failedFiles]));
-    if (ok) toast.success(`ອັບໂຫຼດສຳເລັດ ${ok} ໄຟລ໌`);
-    if (failed.length) toast.error(`ອັບໂຫຼດບໍ່ສຳເລັດ: ${failed.join(' / ')}`);
+    if (ok) toast.success(t('ອັບໂຫຼດສຳເລັດ {0} ໄຟລ໌', ok));
+    if (failed.length) toast.error(t('ອັບໂຫຼດບໍ່ສຳເລັດ: {0}', failed.join(' / ')));
     onChanged();
   };
 
@@ -67,7 +68,7 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
     setBusy(true);
     try {
       await deleteAttachment(toDelete);
-      toast.success(`ລຶບໄຟລ໌ ${toDelete.file_name} ແລ້ວ`);
+      toast.success(t('ລຶບໄຟລ໌ {0} ແລ້ວ', toDelete.file_name));
       setToDelete(null);
       onChanged();
     } catch (e) {
@@ -80,7 +81,7 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
   return (
     <div>
       {items.length === 0 ? (
-        <EmptyState title="ຍັງບໍ່ມີໄຟລ໌ແນບ" />
+        <EmptyState title={t('ຍັງບໍ່ມີໄຟລ໌ແນບ')} />
       ) : (
         <ul className="list-group list-group-flush mb-3">
           {items.map((a) => {
@@ -94,11 +95,11 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
                   <div className="small text-secondary">{formatBytes(a.file_size)} · {a.uploader?.full_name ?? '-'} · {formatDateTime(a.created_at)}</div>
                 </div>
                 {viewable && (
-                  <button type="button" className="btn btn-sm btn-light" title="ເປີດເບິ່ງ" aria-label={`ເປີດເບິ່ງ ${a.file_name}`} onClick={() => void open(a, false)}><Eye size={16} /></button>
+                  <button type="button" className="btn btn-sm btn-light" title={t('ເປີດເບິ່ງ')} aria-label={t('ເປີດເບິ່ງ {0}', a.file_name)} onClick={() => void open(a, false)}><Eye size={16} /></button>
                 )}
-                <button type="button" className="btn btn-sm btn-light" title="ດາວໂຫຼດ" aria-label={`ດາວໂຫຼດ ${a.file_name}`} onClick={() => void open(a, true)}><Download size={16} /></button>
+                <button type="button" className="btn btn-sm btn-light" title={t('ດາວໂຫຼດ')} aria-label={t('ດາວໂຫຼດ {0}', a.file_name)} onClick={() => void open(a, true)}><Download size={16} /></button>
                 {canDelete && (
-                  <button type="button" className="btn btn-sm btn-light text-danger" title="ລຶບ" aria-label={`ລຶບ ${a.file_name}`} onClick={() => setToDelete(a)}><Trash2 size={16} /></button>
+                  <button type="button" className="btn btn-sm btn-light text-danger" title={t('ລຶບ')} aria-label={t('ລຶບ {0}', a.file_name)} onClick={() => setToDelete(a)}><Trash2 size={16} /></button>
                 )}
               </li>
             );
@@ -109,12 +110,12 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
         onInstant={(list) => void upload(list, false)} />
       {pending.length > 0 && (
         <button type="button" className="btn btn-primary btn-sm mt-2" onClick={() => void upload(pending, true)} disabled={busy}>
-          {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Upload size={14} className="me-1" />}ອັບໂຫຼດ {pending.length} ໄຟລ໌
+          {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Upload size={14} className="me-1" />}{t('ອັບໂຫຼດ')} {pending.length} {t('ໄຟລ໌')}
         </button>
       )}
       {toDelete && (
-        <ConfirmDialog title="ລຶບໄຟລ໌ແນບ" danger busy={busy} confirmLabel="ລຶບໄຟລ໌"
-          message={<>ຕ້ອງການລຶບໄຟລ໌ <strong>{toDelete.file_name}</strong> ແທ້ບໍ່? ການລຶບຈະຖືກບັນທຶກໃນປະຫວັດ</>}
+        <ConfirmDialog title={t('ລຶບໄຟລ໌ແນບ')} danger busy={busy} confirmLabel={t('ລຶບໄຟລ໌')}
+          message={<>{t('ຕ້ອງການລຶບໄຟລ໌')} <strong>{toDelete.file_name}</strong> {t('ແທ້ບໍ່? ການລຶບຈະຖືກບັນທຶກໃນປະຫວັດ')}</>}
           onConfirm={() => void remove()} onClose={() => setToDelete(null)} />
       )}
     </div>

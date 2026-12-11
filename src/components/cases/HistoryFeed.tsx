@@ -5,6 +5,7 @@ import type { CaseHistoryRow } from '../../types/database';
 import { ACTION_LABEL } from '../../utils/labels';
 import { addDays, dayKey, formatDate, formatTime, todayBangkok } from '../../utils/format';
 import { HISTORY_ICON, HistoryDetail } from './HistoryTimeline';
+import { t } from '../../i18n';
 
 interface CaseGroup { key: string; caseId: string | null; caseNumber: string; rows: CaseHistoryRow[] }
 interface DayGroup { day: string; groups: CaseGroup[] }
@@ -26,12 +27,12 @@ export function groupHistory(rows: CaseHistoryRow[]): DayGroup[] {
 
 function dayLabel(day: string): string {
   const today = todayBangkok();
-  if (day === today) return `ມື້ນີ້ · ${formatDate(day)}`;
-  if (day === addDays(today, -1)) return `ມື້ວານ · ${formatDate(day)}`;
+  if (day === today) return t('ມື້ນີ້ · {0}', formatDate(day));
+  if (day === addDays(today, -1)) return t('ມື້ວານ · {0}', formatDate(day));
   return formatDate(day);
 }
 
-const actorOf = (h: CaseHistoryRow) => h.actor?.full_name ?? 'ລະບົບ';
+const actorOf = (h: CaseHistoryRow) => h.actor?.full_name ?? t('ລະບົບ');
 
 /** ແຕ່ລະເຄສສະແດງແຕ່ການກະທຳລ່າສຸດ ທີ່ເຫຼືອກົດເບິ່ງເພີ່ມໄດ້ */
 export function HistoryFeed({ rows }: { rows: CaseHistoryRow[] }) {
@@ -82,8 +83,8 @@ export function HistoryFeed({ rows }: { rows: CaseHistoryRow[] }) {
                 {hidden > 0 && (
                   <button type="button" className="feed-more" aria-expanded={expanded} onClick={() => toggle(g.key)}>
                     {expanded
-                      ? <><ChevronUp size={14} aria-hidden="true" /> ຍຸບລົງ</>
-                      : <><ChevronDown size={14} aria-hidden="true" /> ເບິ່ງອີກ {hidden} ລາຍການ</>}
+                      ? <><ChevronUp size={14} aria-hidden="true" /> {t('ຍຸບລົງ')}</>
+                      : <><ChevronDown size={14} aria-hidden="true" /> {t('ເບິ່ງອີກ {0} ລາຍການ', hidden)}</>}
                   </button>
                 )}
               </article>

@@ -1,6 +1,7 @@
 import { AlertCircle } from 'lucide-react';
 import type { CaseStatus, Priority, Role } from '../../types/database';
 import { PRIORITY_BADGE, PRIORITY_LABEL, ROLE_LABEL, STATUS_BADGE, STATUS_LABEL } from '../../utils/labels';
+import { t } from '../../i18n';
 
 export function StatusBadge({ status }: { status: CaseStatus }) {
   return <span className={STATUS_BADGE[status]}>{STATUS_LABEL[status]}</span>;
@@ -12,8 +13,8 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 
 export function OverdueBadge() {
   return (
-    <span className="badge-overdue" title="ກາຍກຳນົດ">
-      <AlertCircle size={12} aria-hidden="true" />ກາຍກຳນົດ
+    <span className="badge-overdue" title={t('ກາຍກຳນົດ')}>
+      <AlertCircle size={12} aria-hidden="true" />{t('ກາຍກຳນົດ')}
     </span>
   );
 }

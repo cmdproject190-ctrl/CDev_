@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { ClipboardPaste, Paperclip, X } from 'lucide-react';
 import { ACCEPT_ATTR, ALLOWED_TYPES, checkFile } from '../../utils/files';
 import { formatBytes } from '../../utils/format';
+import { t } from '../../i18n';
 
 export const MAX_FILES = 10;
 
@@ -65,7 +66,7 @@ export function FilePicker({ files, onChange, onReject, maxBytes, disabled, onIn
   const queue = (list: File[]) => {
     const ok = validate(list);
     const room = MAX_FILES - files.length;
-    if (ok.length > room) onReject([`ແນບໄດ້ສູງສຸດ ${MAX_FILES} ໄຟລ໌`]);
+    if (ok.length > room) onReject([t('ແນບໄດ້ສູງສຸດ {0} ໄຟລ໌', MAX_FILES)]);
     if (ok.length && room > 0) onChange([...files, ...ok.slice(0, room)]);
   };
 
@@ -73,7 +74,7 @@ export function FilePicker({ files, onChange, onReject, maxBytes, disabled, onIn
     if (!list.length) return;
     if (onInstant) {
       const ok = validate(list);
-      if (ok.length > MAX_FILES) onReject([`ແນບໄດ້ສູງສຸດ ${MAX_FILES} ໄຟລ໌ຕໍ່ຄັ້ງ`]);
+      if (ok.length > MAX_FILES) onReject([t('ແນບໄດ້ສູງສຸດ {0} ໄຟລ໌ຕໍ່ຄັ້ງ', MAX_FILES)]);
       if (ok.length) onInstant(ok.slice(0, MAX_FILES));
     } else {
       queue(list);
@@ -120,17 +121,17 @@ export function FilePicker({ files, onChange, onReject, maxBytes, disabled, onIn
         onDrop={onDrop}
       >
         <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => input.current?.click()} disabled={disabled}>
-          <Paperclip size={14} className="me-1" />ເລືອກໄຟລ໌
+          <Paperclip size={14} className="me-1" />{t('ເລືອກໄຟລ໌')}
         </button>
         <span className="file-drop-hint">
           <ClipboardPaste size={14} className="me-1" aria-hidden="true" />
-          ຫຼື ແຄັບໜ້າຈໍແລ້ວກົດ <kbd>Ctrl</kbd> + <kbd>V</kbd> / ລາກໄຟລ໌ມາວາງທີ່ນີ້
-          {onInstant && <span className="text-secondary"> (ອັບໂຫຼດທັນທີ)</span>}
+          {t('ຫຼື ແຄັບໜ້າຈໍແລ້ວກົດ')} <kbd>Ctrl</kbd> + <kbd>V</kbd> {t('/ ລາກໄຟລ໌ມາວາງທີ່ນີ້')}
+          {onInstant && <span className="text-secondary"> {t('(ອັບໂຫຼດທັນທີ)')}</span>}
         </span>
         <input ref={input} type="file" multiple hidden accept={ACCEPT_ATTR} onChange={(e) => { queue(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
       </div>
       <div className="form-text">
-        ຮອງຮັບ {Array.from(new Set(Object.values(ALLOWED_TYPES))).join(', ')} ຂະໜາດບໍ່ເກີນ {Math.round(maxBytes / 1024 / 1024)} MB ຕໍ່ໄຟລ໌ ສູງສຸດ {MAX_FILES} ໄຟລ໌
+        {t('ຮອງຮັບ')} {Array.from(new Set(Object.values(ALLOWED_TYPES))).join(', ')} {t('ຂະໜາດບໍ່ເກີນ')} {Math.round(maxBytes / 1024 / 1024)} {t('MB ຕໍ່ໄຟລ໌ ສູງສຸດ')} {MAX_FILES} {t('ໄຟລ໌')}
       </div>
       {files.length > 0 && (
         <ul className="list-group list-group-flush mt-2 border rounded">
@@ -139,7 +140,7 @@ export function FilePicker({ files, onChange, onReject, maxBytes, disabled, onIn
               <Thumb file={f} />
               <span className="text-truncate flex-grow-1">{f.name}</span>
               <span className="text-secondary text-nowrap">{formatBytes(f.size)}</span>
-              <button type="button" className="btn-close-plain" aria-label={`ເອົາ ${f.name} ອອກ`} disabled={disabled}
+              <button type="button" className="btn-close-plain" aria-label={t('ເອົາ {0} ອອກ', f.name)} disabled={disabled}
                 onClick={() => onChange(files.filter((_, j) => j !== i))}><X size={14} /></button>
             </li>
           ))}

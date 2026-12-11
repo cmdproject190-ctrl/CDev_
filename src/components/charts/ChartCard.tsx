@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Table2, BarChart3 } from 'lucide-react';
+import { t } from '../../i18n';
 
 interface Props {
   title: string;
@@ -19,7 +20,7 @@ export function ChartCard({ title, subtitle, children, table }: Props) {
           {subtitle && <div className="small text-secondary">{subtitle}</div>}
         </div>
         <button type="button" className="btn btn-sm btn-light" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>
-          {asTable ? <><BarChart3 size={14} className="me-1" />ກຣາຟ</> : <><Table2 size={14} className="me-1" />ຕາຕະລາງ</>}
+          {asTable ? <><BarChart3 size={14} className="me-1" />{t('ກຣາຟ')}</> : <><Table2 size={14} className="me-1" />{t('ຕາຕະລາງ')}</>}
         </button>
       </div>
       <div className="panel-body">

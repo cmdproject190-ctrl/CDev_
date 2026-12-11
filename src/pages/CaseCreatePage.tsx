@@ -12,6 +12,7 @@ import { FilePicker } from '../components/cases/FilePicker';
 import { addDays, todayBangkok } from '../utils/format';
 import { toCasePayload, validateCase, type CaseFormValues, type FormErrors } from '../utils/validation';
 import { toThaiError } from '../utils/errors';
+import { t } from '../i18n';
 
 export function CaseCreatePage() {
   const { settings, loading } = useLookups();
@@ -37,26 +38,26 @@ export function CaseCreatePage() {
     const errs = validateCase(values);
     setErrors(errs);
     if (Object.keys(errs).length) {
-      setError('ກະລຸນາກວດສອບຂໍ້ມູນທີ່ໄຮໄລທ໌');
+      setError(t('ກະລຸນາກວດສອບຂໍ້ມູນທີ່ໄຮໄລທ໌'));
       document.getElementById(`f-${Object.keys(errs)[0]}`)?.focus();
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      setStage('ກຳລັງບັນທຶກເຄສ...');
+      setStage(t('ກຳລັງບັນທຶກເຄສ...'));
       const created = await createCase(toCasePayload(values) as CasePayload);
       const failed: string[] = [];
       for (let i = 0; i < files.length; i++) {
-        setStage(`ກຳລັງອັບໂຫຼດໄຟລ໌ ${i + 1}/${files.length}...`);
+        setStage(t('ກຳລັງອັບໂຫຼດໄຟລ໌ {0}/{1}...', i + 1, files.length));
         try {
           await uploadAttachment(created.id, created.case_number, files[i]);
         } catch (err) {
           failed.push(`${files[i].name} (${toThaiError(err)})`);
         }
       }
-      toast.success(`ບັນທຶກເຄສ ${created.case_number} ຮຽບຮ້ອຍແລ້ວ`);
-      if (failed.length) toast.error(`ເຄສຖືກບັນທຶກແລ້ວ ແຕ່ອັບໂຫຼດໄຟລ໌ບໍ່ສຳເລັດ: ${failed.join(', ')} ສາມາດແນບໃໝ່ໄດ້ໃນໜ້າລາຍລະອຽດເຄສ`);
+      toast.success(t('ບັນທຶກເຄສ {0} ຮຽບຮ້ອຍແລ້ວ', created.case_number));
+      if (failed.length) toast.error(t('ເຄສຖືກບັນທຶກແລ້ວ ແຕ່ອັບໂຫຼດໄຟລ໌ບໍ່ສຳເລັດ: {0} ສາມາດແນບໃໝ່ໄດ້ໃນໜ້າລາຍລະອຽດເຄສ', failed.join(', ')));
       navigate(`/cases/${created.id}`, { replace: true });
     } catch (err) {
       setError(err);
@@ -67,7 +68,7 @@ export function CaseCreatePage() {
 
   return (
     <form onSubmit={submit} noValidate>
-      <PageHeader title="ເພີ່ມເຄສ" subtitle="ຊ່ອງທີ່ມີ * ຈຳເປັນຕ້ອງປ້ອນ" />
+      <PageHeader title={t('ເພີ່ມເຄສ')} subtitle={t('ຊ່ອງທີ່ມີ * ຈຳເປັນຕ້ອງປ້ອນ')} />
       <div className="card panel">
         <div className="panel-body">
           <InlineError error={error} />
@@ -79,7 +80,7 @@ export function CaseCreatePage() {
             onChange={(p) => { setValues((v) => ({ ...v, ...p })); setErrors((er) => { const n = { ...er }; for (const k of Object.keys(p)) delete n[k as keyof CaseFormValues]; return n; }); }}
             extra={(
               <div className="col-12">
-                <label className="form-label">ເອກະສານແນບ</label>
+                <label className="form-label">{t('ເອກະສານແນບ')}</label>
                 <FilePicker files={files} onChange={setFiles} onReject={(m) => toast.error(m.join(' / '))} maxBytes={settings.max_upload_mb * 1024 * 1024} disabled={busy} />
               </div>
             )}
@@ -87,9 +88,9 @@ export function CaseCreatePage() {
         </div>
         <div className="panel-footer">
           <span className="small text-secondary me-auto">{stage}</span>
-          <button type="button" className="btn btn-light" onClick={() => navigate(-1)} disabled={busy}>ຍົກເລີກ</button>
+          <button type="button" className="btn btn-light" onClick={() => navigate(-1)} disabled={busy}>{t('ຍົກເລີກ')}</button>
           <button type="submit" className="btn btn-primary" disabled={busy}>
-            {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Save size={16} className="me-2" />}ບັນທຶກເຄສ
+            {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Save size={16} className="me-2" />}{t('ບັນທຶກເຄສ')}
           </button>
         </div>
       </div>

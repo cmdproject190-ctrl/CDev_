@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Search, X } from 'lucide-react';
+import { t } from '../../i18n';
 
 export interface SearchOption {
   value: string;
@@ -103,7 +104,7 @@ export function SearchSelect({ id, label, value, options, onChange, placeholder,
           onKeyDown={onKeyDown}
         />
         {value && !disabled && (
-          <button type="button" className="fn-picker-clear" aria-label={`ລ້າງ ${label}`}
+          <button type="button" className="fn-picker-clear" aria-label={t('ລ້າງ {0}', label)}
             onClick={() => { onChange(''); close(); }}>
             <X size={16} />
           </button>
@@ -112,7 +113,7 @@ export function SearchSelect({ id, label, value, options, onChange, placeholder,
 
       {open && (
         <ul id={listId} ref={listRef} role="listbox" className="fn-picker-menu fn-picker-flat" aria-label={label}>
-          {results.length === 0 && <li className="fn-picker-empty">ບໍ່ພົບລາຍການທີ່ກົງກັບ "{query}"</li>}
+          {results.length === 0 && <li className="fn-picker-empty">{t('ບໍ່ພົບລາຍການທີ່ກົງກັບ "')}{query}"</li>}
           {results.map((o, i) => (
             <li key={o.value} role="presentation">
               <div
@@ -125,7 +126,7 @@ export function SearchSelect({ id, label, value, options, onChange, placeholder,
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => { e.preventDefault(); choose(o); }}
               >
-                {o.label}{o.inactive && <span className="text-secondary small ms-1">(ປິດໃຊ້ງານ)</span>}
+                {o.label}{o.inactive && <span className="text-secondary small ms-1">{t('(ປິດໃຊ້ງານ)')}</span>}
               </div>
             </li>
           ))}

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { CaseReportRow } from '../../types/database';
 import { formatDate } from '../../utils/format';
 import { OverdueBadge, PriorityBadge, StatusBadge } from '../ui/Badges';
+import { t } from '../../i18n';
 
 export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
   return (
@@ -10,14 +11,14 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
         <table className="table table-hover align-middle data-table mb-0">
           <thead>
             <tr>
-              <th>ລະຫັດເຄສ</th>
-              <th>ຫົວຂໍ້ເລື່ອງ</th>
-              <th>ປະເພດ</th>
-              <th>ຄວາມສຳຄັນ</th>
-              <th>ສະຖານະ</th>
-              <th>ຜູ້ຮັບຜິດຊອບ</th>
-              <th>ຮັບເລື່ອງ</th>
-              <th>ກຳນົດສຳເລັດ</th>
+              <th>{t('ລະຫັດເຄສ')}</th>
+              <th>{t('ຫົວຂໍ້ເລື່ອງ')}</th>
+              <th>{t('ປະເພດ')}</th>
+              <th>{t('ຄວາມສຳຄັນ')}</th>
+              <th>{t('ສະຖານະ')}</th>
+              <th>{t('ຜູ້ຮັບຜິດຊອບ')}</th>
+              <th>{t('ຮັບເລື່ອງ')}</th>
+              <th>{t('ກຳນົດສຳເລັດ')}</th>
             </tr>
           </thead>
           <tbody>
@@ -31,7 +32,7 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
                 <td className="small">{r.category_name}</td>
                 <td><PriorityBadge priority={r.priority} /></td>
                 <td><StatusBadge status={r.status} /></td>
-                <td className="small">{r.assignee_name ?? <span className="text-secondary">ຍັງບໍ່ມອບໝາຍ</span>}</td>
+                <td className="small">{r.assignee_name ?? <span className="text-secondary">{t('ຍັງບໍ່ມອບໝາຍ')}</span>}</td>
                 <td className="small text-nowrap">{formatDate(r.received_date)}</td>
                 <td className="small text-nowrap">
                   {formatDate(r.due_date)}
@@ -55,7 +56,7 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
               <div className="d-flex flex-wrap gap-2 align-items-center small text-secondary">
                 <PriorityBadge priority={r.priority} />
                 <span>{r.category_name}</span>
-                <span>· {r.assignee_name ?? 'ຍັງບໍ່ມອບໝາຍ'}</span>
+                <span>· {r.assignee_name ?? t('ຍັງບໍ່ມອບໝາຍ')}</span>
                 {r.is_overdue && <OverdueBadge />}
               </div>
             </Link>

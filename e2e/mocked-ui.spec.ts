@@ -177,6 +177,26 @@ test('history page groups consecutive events per case under day headings', async
   await page.screenshot({ path: `test-results/history-${info.project.name}.png`, fullPage: true });
 });
 
+test('language switch shows the UI in English and back to Lao', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/');
+  await expect(page.locator('.stat-label', { hasText: 'ເຄສທັງໝົດ' })).toBeVisible();
+  await page.getByRole('button', { name: 'EN' }).click();
+  await expect(page.locator('.stat-label', { hasText: 'Total cases' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'By BU & Company' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.screenshot({ path: `test-results/en-dashboard-${info.project.name}.png`, fullPage: true });
+  for (const [path, file] of [['/cases', 'cases'], ['/cases/new', 'create'], ['/history', 'history'], ['/reports', 'reports'], [`/cases/${detail.id}`, 'detail']]) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await page.screenshot({ path: `test-results/en-${file}-${info.project.name}.png`, fullPage: true });
+  }
+  await page.goto('/cases/new');
+  await expect(page.getByText('Fields marked * are required')).toBeVisible();
+  await page.getByRole('button', { name: 'ລາວ' }).click();
+  await expect(page.getByText('ຊ່ອງທີ່ມີ * ຈຳເປັນຕ້ອງປ້ອນ')).toBeVisible();
+});
+
 test('case list renders rows, badges and pagination', async ({ page }, info) => {
   await mockSupabase(page, S1);
   await page.goto('/cases');

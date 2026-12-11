@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { VIZ } from './theme';
 import { formatNumber } from '../../utils/format';
+import { t } from '../../i18n';
 
 export interface TimelinePoint { label: string; value: number }
 
@@ -10,7 +11,7 @@ function TooltipBox({ active, payload }: { active?: boolean; payload?: { payload
   return (
     <div className="viz-tooltip">
       <div className="text-secondary">{p.label}</div>
-      <div><strong>{formatNumber(p.value)}</strong> ເຄສ</div>
+      <div><strong>{formatNumber(p.value)}</strong> {t('ເຄສ')}</div>
     </div>
   );
 }

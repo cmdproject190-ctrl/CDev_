@@ -5,6 +5,7 @@ import type { CaseFormValues, FormErrors } from '../../utils/validation';
 import { FormField } from '../ui/FormField';
 import { FunctionPicker } from './FunctionPicker';
 import { SearchSelect } from '../ui/SearchSelect';
+import { t } from '../../i18n';
 
 interface Props {
   values: CaseFormValues;
@@ -42,37 +43,37 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
   return (
     <div className="row g-x-3">
       <div className="col-md-4">
-        <FormField label="ລະຫັດເຄສ" htmlFor="f-case-number">
-          <input id="f-case-number" className="form-control" value={caseNumber ?? 'ສ້າງອັດຕະໂນມັດເມື່ອບັນທຶກ'} readOnly disabled />
+        <FormField label={t('ລະຫັດເຄສ')} htmlFor="f-case-number">
+          <input id="f-case-number" className="form-control" value={caseNumber ?? t('ສ້າງອັດຕະໂນມັດເມື່ອບັນທຶກ')} readOnly disabled />
         </FormField>
       </div>
       <div className="col-md-4">
-        <FormField label="ວັນທີຮັບເລື່ອງ" htmlFor="f-received_date" required error={errors.received_date}>
+        <FormField label={t('ວັນທີຮັບເລື່ອງ')} htmlFor="f-received_date" required error={errors.received_date}>
           <input type="date" className={cls('received_date')} {...field('received_date')} />
         </FormField>
       </div>
       <div className="col-md-4">
-        <FormField label="ວັນທີກຳນົດສຳເລັດ" htmlFor="f-due_date" error={errors.due_date}>
+        <FormField label={t('ວັນທີກຳນົດສຳເລັດ')} htmlFor="f-due_date" error={errors.due_date}>
           <input type="date" className={cls('due_date')} min={values.received_date || undefined} {...field('due_date')} />
         </FormField>
       </div>
 
       <div className="col-12">
-        <FormField label="ຫົວຂໍ້ເລື່ອງ" htmlFor="f-title" required error={errors.title}>
-          <input className={cls('title')} maxLength={200} placeholder="ສະຫຼຸບບັນຫາ ຫຼື ຄຳຮ້ອງສັ້ນໆ" {...field('title')} />
+        <FormField label={t('ຫົວຂໍ້ເລື່ອງ')} htmlFor="f-title" required error={errors.title}>
+          <input className={cls('title')} maxLength={200} placeholder={t('ສະຫຼຸບບັນຫາ ຫຼື ຄຳຮ້ອງສັ້ນໆ')} {...field('title')} />
         </FormField>
       </div>
 
       <div className="col-md-6">
-        <FormField label="ປະເພດເຄສ" htmlFor="f-category_id" required error={errors.category_id}>
+        <FormField label={t('ປະເພດເຄສ')} htmlFor="f-category_id" required error={errors.category_id}>
           <select className={cls('category_id', 'form-select')} {...field('category_id')}>
-            <option value="">— ເລືອກປະເພດ —</option>
-            {catOptions.map((c) => <option key={c.id} value={c.id}>{c.name}{c.is_active ? '' : ' (ປິດໃຊ້ງານ)'}</option>)}
+            <option value="">{t('— ເລືອກປະເພດ —')}</option>
+            {catOptions.map((c) => <option key={c.id} value={c.id}>{c.name}{c.is_active ? '' : t(' (ປິດໃຊ້ງານ)')}</option>)}
           </select>
         </FormField>
       </div>
       <div className="col-md-6">
-        <FormField label="ລະດັບຄວາມສຳຄັນ" htmlFor="f-priority" required error={errors.priority}>
+        <FormField label={t('ລະດັບຄວາມສຳຄັນ')} htmlFor="f-priority" required error={errors.priority}>
           <select className={cls('priority', 'form-select')} {...field('priority')}>
             {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
           </select>
@@ -81,7 +82,7 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
 
       <div className="col-12">
         <FormField label="Module / Function" htmlFor="f-function" error={errors.function_id ?? errors.module_id}
-          hint="ພິມຊື່ເມນູ ຫຼື ຊື່ Module ເພື່ອຄົ້ນຫາ (ບໍ່ບັງຄັບ)">
+          hint={t('ພິມຊື່ເມນູ ຫຼື ຊື່ Module ເພື່ອຄົ້ນຫາ (ບໍ່ບັງຄັບ)')}>
           <FunctionPicker id="f-function" moduleId={values.module_id} functionId={values.function_id}
             currentModuleId={currentModuleId} currentFunctionId={currentFunctionId} disabled={disabled}
             invalid={!!(errors.function_id || errors.module_id)} onChange={onChange} />
@@ -89,22 +90,22 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
       </div>
 
       <div className="col-md-6">
-        <FormField label="ຊື່ຜູ້ແຈ້ງ" htmlFor="f-reporter_name" required error={errors.reporter_name}>
+        <FormField label={t('ຊື່ຜູ້ແຈ້ງ')} htmlFor="f-reporter_name" required error={errors.reporter_name}>
           <input className={cls('reporter_name')} maxLength={120} {...field('reporter_name')} />
         </FormField>
       </div>
       <div className="col-md-6">
-        <FormField label="ໜ່ວຍງານ" htmlFor="f-department" error={errors.department}>
+        <FormField label={t('ໜ່ວຍງານ')} htmlFor="f-department" error={errors.department}>
           <select className={cls('department', 'form-select')} {...field('department')}>
-            <option value="">— ເລືອກໜ່ວຍງານ —</option>
+            <option value="">{t('— ເລືອກໜ່ວຍງານ —')}</option>
             {departmentOptions(values.department).map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
         </FormField>
       </div>
       <div className="col-12">
-        <FormField label="BU & ບໍລິສັດ" htmlFor="f-company_id" error={errors.company_id}>
-          <SearchSelect id="f-company_id" label="BU & ບໍລິສັດ" value={values.company_id} options={companyOptions}
-            placeholder="ພິມຄົ້ນຫາຊື່ບໍລິສັດ ເຊັ່ນ AIF, Lao, Boss" disabled={disabled} invalid={!!errors.company_id}
+        <FormField label={t('BU & ບໍລິສັດ')} htmlFor="f-company_id" error={errors.company_id}>
+          <SearchSelect id="f-company_id" label={t('BU & ບໍລິສັດ')} value={values.company_id} options={companyOptions}
+            placeholder={t('ພິມຄົ້ນຫາຊື່ບໍລິສັດ ເຊັ່ນ AIF, Lao, Boss')} disabled={disabled} invalid={!!errors.company_id}
             onChange={(v) => onChange({ company_id: v })} />
         </FormField>
       </div>
@@ -112,15 +113,15 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
       {mode === 'create' && (
         <>
           <div className="col-md-6">
-            <FormField label="ຜູ້ຮັບຜິດຊອບ" htmlFor="f-assigned_to" error={errors.assigned_to}>
+            <FormField label={t('ຜູ້ຮັບຜິດຊອບ')} htmlFor="f-assigned_to" error={errors.assigned_to}>
               <select className={cls('assigned_to', 'form-select')} {...field('assigned_to')}>
-                <option value="">— ຍັງບໍ່ມອບໝາຍ —</option>
+                <option value="">{t('— ຍັງບໍ່ມອບໝາຍ —')}</option>
                 {activeMembers.map((m) => <option key={m.id} value={m.id}>{m.full_name}</option>)}
               </select>
             </FormField>
           </div>
           <div className="col-md-6">
-            <FormField label="ສະຖານະ" htmlFor="f-status" required error={errors.status}>
+            <FormField label={t('ສະຖານະ')} htmlFor="f-status" required error={errors.status}>
               <select className={cls('status', 'form-select')} {...field('status')}>
                 {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
               </select>
@@ -130,17 +131,17 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
       )}
 
       <div className="col-12">
-        <FormField label="ລາຍລະອຽດ" htmlFor="f-description" error={errors.description}>
+        <FormField label={t('ລາຍລະອຽດ')} htmlFor="f-description" error={errors.description}>
           <textarea className={cls('description')} rows={4} maxLength={10000} {...field('description')} />
         </FormField>
       </div>
       <div className="col-12">
-        <FormField label="ແນວທາງແກ້ໄຂ" htmlFor="f-resolution" error={errors.resolution}>
+        <FormField label={t('ແນວທາງແກ້ໄຂ')} htmlFor="f-resolution" error={errors.resolution}>
           <textarea className={cls('resolution')} rows={3} maxLength={10000} {...field('resolution')} />
         </FormField>
       </div>
       <div className="col-12">
-        <FormField label="ໝາຍເຫດ" htmlFor="f-note" error={errors.note}>
+        <FormField label={t('ໝາຍເຫດ')} htmlFor="f-note" error={errors.note}>
           <textarea className={cls('note')} rows={2} maxLength={5000} {...field('note')} />
         </FormField>
       </div>

@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, InlineError, LoadingState } from '../components
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import { FormField } from '../components/ui/FormField';
 import { toThaiError } from '../utils/errors';
+import { t } from '../i18n';
 
 type Kind = 'module' | 'function';
 type Item = CaseModule | CaseFunction;
@@ -29,15 +30,15 @@ function ItemModal({ kind, item, moduleId, nextOrder, onClose, onSaved }: {
   const save = async () => {
     const n = name.trim();
     const o = Number(order);
-    if (!n) return setError(`ກະລຸນາລະບຸຊື່ ${label}`);
-    if (n.length > MAX[kind]) return setError(`ຊື່ຍາວເກີນ ${MAX[kind]} ຕົວອັກສອນ`);
-    if (!Number.isInteger(o)) return setError('ລຳດັບຕ້ອງເປັນຕົວເລກຈຳນວນເຕັມ');
+    if (!n) return setError(t('ກະລຸນາລະບຸຊື່ {0}', label));
+    if (n.length > MAX[kind]) return setError(t('ຊື່ຍາວເກີນ {0} ຕົວອັກສອນ', MAX[kind]));
+    if (!Number.isInteger(o)) return setError(t('ລຳດັບຕ້ອງເປັນຕົວເລກຈຳນວນເຕັມ'));
     setBusy(true);
     setError(null);
     try {
       if (item) await updateModuleItem(TABLE[kind], item.id, { name: n, sort_order: o });
       else await createModuleItem(TABLE[kind], { name: n, sort_order: o, ...(kind === 'function' ? { module_id: moduleId } : {}) });
-      toast.success(item ? `ບັນທຶກ ${label} ແລ້ວ` : `ເພີ່ມ ${label} "${n}" ແລ້ວ`);
+      toast.success(item ? t('ບັນທຶກ {0} ແລ້ວ', label) : t('ເພີ່ມ {0} "{1}" ແລ້ວ', label, n));
       onSaved();
     } catch (e) {
       setError(e);
@@ -46,21 +47,21 @@ function ItemModal({ kind, item, moduleId, nextOrder, onClose, onSaved }: {
   };
 
   return (
-    <Modal title={item ? `ແກ້ໄຂ ${label}` : `ເພີ່ມ ${label}`} onClose={onClose} busy={busy}
+    <Modal title={item ? t('ແກ້ໄຂ {0}', label) : t('ເພີ່ມ {0}', label)} onClose={onClose} busy={busy}
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>{t('ຍົກເລີກ')}</button>
           <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" />}ບັນທຶກ
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}{t('ບັນທຶກ')}
           </button>
         </>
       )}>
       <InlineError error={error} />
-      <FormField label={`ຊື່ ${label}`} htmlFor="mod-name" required>
+      <FormField label={t('ຊື່ {0}', label)} htmlFor="mod-name" required>
         <input id="mod-name" className="form-control" maxLength={MAX[kind]} value={name} onChange={(e) => setName(e.target.value)}
-          placeholder={kind === 'function' ? 'ເຊັ່ນ Reporting › Balance Sheet' : undefined} />
+          placeholder={kind === 'function' ? t('ເຊັ່ນ Reporting › Balance Sheet') : undefined} />
       </FormField>
-      <FormField label="ລຳດັບການສະແດງ" htmlFor="mod-order" className="mb-0">
+      <FormField label={t('ລຳດັບການສະແດງ')} htmlFor="mod-order" className="mb-0">
         <input id="mod-order" type="number" className="form-control" value={order} onChange={(e) => setOrder(e.target.value)} />
       </FormField>
     </Modal>
@@ -69,8 +70,8 @@ function ItemModal({ kind, item, moduleId, nextOrder, onClose, onSaved }: {
 
 function StatusBadge({ active }: { active: boolean }) {
   return active
-    ? <span className="badge-status badge-status-resolved">ໃຊ້ງານ</span>
-    : <span className="badge-status badge-status-closed">ປິດໃຊ້ງານ</span>;
+    ? <span className="badge-status badge-status-resolved">{t('ໃຊ້ງານ')}</span>
+    : <span className="badge-status badge-status-closed">{t('ປິດໃຊ້ງານ')}</span>;
 }
 
 export function ModulesPage() {
@@ -95,7 +96,7 @@ export function ModulesPage() {
   const toggle = async (kind: Kind, it: Item) => {
     try {
       await updateModuleItem(TABLE[kind], it.id, { is_active: !it.is_active });
-      toast.success(it.is_active ? `ປິດໃຊ້ງານ "${it.name}" ແລ້ວ` : `ເປີດໃຊ້ງານ "${it.name}" ແລ້ວ`);
+      toast.success(it.is_active ? t('ປິດໃຊ້ງານ "{0}" ແລ້ວ', it.name) : t('ເປີດໃຊ້ງານ "{0}" ແລ້ວ', it.name));
       await reload();
     } catch (e) {
       toast.error(toThaiError(e));
@@ -107,7 +108,7 @@ export function ModulesPage() {
     setBusy(true);
     try {
       await deleteModuleItem(TABLE[toDelete.kind], toDelete.item.id);
-      toast.success(`ລຶບ "${toDelete.item.name}" ແລ້ວ`);
+      toast.success(t('ລຶບ "{0}" ແລ້ວ', toDelete.item.name));
       setToDelete(null);
       await reload();
     } catch (e) {
@@ -119,9 +120,9 @@ export function ModulesPage() {
 
   const actions = (kind: Kind, it: Item) => isAdmin && (
     <td className="text-end text-nowrap">
-      <button type="button" className="btn btn-sm btn-light" title="ແກ້ໄຂ" aria-label={`ແກ້ໄຂ ${it.name}`} onClick={(e) => { e.stopPropagation(); setEditing({ kind, item: it }); }}><Pencil size={14} /></button>
-      <button type="button" className="btn btn-sm btn-light" title={it.is_active ? 'ປິດໃຊ້ງານ' : 'ເປີດໃຊ້ງານ'} aria-label={`${it.is_active ? 'ປິດໃຊ້ງານ' : 'ເປີດໃຊ້ງານ'} ${it.name}`} onClick={(e) => { e.stopPropagation(); void toggle(kind, it); }}><Power size={14} /></button>
-      <button type="button" className="btn btn-sm btn-light text-danger" title="ລຶບ" aria-label={`ລຶບ ${it.name}`} onClick={(e) => { e.stopPropagation(); setToDelete({ kind, item: it }); }}><Trash2 size={14} /></button>
+      <button type="button" className="btn btn-sm btn-light" title={t('ແກ້ໄຂ')} aria-label={t('ແກ້ໄຂ {0}', it.name)} onClick={(e) => { e.stopPropagation(); setEditing({ kind, item: it }); }}><Pencil size={14} /></button>
+      <button type="button" className="btn btn-sm btn-light" title={it.is_active ? t('ປິດໃຊ້ງານ') : t('ເປີດໃຊ້ງານ')} aria-label={`${it.is_active ? t('ປິດໃຊ້ງານ') : t('ເປີດໃຊ້ງານ')} ${it.name}`} onClick={(e) => { e.stopPropagation(); void toggle(kind, it); }}><Power size={14} /></button>
+      <button type="button" className="btn btn-sm btn-light text-danger" title={t('ລຶບ')} aria-label={t('ລຶບ {0}', it.name)} onClick={(e) => { e.stopPropagation(); setToDelete({ kind, item: it }); }}><Trash2 size={14} /></button>
     </td>
   );
 
@@ -131,17 +132,17 @@ export function ModulesPage() {
   return (
     <>
       <PageHeader title="Module / Function"
-        subtitle={isAdmin ? 'ລາຍການທີ່ປິດໃຊ້ງານຈະບໍ່ສະແດງໃນຟອມເຄສ ແຕ່ເຄສເດີມຍັງຄົງຢູ່' : 'ເບິ່ງໄດ້ຢ່າງດຽວ ສະເພາະຜູ້ດູແລລະບົບທີ່ແກ້ໄຂໄດ້'}
-        actions={isAdmin && <button type="button" className="btn btn-sm btn-primary" onClick={() => setEditing({ kind: 'module', item: null })}><Plus size={14} className="me-1" />ເພີ່ມ Module</button>} />
+        subtitle={isAdmin ? t('ລາຍການທີ່ປິດໃຊ້ງານຈະບໍ່ສະແດງໃນຟອມເຄສ ແຕ່ເຄສເດີມຍັງຄົງຢູ່') : t('ເບິ່ງໄດ້ຢ່າງດຽວ ສະເພາະຜູ້ດູແລລະບົບທີ່ແກ້ໄຂໄດ້')}
+        actions={isAdmin && <button type="button" className="btn btn-sm btn-primary" onClick={() => setEditing({ kind: 'module', item: null })}><Plus size={14} className="me-1" />{t('ເພີ່ມ Module')}</button>} />
       <div className="row g-3">
         <div className="col-lg-5">
           <div className="card panel h-100">
             <div className="panel-header"><h2 className="h6 mb-0">Module ({modules.length})</h2></div>
             <div className="panel-body">
-              {modules.length === 0 ? <EmptyState title="ຍັງບໍ່ມີ Module" /> : (
+              {modules.length === 0 ? <EmptyState title={t('ຍັງບໍ່ມີ Module')} /> : (
                 <div className="table-responsive">
                   <table className="table table-hover align-middle data-table mb-0">
-                    <thead><tr><th>Module</th><th className="text-end">Function</th><th>ສະຖານະ</th>{isAdmin && <th />}</tr></thead>
+                    <thead><tr><th>Module</th><th className="text-end">Function</th><th>{t('ສະຖານະ')}</th>{isAdmin && <th />}</tr></thead>
                     <tbody>
                       {modules.map((m) => (
                         <tr key={m.id} role="button" aria-selected={m.id === selectedId}
@@ -163,20 +164,20 @@ export function ModulesPage() {
         <div className="col-lg-7">
           <div className="card panel h-100">
             <div className="panel-header d-flex align-items-center gap-2">
-              <h2 className="h6 mb-0">Function ຂອງ {selected?.name ?? '-'} ({fns.length})</h2>
+              <h2 className="h6 mb-0">{t('Function ຂອງ')} {selected?.name ?? '-'} ({fns.length})</h2>
               {isAdmin && selected && (
                 <button type="button" className="btn btn-sm btn-primary ms-auto" onClick={() => setEditing({ kind: 'function', item: null })}>
-                  <Plus size={14} className="me-1" />ເພີ່ມ Function
+                  <Plus size={14} className="me-1" />{t('ເພີ່ມ Function')}
                 </button>
               )}
             </div>
             <div className="panel-body">
-              {!selected ? <EmptyState title="ເລືອກ Module ທາງຊ້າຍ" />
-                : fns.length === 0 ? <EmptyState title="Module ນີ້ຍັງບໍ່ມີ Function" />
+              {!selected ? <EmptyState title={t('ເລືອກ Module ທາງຊ້າຍ')} />
+                : fns.length === 0 ? <EmptyState title={t('Module ນີ້ຍັງບໍ່ມີ Function')} />
                   : (
                     <div className="table-responsive">
                       <table className="table align-middle data-table mb-0">
-                        <thead><tr><th>Function</th><th>ສະຖານະ</th>{isAdmin && <th />}</tr></thead>
+                        <thead><tr><th>Function</th><th>{t('ສະຖານະ')}</th>{isAdmin && <th />}</tr></thead>
                         <tbody>
                           {fns.map((f) => (
                             <tr key={f.id} className={f.is_active ? '' : 'text-secondary'}>
@@ -199,8 +200,8 @@ export function ModulesPage() {
           onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void reload(); }} />
       )}
       {toDelete && (
-        <ConfirmDialog title={`ລຶບ ${toDelete.kind === 'module' ? 'Module' : 'Function'}`} danger busy={busy} confirmLabel="ລຶບ"
-          message={<>ຕ້ອງການລຶບ <strong>{toDelete.item.name}</strong> ແທ້ບໍ່?{toDelete.kind === 'module' && ' Function ທັງໝົດຂອງ Module ນີ້ຈະຖືກລຶບນຳ.'} ຖ້າມີເຄສໃຊ້ຢູ່ ລະບົບຈະບໍ່ໃຫ້ລຶບ ໃຫ້ປິດໃຊ້ງານແທນ</>}
+        <ConfirmDialog title={t('ລຶບ {0}', toDelete.kind === 'module' ? 'Module' : 'Function')} danger busy={busy} confirmLabel={t('ລຶບ')}
+          message={<>{t('ຕ້ອງການລຶບ')} <strong>{toDelete.item.name}</strong> {t('ແທ້ບໍ່?')}{toDelete.kind === 'module' && t(' Function ທັງໝົດຂອງ Module ນີ້ຈະຖືກລຶບນຳ.')} {t('ຖ້າມີເຄສໃຊ້ຢູ່ ລະບົບຈະບໍ່ໃຫ້ລຶບ ໃຫ້ປິດໃຊ້ງານແທນ')}</>}
           onConfirm={() => void remove()} onClose={() => setToDelete(null)} />
       )}
     </>

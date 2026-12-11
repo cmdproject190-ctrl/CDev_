@@ -22,6 +22,7 @@ import { EmptyState, ErrorState, InlineError, LoadingState } from '../components
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import { FormField } from '../components/ui/FormField';
 import { toThaiError } from '../utils/errors';
+import { t } from '../i18n';
 
 function ItemModal({ cfg, item, nextOrder, onClose, onSaved }: {
   cfg: Config; item: Item | null; nextOrder: number; onClose: () => void; onSaved: () => void;
@@ -35,15 +36,15 @@ function ItemModal({ cfg, item, nextOrder, onClose, onSaved }: {
   const save = async () => {
     const n = name.trim();
     const o = Number(order);
-    if (!n) return setError(`ກະລຸນາລະບຸຊື່${cfg.noun}`);
-    if (n.length > cfg.maxLen) return setError(`ຊື່${cfg.noun}ຍາວເກີນ ${cfg.maxLen} ຕົວອັກສອນ`);
-    if (!Number.isInteger(o)) return setError('ລຳດັບຕ້ອງເປັນຕົວເລກຈຳນວນເຕັມ');
+    if (!n) return setError(t('ກະລຸນາລະບຸຊື່{0}', cfg.noun));
+    if (n.length > cfg.maxLen) return setError(t('ຊື່{0}ຍາວເກີນ {1} ຕົວອັກສອນ', cfg.noun, cfg.maxLen));
+    if (!Number.isInteger(o)) return setError(t('ລຳດັບຕ້ອງເປັນຕົວເລກຈຳນວນເຕັມ'));
     setBusy(true);
     setError(null);
     try {
       if (item) await updateModuleItem(cfg.table, item.id, { name: n, sort_order: o });
       else await createModuleItem(cfg.table, { name: n, sort_order: o });
-      toast.success(item ? `ບັນທຶກ${cfg.noun}ແລ້ວ` : `ເພີ່ມ${cfg.noun} "${n}" ແລ້ວ`);
+      toast.success(item ? t('ບັນທຶກ{0}ແລ້ວ', cfg.noun) : t('ເພີ່ມ{0} "{1}" ແລ້ວ', cfg.noun, n));
       onSaved();
     } catch (e) {
       setError(e);
@@ -52,21 +53,21 @@ function ItemModal({ cfg, item, nextOrder, onClose, onSaved }: {
   };
 
   return (
-    <Modal title={item ? `ແກ້ໄຂ${cfg.noun}` : `ເພີ່ມ${cfg.noun}`} onClose={onClose} busy={busy}
+    <Modal title={item ? t('ແກ້ໄຂ{0}', cfg.noun) : t('ເພີ່ມ{0}', cfg.noun)} onClose={onClose} busy={busy}
       footer={(
         <>
-          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>ຍົກເລີກ</button>
+          <button type="button" className="btn btn-light" onClick={onClose} disabled={busy}>{t('ຍົກເລີກ')}</button>
           <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={busy}>
-            {busy && <span className="spinner-border spinner-border-sm me-2" />}ບັນທຶກ
+            {busy && <span className="spinner-border spinner-border-sm me-2" />}{t('ບັນທຶກ')}
           </button>
         </>
       )}>
       <InlineError error={error} />
-      <FormField label={`ຊື່${cfg.noun}`} htmlFor="lk-name" required
+      <FormField label={t('ຊື່{0}', cfg.noun)} htmlFor="lk-name" required
         hint={item ? cfg.renameHint : undefined}>
         <input id="lk-name" className="form-control" maxLength={cfg.maxLen} value={name} onChange={(e) => setName(e.target.value)} />
       </FormField>
-      <FormField label="ລຳດັບ" htmlFor="lk-order" className="mb-0">
+      <FormField label={t('ລຳດັບ')} htmlFor="lk-order" className="mb-0">
         <input id="lk-order" type="number" step={1} className="form-control" value={order} onChange={(e) => setOrder(e.target.value)} />
       </FormField>
     </Modal>
@@ -85,7 +86,7 @@ function LookupListPage({ cfg, items }: { cfg: Config; items: Item[] }) {
   const toggle = async (d: Item) => {
     try {
       await updateModuleItem(cfg.table, d.id, { is_active: !d.is_active });
-      toast.success(d.is_active ? `ປິດໃຊ້ງານ "${d.name}" ແລ້ວ` : `ເປີດໃຊ້ງານ "${d.name}" ແລ້ວ`);
+      toast.success(d.is_active ? t('ປິດໃຊ້ງານ "{0}" ແລ້ວ', d.name) : t('ເປີດໃຊ້ງານ "{0}" ແລ້ວ', d.name));
       await reload();
     } catch (e) {
       toast.error(toThaiError(e));
@@ -97,7 +98,7 @@ function LookupListPage({ cfg, items }: { cfg: Config; items: Item[] }) {
     setBusy(true);
     try {
       await deleteModuleItem(cfg.table, toDelete.id);
-      toast.success(`ລຶບ${cfg.noun} "${toDelete.name}" ແລ້ວ`);
+      toast.success(t('ລຶບ{0} "{1}" ແລ້ວ', cfg.noun, toDelete.name));
       setToDelete(null);
       await reload();
     } catch (e) {
@@ -110,28 +111,28 @@ function LookupListPage({ cfg, items }: { cfg: Config; items: Item[] }) {
   return (
     <>
       <PageHeader title={cfg.title}
-        subtitle={isAdmin ? `${cfg.noun}ທີ່ປິດໃຊ້ງານຈະບໍ່ສະແດງໃນ dropdown ແຕ່ເຄສເດີມຍັງຄົງຢູ່` : 'ເບິ່ງໄດ້ຢ່າງດຽວ ສະເພາະຜູ້ດູແລລະບົບທີ່ແກ້ໄຂໄດ້'}
-        actions={isAdmin && <button type="button" className="btn btn-sm btn-primary" onClick={() => setEditing('new')}><Plus size={14} className="me-1" />ເພີ່ມ{cfg.noun}</button>} />
+        subtitle={isAdmin ? t('{0}ທີ່ປິດໃຊ້ງານຈະບໍ່ສະແດງໃນ dropdown ແຕ່ເຄສເດີມຍັງຄົງຢູ່', cfg.noun) : t('ເບິ່ງໄດ້ຢ່າງດຽວ ສະເພາະຜູ້ດູແລລະບົບທີ່ແກ້ໄຂໄດ້')}
+        actions={isAdmin && <button type="button" className="btn btn-sm btn-primary" onClick={() => setEditing('new')}><Plus size={14} className="me-1" />{t('ເພີ່ມ{0}', cfg.noun)}</button>} />
       <div className="card panel">
         <div className="panel-body">
           {error && !items.length ? <ErrorState error={error} onRetry={() => void reload()} />
             : loading ? <LoadingState />
-              : items.length === 0 ? <EmptyState title={`ຍັງບໍ່ມີ${cfg.noun}`} />
+              : items.length === 0 ? <EmptyState title={t('ຍັງບໍ່ມີ{0}', cfg.noun)} />
                 : (
                   <div className="table-responsive">
                     <table className="table align-middle data-table mb-0">
-                      <thead><tr><th style={{ width: 80 }}>ລຳດັບ</th><th>ຊື່{cfg.noun}</th><th>ສະຖານະ</th>{isAdmin && <th className="text-end">ຈັດການ</th>}</tr></thead>
+                      <thead><tr><th style={{ width: 80 }}>{t('ລຳດັບ')}</th><th>{t('ຊື່{0}', cfg.noun)}</th><th>{t('ສະຖານະ')}</th>{isAdmin && <th className="text-end">{t('ຈັດການ')}</th>}</tr></thead>
                       <tbody>
                         {items.map((d) => (
                           <tr key={d.id} className={d.is_active ? '' : 'text-secondary'}>
                             <td className="small">{d.sort_order}</td>
                             <td className="fw-semibold">{d.name}</td>
-                            <td>{d.is_active ? <span className="badge-status badge-status-resolved">ໃຊ້ງານ</span> : <span className="badge-status badge-status-closed">ປິດໃຊ້ງານ</span>}</td>
+                            <td>{d.is_active ? <span className="badge-status badge-status-resolved">{t('ໃຊ້ງານ')}</span> : <span className="badge-status badge-status-closed">{t('ປິດໃຊ້ງານ')}</span>}</td>
                             {isAdmin && (
                               <td className="text-end text-nowrap">
-                                <button type="button" className="btn btn-sm btn-light" title="ແກ້ໄຂ" aria-label={`ແກ້ໄຂ ${d.name}`} onClick={() => setEditing(d)}><Pencil size={14} /></button>
-                                <button type="button" className="btn btn-sm btn-light" title={d.is_active ? 'ປິດໃຊ້ງານ' : 'ເປີດໃຊ້ງານ'} aria-label={`${d.is_active ? 'ປິດໃຊ້ງານ' : 'ເປີດໃຊ້ງານ'} ${d.name}`} onClick={() => void toggle(d)}><Power size={14} /></button>
-                                <button type="button" className="btn btn-sm btn-light text-danger" title="ລຶບ" aria-label={`ລຶບ ${d.name}`} onClick={() => setToDelete(d)}><Trash2 size={14} /></button>
+                                <button type="button" className="btn btn-sm btn-light" title={t('ແກ້ໄຂ')} aria-label={t('ແກ້ໄຂ {0}', d.name)} onClick={() => setEditing(d)}><Pencil size={14} /></button>
+                                <button type="button" className="btn btn-sm btn-light" title={d.is_active ? t('ປິດໃຊ້ງານ') : t('ເປີດໃຊ້ງານ')} aria-label={`${d.is_active ? t('ປິດໃຊ້ງານ') : t('ເປີດໃຊ້ງານ')} ${d.name}`} onClick={() => void toggle(d)}><Power size={14} /></button>
+                                <button type="button" className="btn btn-sm btn-light text-danger" title={t('ລຶບ')} aria-label={t('ລຶບ {0}', d.name)} onClick={() => setToDelete(d)}><Trash2 size={14} /></button>
                               </td>
                             )}
                           </tr>
@@ -145,8 +146,8 @@ function LookupListPage({ cfg, items }: { cfg: Config; items: Item[] }) {
       {editing && <ItemModal cfg={cfg} item={editing === 'new' ? null : editing} nextOrder={nextOrder}
         onClose={() => setEditing(null)} onSaved={() => { setEditing(null); void reload(); }} />}
       {toDelete && (
-        <ConfirmDialog title={`ລຶບ${cfg.noun}`} danger busy={busy} confirmLabel="ລຶບ"
-          message={<>ຕ້ອງການລຶບ{cfg.noun} <strong>{toDelete.name}</strong> ແທ້ບໍ່? {cfg.deleteNote}</>}
+        <ConfirmDialog title={t('ລຶບ{0}', cfg.noun)} danger busy={busy} confirmLabel={t('ລຶບ')}
+          message={<>{t('ຕ້ອງການລຶບ{0}', cfg.noun)} <strong>{toDelete.name}</strong> {t('ແທ້ບໍ່?')} {cfg.deleteNote}</>}
           onConfirm={() => void remove()} onClose={() => setToDelete(null)} />
       )}
     </>
@@ -154,15 +155,15 @@ function LookupListPage({ cfg, items }: { cfg: Config; items: Item[] }) {
 }
 
 const DEPARTMENTS: Config = {
-  table: 'departments', noun: 'ໜ່ວຍງານ', title: 'ໜ່ວຍງານ', maxLen: 120,
-  renameHint: 'ປ່ຽນຊື່ແລ້ວ ເຄສເກົ່າຍັງສະແດງຊື່ເດີມ',
-  deleteNote: 'ເຄສ ແລະ ຜູ້ໃຊ້ເດີມຍັງເກັບຊື່ນີ້ໄວ້ ແຕ່ຈະເລືອກໃໝ່ບໍ່ໄດ້',
+  table: 'departments', noun: t('ໜ່ວຍງານ'), title: t('ໜ່ວຍງານ'), maxLen: 120,
+  renameHint: t('ປ່ຽນຊື່ແລ້ວ ເຄສເກົ່າຍັງສະແດງຊື່ເດີມ'),
+  deleteNote: t('ເຄສ ແລະ ຜູ້ໃຊ້ເດີມຍັງເກັບຊື່ນີ້ໄວ້ ແຕ່ຈະເລືອກໃໝ່ບໍ່ໄດ້'),
 };
 
 const COMPANIES: Config = {
-  table: 'companies', noun: 'ບໍລິສັດ', title: 'BU & ບໍລິສັດ', maxLen: 200,
-  renameHint: 'ເຄສທີ່ໃຊ້ບໍລິສັດນີ້ຢູ່ຈະສະແດງຊື່ໃໝ່',
-  deleteNote: 'ຖ້າມີເຄສໃຊ້ບໍລິສັດນີ້ຢູ່ ລະບົບຈະບໍ່ໃຫ້ລຶບ ໃຫ້ປິດໃຊ້ງານແທນ',
+  table: 'companies', noun: t('ບໍລິສັດ'), title: t('BU & ບໍລິສັດ'), maxLen: 200,
+  renameHint: t('ເຄສທີ່ໃຊ້ບໍລິສັດນີ້ຢູ່ຈະສະແດງຊື່ໃໝ່'),
+  deleteNote: t('ຖ້າມີເຄສໃຊ້ບໍລິສັດນີ້ຢູ່ ລະບົບຈະບໍ່ໃຫ້ລຶບ ໃຫ້ປິດໃຊ້ງານແທນ'),
 };
 
 export function DepartmentsPage() {

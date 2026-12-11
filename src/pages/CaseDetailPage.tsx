@@ -23,6 +23,7 @@ import { AttachmentPanel } from '../components/cases/AttachmentPanel';
 import { formatDate, formatDateTime, isOverdue } from '../utils/format';
 import { toCasePayload, validateCase, type CaseFormValues, type FormErrors } from '../utils/validation';
 import { toThaiError } from '../utils/errors';
+import { t } from '../i18n';
 
 function toForm(c: CaseDetail): CaseFormValues {
   return {
@@ -80,7 +81,7 @@ export function CaseDetailPage() {
   if (caseQ.loading && !kase) return <LoadingState />;
   if (caseQ.error && !kase) return <ErrorState error={caseQ.error} onRetry={() => void caseQ.reload()} />;
   if (!kase) {
-    return <EmptyState title="ບໍ່ພົບເຄສນີ້" hint="ເຄສອາດຖືກລຶບໄປແລ້ວ ເບິ່ງລາຍລະອຽດໄດ້ໃນປະຫວັດການດຳເນີນງານ" action={<Link to="/cases" className="btn btn-sm btn-primary mt-2">ກັບໄປໜ້າລາຍການ</Link>} />;
+    return <EmptyState title={t('ບໍ່ພົບເຄສນີ້')} hint={t('ເຄສອາດຖືກລຶບໄປແລ້ວ ເບິ່ງລາຍລະອຽດໄດ້ໃນປະຫວັດການດຳເນີນງານ')} action={<Link to="/cases" className="btn btn-sm btn-primary mt-2">{t('ກັບໄປໜ້າລາຍການ')}</Link>} />;
   }
 
   const startEdit = () => {
@@ -95,7 +96,7 @@ export function CaseDetailPage() {
     if (!form || saving) return;
     const errs = validateCase(form);
     setErrors(errs);
-    if (Object.keys(errs).length) return setSaveError('ກະລຸນາກວດສອບຂໍ້ມູນທີ່ໄຮໄລທ໌');
+    if (Object.keys(errs).length) return setSaveError(t('ກະລຸນາກວດສອບຂໍ້ມູນທີ່ໄຮໄລທ໌'));
     setSaving(true);
     setSaveError(null);
     try {
@@ -103,7 +104,7 @@ export function CaseDetailPage() {
       const { status: _s, assigned_to: _a, ...patch } = toCasePayload(form);
       void _s; void _a;
       await updateCase(kase.id, patch as Partial<CasePayload>, kase.updated_at);
-      toast.success('ບັນທຶກການແກ້ໄຂແລ້ວ');
+      toast.success(t('ບັນທຶກການແກ້ໄຂແລ້ວ'));
       setEditing(false);
       setRemoteChanged(false);
       await reloadAll();
@@ -119,7 +120,7 @@ export function CaseDetailPage() {
     setNoteBusy(true);
     try {
       await addNote(kase.id, profile.id, note);
-      toast.success('ເພີ່ມບັນທຶກການດຳເນີນງານແລ້ວ');
+      toast.success(t('ເພີ່ມບັນທຶກການດຳເນີນງານແລ້ວ'));
       setNote('');
       await histQ.reload(true);
     } catch (e) {
@@ -133,8 +134,8 @@ export function CaseDetailPage() {
     setDeleting(true);
     try {
       const r = await deleteCase(kase.id);
-      toast.success(`ລຶບເຄສ ${r.case_number} ແລ້ວ`);
-      if (r.files_failed.length) toast.error(`ລຶບໄຟລ໌ໃນ Storage ບໍ່ສຳເລັດ ${r.files_failed.length} ໄຟລ໌ (ບໍ່ກະທົບຂໍ້ມູນເຄສ)`);
+      toast.success(t('ລຶບເຄສ {0} ແລ້ວ', r.case_number));
+      if (r.files_failed.length) toast.error(t('ລຶບໄຟລ໌ໃນ Storage ບໍ່ສຳເລັດ {0} ໄຟລ໌ (ບໍ່ກະທົບຂໍ້ມູນເຄສ)', r.files_failed.length));
       navigate('/cases', { replace: true });
     } catch (e) {
       toast.error(toThaiError(e));
@@ -152,72 +153,72 @@ export function CaseDetailPage() {
         actions={(
           <>
             <RealtimeIndicator status={rt} onRefresh={() => void reloadAll(false)} refreshing={caseQ.loading} />
-            <Link to="/cases" className="btn btn-sm btn-light"><ArrowLeft size={14} className="me-1" />ລາຍການເຄສ</Link>
+            <Link to="/cases" className="btn btn-sm btn-light"><ArrowLeft size={14} className="me-1" />{t('ລາຍການເຄສ')}</Link>
           </>
         )}
       />
 
       <div className="action-bar mb-3">
-        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setModal('status')} disabled={editing}><ArrowRightLeft size={14} className="me-1" />ປ່ຽນສະຖານະ</button>
-        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setModal('assign')} disabled={editing}><UserCheck size={14} className="me-1" />ມອບໝາຍ</button>
-        {!editing && <button type="button" className="btn btn-sm btn-outline-secondary" onClick={startEdit}><Pencil size={14} className="me-1" />ແກ້ໄຂຂໍ້ມູນ</button>}
-        {isAdmin && <button type="button" className="btn btn-sm btn-outline-danger ms-auto" onClick={() => setModal('delete')} disabled={editing}><Trash2 size={14} className="me-1" />ລຶບເຄສ</button>}
+        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setModal('status')} disabled={editing}><ArrowRightLeft size={14} className="me-1" />{t('ປ່ຽນສະຖານະ')}</button>
+        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setModal('assign')} disabled={editing}><UserCheck size={14} className="me-1" />{t('ມອບໝາຍ')}</button>
+        {!editing && <button type="button" className="btn btn-sm btn-outline-secondary" onClick={startEdit}><Pencil size={14} className="me-1" />{t('ແກ້ໄຂຂໍ້ມູນ')}</button>}
+        {isAdmin && <button type="button" className="btn btn-sm btn-outline-danger ms-auto" onClick={() => setModal('delete')} disabled={editing}><Trash2 size={14} className="me-1" />{t('ລຶບເຄສ')}</button>}
       </div>
 
       <div className="row g-3">
         <div className="col-xl-8">
           <section className="card panel mb-3">
-            <div className="panel-header"><h2 className="h6 mb-0">{editing ? 'ແກ້ໄຂຂໍ້ມູນເຄສ' : kase.title}</h2></div>
+            <div className="panel-header"><h2 className="h6 mb-0">{editing ? t('ແກ້ໄຂຂໍ້ມູນເຄສ') : kase.title}</h2></div>
             <div className="panel-body">
               {editing && form ? (
                 <>
                   {remoteChanged && (
                     <div className="alert alert-warning py-2 small d-flex flex-wrap align-items-center gap-2">
-                      ມີຜູ້ອື່ນແກ້ໄຂເຄສນີ້ລະຫວ່າງທີ່ທ່ານກຳລັງແກ້ໄຂ ການບັນທຶກຈະຖືກປະຕິເສດເພື່ອປ້ອງກັນການຂຽນທັບ
-                      <button type="button" className="btn btn-sm btn-warning ms-auto" onClick={async () => { await caseQ.reload(true); setEditing(false); setRemoteChanged(false); }}>ຍົກເລີກ ແລະ ໂຫຼດຂໍ້ມູນຫຼ້າສຸດ</button>
+                      {t('ມີຜູ້ອື່ນແກ້ໄຂເຄສນີ້ລະຫວ່າງທີ່ທ່ານກຳລັງແກ້ໄຂ ການບັນທຶກຈະຖືກປະຕິເສດເພື່ອປ້ອງກັນການຂຽນທັບ')}
+                      <button type="button" className="btn btn-sm btn-warning ms-auto" onClick={async () => { await caseQ.reload(true); setEditing(false); setRemoteChanged(false); }}>{t('ຍົກເລີກ ແລະ ໂຫຼດຂໍ້ມູນຫຼ້າສຸດ')}</button>
                     </div>
                   )}
                   <InlineError error={saveError} />
                   <CaseForm mode="edit" values={form} errors={errors} caseNumber={kase.case_number} currentCategoryId={kase.category_id} currentModuleId={kase.module_id} currentFunctionId={kase.function_id} currentCompanyId={kase.company_id} disabled={saving}
                     onChange={(p) => setForm((f) => (f ? { ...f, ...p } : f))} />
                   <div className="d-flex justify-content-end gap-2">
-                    <button type="button" className="btn btn-light" onClick={() => setEditing(false)} disabled={saving}>ຍົກເລີກ</button>
+                    <button type="button" className="btn btn-light" onClick={() => setEditing(false)} disabled={saving}>{t('ຍົກເລີກ')}</button>
                     <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={saving}>
-                      {saving ? <span className="spinner-border spinner-border-sm me-2" /> : <Save size={16} className="me-2" />}ບັນທຶກ
+                      {saving ? <span className="spinner-border spinner-border-sm me-2" /> : <Save size={16} className="me-2" />}{t('ບັນທຶກ')}
                     </button>
                   </div>
                 </>
               ) : (
                 <dl className="detail-grid">
-                  <dt>BU &amp; ບໍລິສັດ</dt><dd>{companyName(kase.company_id)}</dd>
-                  <dt>ປະເພດເຄສ</dt><dd>{kase.category?.name ?? '-'}</dd>
+                  <dt>{t('BU & ບໍລິສັດ')}</dt><dd>{companyName(kase.company_id)}</dd>
+                  <dt>{t('ປະເພດເຄສ')}</dt><dd>{kase.category?.name ?? '-'}</dd>
                   <dt>Module</dt><dd>{moduleName(kase.module_id)}</dd>
                   <dt>Function</dt><dd>{functionName(kase.function_id)}</dd>
-                  <dt>ຊື່ຜູ້ແຈ້ງ</dt><dd>{kase.reporter_name}</dd>
-                  <dt>ໜ່ວຍງານ</dt><dd>{kase.department ?? '-'}</dd>
-                  <dt>ລາຍລະອຽດ</dt><dd className="pre-wrap">{kase.description ?? '-'}</dd>
-                  <dt>ແນວທາງແກ້ໄຂ</dt><dd className="pre-wrap">{kase.resolution ?? '-'}</dd>
-                  <dt>ໝາຍເຫດ</dt><dd className="pre-wrap">{kase.note ?? '-'}</dd>
+                  <dt>{t('ຊື່ຜູ້ແຈ້ງ')}</dt><dd>{kase.reporter_name}</dd>
+                  <dt>{t('ໜ່ວຍງານ')}</dt><dd>{kase.department ?? '-'}</dd>
+                  <dt>{t('ລາຍລະອຽດ')}</dt><dd className="pre-wrap">{kase.description ?? '-'}</dd>
+                  <dt>{t('ແນວທາງແກ້ໄຂ')}</dt><dd className="pre-wrap">{kase.resolution ?? '-'}</dd>
+                  <dt>{t('ໝາຍເຫດ')}</dt><dd className="pre-wrap">{kase.note ?? '-'}</dd>
                 </dl>
               )}
             </div>
           </section>
 
           <section className="card panel">
-            <div className="panel-header"><h2 className="h6 mb-0">ປະຫວັດການດຳເນີນງານ</h2></div>
+            <div className="panel-header"><h2 className="h6 mb-0">{t('ປະຫວັດການດຳເນີນງານ')}</h2></div>
             <div className="panel-body">
               <div className="mb-3">
-                <label htmlFor="add-note" className="form-label small">ເພີ່ມບັນທຶກການດຳເນີນງານ</label>
-                <textarea id="add-note" className="form-control" rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="ເຊັ່ນ ໂທຕິດຕໍ່ຜູ້ແຈ້ງແລ້ວ ລໍຖ້າອາໄຫຼ່" />
+                <label htmlFor="add-note" className="form-label small">{t('ເພີ່ມບັນທຶກການດຳເນີນງານ')}</label>
+                <textarea id="add-note" className="form-control" rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('ເຊັ່ນ ໂທຕິດຕໍ່ຜູ້ແຈ້ງແລ້ວ ລໍຖ້າອາໄຫຼ່')} />
                 <div className="d-flex justify-content-end mt-2">
                   <button type="button" className="btn btn-sm btn-primary" onClick={() => void submitNote()} disabled={noteBusy || !note.trim()}>
-                    {noteBusy ? <span className="spinner-border spinner-border-sm me-2" /> : <MessageSquarePlus size={14} className="me-1" />}ບັນທຶກ
+                    {noteBusy ? <span className="spinner-border spinner-border-sm me-2" /> : <MessageSquarePlus size={14} className="me-1" />}{t('ບັນທຶກ')}
                   </button>
                 </div>
               </div>
               {histQ.error && !histQ.data ? <ErrorState error={histQ.error} onRetry={() => void histQ.reload()} />
                 : !histQ.data ? <LoadingState />
-                  : histQ.data.length === 0 ? <EmptyState title="ຍັງບໍ່ມີປະຫວັດ" />
+                  : histQ.data.length === 0 ? <EmptyState title={t('ຍັງບໍ່ມີປະຫວັດ')} />
                     : <HistoryTimeline rows={histQ.data} />}
             </div>
           </section>
@@ -225,19 +226,19 @@ export function CaseDetailPage() {
 
         <div className="col-xl-4">
           <section className="card panel mb-3">
-            <div className="panel-header"><h2 className="h6 mb-0">ຂໍ້ມູນສະຫຼຸບ</h2></div>
+            <div className="panel-header"><h2 className="h6 mb-0">{t('ຂໍ້ມູນສະຫຼຸບ')}</h2></div>
             <div className="panel-body">
               <dl className="detail-grid detail-grid-compact">
-                <dt>ຜູ້ຮັບຜິດຊອບ</dt><dd>{kase.assignee?.full_name ?? <span className="text-secondary">ຍັງບໍ່ມອບໝາຍ</span>}</dd>
-                <dt>ວັນທີຮັບເລື່ອງ</dt><dd>{formatDate(kase.received_date)}</dd>
-                <dt>ກຳນົດສຳເລັດ</dt><dd>{formatDate(kase.due_date)}{overdue && <> <OverdueBadge /></>}</dd>
-                <dt>ສ້າງໂດຍ</dt><dd>{kase.creator?.full_name ?? '-'}<div className="small text-secondary">{formatDateTime(kase.created_at)}</div></dd>
-                <dt>ແກ້ໄຂຫຼ້າສຸດ</dt><dd>{kase.updater?.full_name ?? '-'}<div className="small text-secondary">{formatDateTime(kase.updated_at)}</div></dd>
+                <dt>{t('ຜູ້ຮັບຜິດຊອບ')}</dt><dd>{kase.assignee?.full_name ?? <span className="text-secondary">{t('ຍັງບໍ່ມອບໝາຍ')}</span>}</dd>
+                <dt>{t('ວັນທີຮັບເລື່ອງ')}</dt><dd>{formatDate(kase.received_date)}</dd>
+                <dt>{t('ກຳນົດສຳເລັດ')}</dt><dd>{formatDate(kase.due_date)}{overdue && <> <OverdueBadge /></>}</dd>
+                <dt>{t('ສ້າງໂດຍ')}</dt><dd>{kase.creator?.full_name ?? '-'}<div className="small text-secondary">{formatDateTime(kase.created_at)}</div></dd>
+                <dt>{t('ແກ້ໄຂຫຼ້າສຸດ')}</dt><dd>{kase.updater?.full_name ?? '-'}<div className="small text-secondary">{formatDateTime(kase.updated_at)}</div></dd>
               </dl>
             </div>
           </section>
           <section className="card panel">
-            <div className="panel-header"><h2 className="h6 mb-0">ເອກະສານແນບ</h2></div>
+            <div className="panel-header"><h2 className="h6 mb-0">{t('ເອກະສານແນບ')}</h2></div>
             <div className="panel-body">
               {filesQ.error && !filesQ.data ? <ErrorState error={filesQ.error} onRetry={() => void filesQ.reload()} />
                 : !filesQ.data ? <LoadingState />
@@ -250,8 +251,8 @@ export function CaseDetailPage() {
       {modal === 'status' && <StatusModal kase={kase} onClose={() => setModal(null)} onDone={() => { setModal(null); void reloadAll(); }} />}
       {modal === 'assign' && <AssignModal kase={kase} onClose={() => setModal(null)} onDone={() => { setModal(null); void reloadAll(); }} />}
       {modal === 'delete' && (
-        <ConfirmDialog title="ລຶບເຄສ" danger busy={deleting} confirmLabel="ລຶບເຄສຖາວອນ"
-          message={<>ຕ້ອງການລຶບເຄສ <strong>{kase.case_number}</strong> ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ການລຶບບໍ່ສາມາດຍ້ອນກັບໄດ້ ແຕ່ປະຫວັດການດຳເນີນງານຈະຍັງຖືກເກັບໄວ້</>}
+        <ConfirmDialog title={t('ລຶບເຄສ')} danger busy={deleting} confirmLabel={t('ລຶບເຄສຖາວອນ')}
+          message={<>{t('ຕ້ອງການລຶບເຄສ')} <strong>{kase.case_number}</strong> {t('ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ການລຶບບໍ່ສາມາດຍ້ອນກັບໄດ້ ແຕ່ປະຫວັດການດຳເນີນງານຈະຍັງຖືກເກັບໄວ້')}</>}
           onConfirm={() => void doDelete()} onClose={() => setModal(null)} />
       )}
     </>

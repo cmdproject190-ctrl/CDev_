@@ -9,21 +9,23 @@ import { useLookups } from '../contexts/LookupsContext';
 import { useOnline } from '../hooks/useOnline';
 import { RoleBadge } from '../components/ui/Badges';
 import { ChangePasswordModal } from '../components/ChangePasswordModal';
+import { t } from '../i18n';
+import { LangSwitch } from '../components/ui/LangSwitch';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/cases', label: 'ຈັດການເຄສ', icon: FolderKanban, end: true },
-  { to: '/cases/new', label: 'ເພີ່ມເຄສ', icon: FilePlus2 },
-  { to: '/history', label: 'ປະຫວັດການດຳເນີນງານ', icon: History },
-  { to: '/reports', label: 'ລາຍງານ', icon: BarChart3 },
-  { to: '/categories', label: 'ປະເພດເຄສ', icon: Tags },
+  { to: '/cases', label: t('ຈັດການເຄສ'), icon: FolderKanban, end: true },
+  { to: '/cases/new', label: t('ເພີ່ມເຄສ'), icon: FilePlus2 },
+  { to: '/history', label: t('ປະຫວັດການດຳເນີນງານ'), icon: History },
+  { to: '/reports', label: t('ລາຍງານ'), icon: BarChart3 },
+  { to: '/categories', label: t('ປະເພດເຄສ'), icon: Tags },
   { to: '/modules', label: 'Module / Function', icon: Boxes },
-  { to: '/departments', label: 'ໜ່ວຍງານ', icon: Building2 },
-  { to: '/companies', label: 'BU & ບໍລິສັດ', icon: Briefcase },
+  { to: '/departments', label: t('ໜ່ວຍງານ'), icon: Building2 },
+  { to: '/companies', label: t('BU & ບໍລິສັດ'), icon: Briefcase },
 ];
 const ADMIN_NAV = [
-  { to: '/users', label: 'ຈັດການຜູ້ໃຊ້ງານ', icon: Users },
-  { to: '/settings', label: 'ຕັ້ງຄ່າລະບົບ', icon: Settings },
+  { to: '/users', label: t('ຈັດການຜູ້ໃຊ້ງານ'), icon: Users },
+  { to: '/settings', label: t('ຕັ້ງຄ່າລະບົບ'), icon: Settings },
 ];
 
 export function AppLayout() {
@@ -48,20 +50,20 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar${sidebarOpen ? ' open' : ''}`} aria-label="ເມນູຫຼັກ">
+      <aside className={`sidebar${sidebarOpen ? ' open' : ''}`} aria-label={t('ເມນູຫຼັກ')}>
         <div className="sidebar-brand">
           <div className="brand-mark" aria-hidden="true">C</div>
           <div className="min-w-0">
             <div className="fw-semibold text-truncate">{settings.organization_name}</div>
-            <div className="small opacity-75">ລະບົບຈັດການເຄສ</div>
+            <div className="small opacity-75">{t('ລະບົບຈັດການເຄສ')}</div>
           </div>
-          <button type="button" className="btn-close-plain text-white d-lg-none ms-auto" aria-label="ປິດເມນູ" onClick={() => setSidebarOpen(false)}><X size={20} /></button>
+          <button type="button" className="btn-close-plain text-white d-lg-none ms-auto" aria-label={t('ປິດເມນູ')} onClick={() => setSidebarOpen(false)}><X size={20} /></button>
         </div>
         <nav className="sidebar-nav">
           {NAV.map(link)}
           {isAdmin && (
             <>
-              <div className="side-section">ຜູ້ດູແລລະບົບ</div>
+              <div className="side-section">{t('ຜູ້ດູແລລະບົບ')}</div>
               {ADMIN_NAV.map((n) => link({ ...n, end: false }))}
             </>
           )}
@@ -71,8 +73,9 @@ export function AppLayout() {
 
       <div className="main-col">
         <header className="topbar">
-          <button type="button" className="btn btn-light d-lg-none" aria-label="ເປີດເມນູ" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
+          <button type="button" className="btn btn-light d-lg-none" aria-label={t('ເປີດເມນູ')} onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
           <div className="flex-grow-1" />
+          <LangSwitch className="me-2" />
           <div className="position-relative">
             <button type="button" className="user-chip" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-haspopup="menu">
               <span className="avatar" aria-hidden="true">{profile.full_name.slice(0, 1)}</span>
@@ -86,10 +89,10 @@ export function AppLayout() {
               <div className="user-menu" role="menu">
                 <div className="px-3 py-2 small text-secondary border-bottom">{profile.email}</div>
                 <button type="button" role="menuitem" className="user-menu-item" onClick={() => { setPwOpen(true); setMenuOpen(false); }}>
-                  <KeyRound size={16} />ປ່ຽນລະຫັດຜ່ານ
+                  <KeyRound size={16} />{t('ປ່ຽນລະຫັດຜ່ານ')}
                 </button>
                 <button type="button" role="menuitem" className="user-menu-item text-danger" onClick={() => void signOut()}>
-                  <LogOut size={16} />ອອກຈາກລະບົບ
+                  <LogOut size={16} />{t('ອອກຈາກລະບົບ')}
                 </button>
               </div>
             )}
@@ -97,7 +100,7 @@ export function AppLayout() {
         </header>
         {!online && (
           <div className="offline-banner" role="alert">
-            <WifiOff size={16} />ບໍ່ມີການເຊື່ອມຕໍ່ອິນເຕີເນັດ ຂໍ້ມູນທີ່ສະແດງອາດບໍ່ແມ່ນຫຼ້າສຸດ ແລະ ຈະບັນທຶກບໍ່ໄດ້ຈົນກວ່າຈະກັບມາອອນລາຍ
+            <WifiOff size={16} />{t('ບໍ່ມີການເຊື່ອມຕໍ່ອິນເຕີເນັດ ຂໍ້ມູນທີ່ສະແດງອາດບໍ່ແມ່ນຫຼ້າສຸດ ແລະ ຈະບັນທຶກບໍ່ໄດ້ຈົນກວ່າຈະກັບມາອອນລາຍ')}
           </div>
         )}
         <main className="content">

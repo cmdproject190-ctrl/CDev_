@@ -6,6 +6,7 @@ import type { CaseHistoryRow, CaseStatus, HistoryAction, Priority } from '../../
 import { useLookups } from '../../contexts/LookupsContext';
 import { ACTION_LABEL, FIELD_LABEL, PRIORITY_LABEL, STATUS_LABEL } from '../../utils/labels';
 import { formatDate, formatDateTime } from '../../utils/format';
+import { t } from '../../i18n';
 
 export const HISTORY_ICON: Record<HistoryAction, typeof Pencil> = {
   created: FilePlus2, updated: Pencil, status_changed: ArrowRightLeft, assigned: UserCheck,
@@ -15,11 +16,11 @@ export const HISTORY_ICON: Record<HistoryAction, typeof Pencil> = {
 function useDisplayValue() {
   const { categories, memberName, moduleName, functionName, companyName } = useLookups();
   return (key: string, v: unknown): string => {
-    if (v === null || v === undefined || v === '') return '(ວ່າງ)';
+    if (v === null || v === undefined || v === '') return t('(ວ່າງ)');
     if (key === 'status') return STATUS_LABEL[v as CaseStatus] ?? String(v);
     if (key === 'priority') return PRIORITY_LABEL[v as Priority] ?? String(v);
     if (key === 'assigned_to') return memberName(String(v));
-    if (key === 'category_id') return categories.find((c) => c.id === v)?.name ?? 'ປະເພດທີ່ຖືກລຶບ';
+    if (key === 'category_id') return categories.find((c) => c.id === v)?.name ?? t('ປະເພດທີ່ຖືກລຶບ');
     if (key === 'company_id') return companyName(String(v));
     if (key === 'module_id') return moduleName(String(v));
     if (key === 'function_id') return functionName(String(v));
@@ -68,7 +69,7 @@ export function HistoryTimeline({ rows, showCase }: { rows: CaseHistoryRow[]; sh
             <span className="timeline-icon" aria-hidden="true"><Icon size={14} /></span>
             <div className="timeline-body">
               <div className="d-flex flex-wrap gap-2 align-items-baseline">
-                <strong>{h.actor?.full_name ?? 'ລະບົບ'}</strong>
+                <strong>{h.actor?.full_name ?? t('ລະບົບ')}</strong>
                 <span>{ACTION_LABEL[h.action]}</span>
                 {showCase && (h.case_id
                   ? <Link to={`/cases/${h.case_id}`} className="small">{h.case_number}</Link>

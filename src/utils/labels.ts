@@ -1,16 +1,17 @@
 import type { CaseStatus, HistoryAction, Priority, Role } from '../types/database';
+import { lang, t } from '../i18n';
 
 export const STATUSES: CaseStatus[] = ['new', 'pending', 'in_progress', 'resolved', 'closed', 'rejected'];
 export const PRIORITIES: Priority[] = ['low', 'medium', 'high', 'urgent'];
 export const OPEN_STATUSES: CaseStatus[] = ['new', 'pending', 'in_progress'];
 
 export const STATUS_LABEL: Record<CaseStatus, string> = {
-  new: 'ເຄສໃໝ່',
-  pending: 'ລໍຖ້າດຳເນີນການ',
-  in_progress: 'ກຳລັງດຳເນີນການ',
-  resolved: 'ແກ້ໄຂແລ້ວ',
-  closed: 'ປິດເຄສ',
-  rejected: 'ບໍ່ຮັບດຳເນີນການ',
+  new: t('ເຄສໃໝ່'),
+  pending: t('ລໍຖ້າດຳເນີນການ'),
+  in_progress: t('ກຳລັງດຳເນີນການ'),
+  resolved: t('ແກ້ໄຂແລ້ວ'),
+  closed: t('ປິດເຄສ'),
+  rejected: t('ບໍ່ຮັບດຳເນີນການ'),
 };
 
 export const STATUS_BADGE: Record<CaseStatus, string> = {
@@ -23,10 +24,10 @@ export const STATUS_BADGE: Record<CaseStatus, string> = {
 };
 
 export const PRIORITY_LABEL: Record<Priority, string> = {
-  low: 'ຕ່ຳ',
-  medium: 'ປານກາງ',
-  high: 'ສູງ',
-  urgent: 'ຮີບດ່ວນ',
+  low: t('ຕ່ຳ'),
+  medium: t('ປານກາງ'),
+  high: t('ສູງ'),
+  urgent: t('ຮີບດ່ວນ'),
 };
 
 export const PRIORITY_BADGE: Record<Priority, string> = {
@@ -36,34 +37,46 @@ export const PRIORITY_BADGE: Record<Priority, string> = {
   urgent: 'badge-priority badge-priority-urgent',
 };
 
-export const ROLE_LABEL: Record<Role, string> = { admin: 'ຜູ້ດູແລລະບົບ', staff: 'ເຈົ້າໜ້າທີ່' };
+export const ROLE_LABEL: Record<Role, string> = { admin: t('ຜູ້ດູແລລະບົບ'), staff: t('ເຈົ້າໜ້າທີ່') };
 
-export const ACTION_LABEL: Record<HistoryAction, string> = {
-  created: 'ສ້າງເຄສ',
-  updated: 'ແກ້ໄຂຂໍ້ມູນ',
-  status_changed: 'ປ່ຽນສະຖານະ',
-  assigned: 'ປ່ຽນຜູ້ຮັບຜິດຊອບ',
-  note_added: 'ເພີ່ມບັນທຶກ',
-  attachment_added: 'ແນບໄຟລ໌',
-  attachment_deleted: 'ລຶບໄຟລ໌ແນບ',
-  deleted: 'ລຶບເຄສ',
-};
+/** ປ້າຍການກະທຳໃນປະຫວັດ: ພາສາອັງກິດໃຊ້ຮູບອະດີດ (ຕ່າງຈາກປຸ່ມທີ່ໃຊ້ຂໍ້ຄວາມລາວດຽວກັນ) */
+export const ACTION_LABEL: Record<HistoryAction, string> = lang === 'en'
+  ? {
+    created: 'Case created',
+    updated: 'Details edited',
+    status_changed: 'Status changed',
+    assigned: 'Assignee changed',
+    note_added: 'Note added',
+    attachment_added: 'File attached',
+    attachment_deleted: 'Attachment deleted',
+    deleted: 'Case deleted',
+  }
+  : {
+    created: 'ສ້າງເຄສ',
+    updated: 'ແກ້ໄຂຂໍ້ມູນ',
+    status_changed: 'ປ່ຽນສະຖານະ',
+    assigned: 'ປ່ຽນຜູ້ຮັບຜິດຊອບ',
+    note_added: 'ເພີ່ມບັນທຶກ',
+    attachment_added: 'ແນບໄຟລ໌',
+    attachment_deleted: 'ລຶບໄຟລ໌ແນບ',
+    deleted: 'ລຶບເຄສ',
+  };
 
 export const FIELD_LABEL: Record<string, string> = {
-  case_number: 'ລະຫັດເຄສ',
-  received_date: 'ວັນທີຮັບເລື່ອງ',
-  title: 'ຫົວຂໍ້ເລື່ອງ',
-  description: 'ລາຍລະອຽດ',
-  category_id: 'ປະເພດເຄສ',
+  case_number: t('ລະຫັດເຄສ'),
+  received_date: t('ວັນທີຮັບເລື່ອງ'),
+  title: t('ຫົວຂໍ້ເລື່ອງ'),
+  description: t('ລາຍລະອຽດ'),
+  category_id: t('ປະເພດເຄສ'),
   module_id: 'Module',
   function_id: 'Function',
-  company_id: 'BU & ບໍລິສັດ',
-  reporter_name: 'ຊື່ຜູ້ແຈ້ງ',
-  department: 'ໜ່ວຍງານ',
-  priority: 'ລະດັບຄວາມສຳຄັນ',
-  status: 'ສະຖານະ',
-  assigned_to: 'ຜູ້ຮັບຜິດຊອບ',
-  resolution: 'ແນວທາງແກ້ໄຂ',
-  due_date: 'ວັນທີກຳນົດສຳເລັດ',
-  note: 'ໝາຍເຫດ',
+  company_id: t('BU & ບໍລິສັດ'),
+  reporter_name: t('ຊື່ຜູ້ແຈ້ງ'),
+  department: t('ໜ່ວຍງານ'),
+  priority: t('ລະດັບຄວາມສຳຄັນ'),
+  status: t('ສະຖານະ'),
+  assigned_to: t('ຜູ້ຮັບຜິດຊອບ'),
+  resolution: t('ແນວທາງແກ້ໄຂ'),
+  due_date: t('ວັນທີກຳນົດສຳເລັດ'),
+  note: t('ໝາຍເຫດ'),
 };
