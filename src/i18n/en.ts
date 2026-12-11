@@ -407,7 +407,7 @@ export const EN: Record<string, string> = {
   'ແກ້ໄຂຫຼ້າສຸດ': 'Last updated',
   'ແກ້ໄຂຫຼ້າສຸດກ່ອນ': 'Recently updated first',
   'ແກ້ໄຂຫຼ້າສຸດໂດຍ {0} ເມື່ອ {1}': 'Last edited by {0} on {1}',
-  'ແກ້ໄຂແລ້ວ': 'Resolved',
+  'ແກ້ໄຂແລ້ວ': 'Done',
   'ແຈ້ງຜູ້ໃຊ້ ແລະ ໃຫ້ປ່ຽນຫຼັງເຂົ້າສູ່ລະບົບ': 'Tell the user and ask them to change it after signing in',
   'ແທ້ບໍ່?': '?',
   'ແທ້ບໍ່? ການລຶບຈະຖືກບັນທຶກໃນປະຫວັດ': '? The deletion will be recorded in the history',
