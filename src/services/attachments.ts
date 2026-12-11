@@ -1,6 +1,7 @@
 import { ATTACHMENT_BUCKET, supabase } from '../lib/supabase';
 import type { Attachment } from '../types/database';
 import { resolveFileType, safeStorageName } from '../utils/files';
+import { compressImage } from '../utils/imageCompress';
 
 export async function listAttachments(caseId: string): Promise<Attachment[]> {
   const { data, error } = await supabase
@@ -15,10 +16,13 @@ export async function listAttachments(caseId: string): Promise<Attachment[]> {
 /**
  * อัปโหลดไฟล์ไปที่ <case_number>/<uuid>-<name> แล้วบันทึกแถวใน case_attachments
  * ถ้าบันทึกแถวไม่สำเร็จ จะลบไฟล์ที่อัปโหลดแล้วออก เพื่อไม่ให้เหลือไฟล์ค้าง
+ * ภาพ PNG/JPG/WEBP จะถูกย่อเป็น WebP ก่อนอัปโหลด (ดู utils/imageCompress)
  */
-export async function uploadAttachment(caseId: string, caseNumber: string, file: File): Promise<void> {
-  const type = resolveFileType(file);
-  if (!type) throw new Error('mime type not allowed');
+export async function uploadAttachment(caseId: string, caseNumber: string, original: File): Promise<void> {
+  const originalType = resolveFileType(original);
+  if (!originalType) throw new Error('mime type not allowed');
+  const file = await compressImage(original, originalType);
+  const type = resolveFileType(file) ?? originalType;
   const path = `${caseNumber}/${crypto.randomUUID()}-${safeStorageName(file.name)}`;
 
   const { error: upErr } = await supabase.storage

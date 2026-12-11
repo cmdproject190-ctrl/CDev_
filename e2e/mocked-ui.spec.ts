@@ -86,7 +86,7 @@ function b64url(o: object) {
   return Buffer.from(JSON.stringify(o)).toString('base64url');
 }
 
-const uploads: { path: string; method: string }[] = [];
+const uploads: { path: string; method: string; contentType?: string; size?: number; body?: string }[] = [];
 
 async function mockSupabase(page: Page, me: string) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -123,11 +123,11 @@ async function mockSupabase(page: Page, me: string) {
     if (path === '/rest/v1/cases') return send([detail]);
     if (path === '/rest/v1/case_history') return send(history, history.length);
     if (path.startsWith('/storage/v1/object/case-attachments/')) {
-      uploads.push({ path, method: req.method() });
+      uploads.push({ path, method: req.method(), contentType: req.headers()['content-type'], size: req.postDataBuffer()?.length ?? 0 });
       return send({ Key: path });
     }
     if (path === '/rest/v1/case_attachments') {
-      if (req.method() === 'POST') uploads.push({ path, method: 'POST' });
+      if (req.method() === 'POST') uploads.push({ path, method: 'POST', body: req.postData() ?? '' });
       return send(req.method() === 'POST' ? null : []);
     }
     return route.fulfill({ status: 404, body: '{}' });
@@ -254,13 +254,19 @@ test('module/function search box filters across modules and fills both fields', 
   await expect(box).toHaveValue('');
 });
 
-test('department is a dropdown of active departments', async ({ page }) => {
+test('department search box lists active departments and filters by typing', async ({ page }) => {
   await mockSupabase(page, S1);
   await page.goto('/cases/new');
-  const sel = page.locator('#f-department');
-  await expect(sel.locator('option')).toHaveText(['— ເລືອກໜ່ວຍງານ —', 'Accounting', 'IT']);
-  await sel.selectOption('IT');
-  await expect(sel).toHaveValue('IT');
+  const box = page.getByRole('combobox', { name: 'ໜ່ວຍງານ' });
+  const options = page.getByRole('listbox', { name: 'ໜ່ວຍງານ' }).getByRole('option');
+  await box.click();
+  await expect(options).toHaveText(['Accounting', 'IT']);
+  await box.fill('acc');
+  await expect(options).toHaveText(['Accounting']);
+  await box.press('Enter');
+  await expect(box).toHaveValue('Accounting');
+  await page.getByRole('button', { name: 'ລ້າງ ໜ່ວຍງານ' }).click();
+  await expect(box).toHaveValue('');
 });
 
 test('BU & company search box lists active companies and filters by typing', async ({ page }, info) => {
@@ -334,6 +340,40 @@ test('pasting a screenshot on the case detail page uploads it right away', async
   await expect(page.getByText('ອັບໂຫຼດສຳເລັດ 1 ໄຟລ໌')).toBeVisible();
   expect(uploads.some((u) => /\/storage\/v1\/object\/case-attachments\/CASE-2026-00001\/.+-screenshot-\d{8}-\d{6}\.png$/.test(u.path))).toBe(true);
   expect(uploads.some((u) => u.path === '/rest/v1/case_attachments' && u.method === 'POST')).toBe(true);
+});
+
+test('a large pasted screenshot is shrunk and uploaded as WebP', async ({ page }) => {
+  uploads.length = 0;
+  await mockSupabase(page, S1);
+  await page.goto(`/cases/${detail.id}`);
+  await expect(page.getByText('(ອັບໂຫຼດທັນທີ)')).toBeVisible();
+  const pngBytes = await page.evaluate(async () => {
+    const c = document.createElement('canvas');
+    c.width = 2600; c.height = 1600;
+    const ctx = c.getContext('2d')!;
+    // ຄ້າຍພາບໜ້າຈໍຈິງ: ພື້ນ gradient + ຂໍ້ຄວາມຫຼາຍແຖວ
+    const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+    g.addColorStop(0, '#e8f1fc'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#fde8e8');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+    for (let y = 20; y < c.height; y += 22) {
+      ctx.fillStyle = `hsl(${(y * 7) % 360} 60% 35%)`;
+      ctx.font = `${14 + (y % 5)}px sans-serif`;
+      ctx.fillText(`Invoice FR/2026/${y} Customer/Vendor Administrator ${'x'.repeat(y % 40)} ${Math.sin(y).toFixed(6)} total 1,234,567.89 LAK`, 10 + (y % 60), y);
+      ctx.fillText(`Row ${y} journal voucher petty cash budget transfer ${Math.cos(y).toFixed(8)}`, 1300 + (y % 80), y);
+    }
+    const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/png'));
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], 'image.png', { type: 'image/png' }));
+    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    return blob.size;
+  });
+  expect(pngBytes).toBeGreaterThan(200 * 1024);
+  await expect(page.getByText('ອັບໂຫຼດສຳເລັດ 1 ໄຟລ໌')).toBeVisible();
+  const stored = uploads.find((u) => u.path.startsWith('/storage/'));
+  expect(stored?.path).toMatch(/-screenshot-\d{8}-\d{6}\.webp$/);
+  expect(stored?.size).toBeLessThan(pngBytes);
+  const row = uploads.find((u) => u.path === '/rest/v1/case_attachments' && u.method === 'POST');
+  expect(JSON.parse(row?.body ?? '{}')).toMatchObject({ file_type: 'image/webp', file_name: expect.stringMatching(/\.webp$/) });
 });
 
 test('pasting text into a textarea is not hijacked', async ({ page }) => {

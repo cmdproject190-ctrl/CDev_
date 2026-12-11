@@ -446,4 +446,5 @@ export const EN: Record<string, string> = {
   'ກຳລັງໂຫຼດຂໍ້ມູນ...': 'Loading...',
   'ເລືອກ \'ບັນທຶກເປັນ PDF\' ໃນໜ້າຕ່າງພິມ': 'Choose \'Save as PDF\' in the print dialog',
   'ເລືອກເງື່ອນໄຂແລ້ວກົດ \'ສ້າງລາຍງານ\'': 'Choose filters, then press \'Generate report\'',
+  'ພິມຄົ້ນຫາໜ່ວຍງານ ເຊັ່ນ Finance, IT': 'Type a department, e.g. Finance, IT',
 };
