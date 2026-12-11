@@ -57,6 +57,7 @@ export const FIELD_LABEL: Record<string, string> = {
   category_id: 'ປະເພດເຄສ',
   module_id: 'Module',
   function_id: 'Function',
+  company_id: 'BU & ບໍລິສັດ',
   reporter_name: 'ຊື່ຜູ້ແຈ້ງ',
   department: 'ໜ່ວຍງານ',
   priority: 'ລະດັບຄວາມສຳຄັນ',

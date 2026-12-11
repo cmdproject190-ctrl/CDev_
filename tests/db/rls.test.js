@@ -312,3 +312,41 @@ test('departments: seeded, staff read-only, new case value must be an active dep
   assert.equal((await q(db, 'select department from cases where id = $1', [c.id]))[0].department, 'legal');
   await as(db, s1, (tx) => tx.query(`update cases set department = null where id = $1`, [c.id]));
 });
+
+test('companies: seeded, staff read-only, case company must be active and in-use cannot be deleted', async () => {
+  assert.equal((await q(db, 'select * from companies')).length, 21);
+  assert.equal((await as(db, s1, (tx) => q(tx, 'select * from companies'))).length, 21);
+  assert.equal((await as(db, s3inactive, (tx) => q(tx, 'select * from companies'))).length, 0);
+  await assert.rejects(as(db, s1, (tx) => tx.query(`insert into companies (name) values ('X')`)), /row-level security/);
+
+  const co = (await q(db, `select id from companies where name = 'Boss House'`))[0].id;
+  const c = await as(db, s1, (tx) => newCase(tx));
+  assert.equal(c.company_id, null);
+  await as(db, s1, (tx) => tx.query(`update cases set company_id = $2 where id = $1`, [c.id, co]));
+  const r = await as(db, s2, (tx) => q(tx, 'select company_name from cases_report where id = $1', [c.id]));
+  assert.equal(r[0].company_name, 'Boss House');
+
+  await as(db, admin, (tx) => tx.query(`update companies set is_active = false where id = $1`, [co]));
+  await as(db, s1, (tx) => tx.query(`update cases set title = 'แก้หัวข้อ' where id = $1`, [c.id]));
+  await as(db, s1, (tx) => tx.query(`update cases set company_id = null where id = $1`, [c.id]));
+  await assert.rejects(as(db, s1, (tx) => tx.query(`update cases set company_id = $2 where id = $1`, [c.id, co])), /company must be active/);
+  await as(db, admin, (tx) => tx.query(`update companies set is_active = true where id = $1`, [co]));
+  await as(db, s1, (tx) => tx.query(`update cases set company_id = $2 where id = $1`, [c.id, co]));
+  await assert.rejects(as(db, admin, (tx) => tx.query(`delete from companies where id = $1`, [co])), /foreign key/);
+  const h = await q(db, `select new_value from case_history where case_id = $1 and action = 'updated'`, [c.id]);
+  assert.ok(h.some((x) => x.new_value.company_id === co));
+});
+
+test('dashboard_summary breaks cases down by company, module and department', async () => {
+  const d = (await as(db, s1, (tx) => q(tx, `select dashboard_summary() d`)))[0].d;
+  const sum = (arr) => arr.reduce((t, x) => t + x.count, 0);
+  for (const k of ['by_company', 'by_module', 'by_department']) {
+    assert.ok(Array.isArray(d[k]), k);
+    assert.equal(sum(d[k]), d.total, `${k} covers every case`);
+    assert.ok(d[k].every((x) => x.open <= x.count), `${k} open <= count`);
+  }
+  const boss = d.by_company.find((x) => x.name === 'Boss House');
+  assert.ok(boss && boss.count >= 1 && boss.id);
+  assert.ok(d.by_company.some((x) => x.id === null && x.name === null), 'unassigned bucket');
+  assert.ok(d.by_department.some((x) => x.name === 'Accounting'));
+});

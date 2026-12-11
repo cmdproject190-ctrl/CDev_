@@ -4,6 +4,7 @@ import { PRIORITIES, PRIORITY_LABEL, STATUSES, STATUS_LABEL } from '../../utils/
 import type { CaseFormValues, FormErrors } from '../../utils/validation';
 import { FormField } from '../ui/FormField';
 import { FunctionPicker } from './FunctionPicker';
+import { SearchSelect } from '../ui/SearchSelect';
 
 interface Props {
   values: CaseFormValues;
@@ -17,12 +18,17 @@ interface Props {
   /** Module / Function เดิมของเคสที่อาจถูกปิดใช้งานไปแล้ว */
   currentModuleId?: string | null;
   currentFunctionId?: string | null;
+  /** ບໍລິສັດເດີມຂອງເຄສທີ່ອາດຖືກປິດໃຊ້ງານແລ້ວ */
+  currentCompanyId?: string | null;
   disabled?: boolean;
   extra?: ReactNode;
 }
 
-export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCategoryId, currentModuleId, currentFunctionId, disabled, extra }: Props) {
-  const { categories, activeMembers, departmentOptions } = useLookups();
+export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCategoryId, currentModuleId, currentFunctionId, currentCompanyId, disabled, extra }: Props) {
+  const { categories, activeMembers, departmentOptions, companies } = useLookups();
+  const companyOptions = companies
+    .filter((c) => c.is_active || c.id === currentCompanyId)
+    .map((c) => ({ value: c.id, label: c.name, inactive: !c.is_active }));
   const catOptions = categories.filter((c) => c.is_active || c.id === currentCategoryId);
   const field = (k: keyof CaseFormValues) => ({
     id: `f-${k}`,
@@ -93,6 +99,13 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
             <option value="">— ເລືອກໜ່ວຍງານ —</option>
             {departmentOptions(values.department).map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
+        </FormField>
+      </div>
+      <div className="col-12">
+        <FormField label="BU & ບໍລິສັດ" htmlFor="f-company_id" error={errors.company_id}>
+          <SearchSelect id="f-company_id" label="BU & ບໍລິສັດ" value={values.company_id} options={companyOptions}
+            placeholder="ພິມຄົ້ນຫາຊື່ບໍລິສັດ ເຊັ່ນ AIF, Lao, Boss" disabled={disabled} invalid={!!errors.company_id}
+            onChange={(v) => onChange({ company_id: v })} />
         </FormField>
       </div>
 

@@ -21,6 +21,11 @@ const categories = [
   { id: CAT[2], name: 'เครือข่าย', description: null, is_active: true, created_at: now },
 ];
 const MOD = ['30000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000002'];
+const companies = [
+  { id: 'co1', name: 'AIF Group Co.,Ltd', sort_order: 1, is_active: true, created_at: now },
+  { id: 'co2', name: 'Boss House', sort_order: 2, is_active: true, created_at: now },
+  { id: 'co3', name: 'KNK Community Hall', sort_order: 3, is_active: false, created_at: now },
+];
 const departments = [
   { id: 'd1', name: 'Accounting', sort_order: 1, is_active: true, created_at: now },
   { id: 'd2', name: 'IT', sort_order: 2, is_active: true, created_at: now },
@@ -58,6 +63,12 @@ const summary = {
   by_priority: { low: 2, medium: 2, high: 2, urgent: 2 }, overdue: 3,
   by_category: [{ id: CAT[0], name: 'ฮาร์ดแวร์', count: 3 }, { id: CAT[1], name: 'ซอฟต์แวร์', count: 3 }, { id: CAT[2], name: 'เครือข่าย', count: 2 }],
   by_assignee: [{ id: ADMIN, name: 'สมศักดิ์ ผู้ดูแล', count: 3, open: 2 }, { id: S1, name: 'สมหญิง ใจดี', count: 3, open: 1 }, { id: S2, name: 'วิชัย ขยันงาน', count: 1, open: 1 }, { id: null, name: 'ยังไม่มอบหมาย', count: 1, open: 1 }],
+  by_company: [
+    ...Array.from({ length: 11 }, (_, i) => ({ id: `co-${i}`, name: i === 0 ? 'Boss House' : `Company ${i}`, count: 12 - i, open: 1 })),
+    { id: null, name: null, count: 2, open: 2 },
+  ],
+  by_module: [{ id: 'm1', name: 'Accounting', count: 5, open: 3 }, { id: 'm2', name: 'Budget', count: 2, open: 1 }, { id: null, name: null, count: 1, open: 0 }],
+  by_department: [{ name: 'Accounting', count: 4, open: 2 }, { name: 'IT', count: 3, open: 1 }, { name: null, count: 1, open: 1 }],
   timeline: Array.from({ length: 12 }, (_, i) => ({ period: `2026-${String(i + 1).padStart(2, '0')}-01`, created: [3, 5, 2, 8, 6, 4, 9, 7, 5, 11, 6, 8][i] })),
 };
 const detail = {
@@ -103,6 +114,7 @@ async function mockSupabase(page: Page, me: string) {
     }
     if (path === '/rest/v1/case_categories') return send(categories);
     if (path === '/rest/v1/departments') return send(departments);
+    if (path === '/rest/v1/companies') return send(companies);
     if (path === '/rest/v1/case_modules') return send(modules);
     if (path === '/rest/v1/case_functions') return send(functions);
     if (path === '/rest/v1/system_settings') return send([{ id: 's1', setting_key: 'organization_name', setting_value: 'สำนักงานตัวอย่าง', updated_at: now, updated_by: ADMIN }]);
@@ -127,7 +139,13 @@ test('admin dashboard renders tiles and charts', async ({ page }, info) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await expect(page.locator('.stat-label', { hasText: 'ເຄສທັງໝົດ' })).toBeVisible();
-  await expect(page.getByText('ຈຳນວນເຄສຕາມປະເພດ')).toBeVisible();
+  await expect(page.getByText('ຕາມປະເພດເຄສ')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ຕາມ BU & ບໍລິສັດ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ຕາມ Module' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ຕາມໜ່ວຍງານ' })).toBeVisible();
+  // 11 ບໍລິສັດ: 9 ອັນດັບ + "ອື່ນໆ (2 ລາຍການ)" + ບໍ່ລະບຸ
+  await expect(page.getByText('ອື່ນໆ (2 ລາຍການ)')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Boss House' })).toHaveAttribute('href', /companyId=co-0/);
   await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible();
   if (info.project.name === 'desktop') await expect(page.getByRole('link', { name: 'ຈັດການຜູ້ໃຊ້ງານ' })).toBeVisible();
   await page.screenshot({ path: `test-results/dashboard-${info.project.name}.png`, fullPage: true });
@@ -199,6 +217,35 @@ test('department is a dropdown of active departments', async ({ page }) => {
   await expect(sel.locator('option')).toHaveText(['— ເລືອກໜ່ວຍງານ —', 'Accounting', 'IT']);
   await sel.selectOption('IT');
   await expect(sel).toHaveValue('IT');
+});
+
+test('BU & company search box lists active companies and filters by typing', async ({ page }, info) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases/new');
+  const box = page.getByRole('combobox', { name: 'BU & ບໍລິສັດ' });
+  const options = page.getByRole('listbox', { name: 'BU & ບໍລິສັດ' }).getByRole('option');
+  await box.click();
+  await expect(options).toHaveText(['AIF Group Co.,Ltd', 'Boss House']);
+  await box.fill('boss');
+  await expect(options).toHaveText(['Boss House']);
+  await page.screenshot({ path: `test-results/company-search-${info.project.name}.png` });
+  await box.press('Enter');
+  await expect(box).toHaveValue('Boss House');
+  await box.fill('knk');
+  await expect(page.getByText('ບໍ່ພົບລາຍການ')).toBeVisible();
+  await box.press('Escape');
+  await expect(box).toHaveValue('Boss House');
+  await page.getByRole('button', { name: 'ລ້າງ BU & ບໍລິສັດ' }).click();
+  await expect(box).toHaveValue('');
+});
+
+test('admin sees the companies management page', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/companies');
+  await expect(page.getByRole('heading', { name: 'BU & ບໍລິສັດ' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'KNK Community Hall', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ເພີ່ມບໍລິສັດ' })).toBeVisible();
+  await page.screenshot({ path: `test-results/companies-${info.project.name}.png`, fullPage: true });
 });
 
 test('admin sees the departments management page', async ({ page }, info) => {

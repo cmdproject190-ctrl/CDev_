@@ -17,7 +17,8 @@ const HistoryPage = lazy(() => import('./pages/HistoryPage').then((m) => ({ defa
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage').then((m) => ({ default: m.CategoriesPage })));
 const ModulesPage = lazy(() => import('./pages/ModulesPage').then((m) => ({ default: m.ModulesPage })));
-const DepartmentsPage = lazy(() => import('./pages/DepartmentsPage').then((m) => ({ default: m.DepartmentsPage })));
+const DepartmentsPage = lazy(() => import('./pages/LookupListPage').then((m) => ({ default: m.DepartmentsPage })));
+const CompaniesPage = lazy(() => import('./pages/LookupListPage').then((m) => ({ default: m.CompaniesPage })));
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
@@ -41,6 +42,7 @@ export default function App() {
                 <Route path="categories" element={page(<CategoriesPage />)} />
                 <Route path="modules" element={page(<ModulesPage />)} />
                 <Route path="departments" element={page(<DepartmentsPage />)} />
+                <Route path="companies" element={page(<CompaniesPage />)} />
                 <Route element={<AdminRoute />}>
                   <Route path="users" element={page(<UsersPage />)} />
                   <Route path="settings" element={page(<SettingsPage />)} />

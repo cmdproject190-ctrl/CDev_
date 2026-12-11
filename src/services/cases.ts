@@ -7,6 +7,7 @@ export interface CaseFilters {
   priority?: Priority | '';
   categoryId?: string;
   moduleId?: string;
+  companyId?: string;
   assignedTo?: string; // uuid | 'none' | ''
   from?: string; // received_date >=
   to?: string; // received_date <=
@@ -42,7 +43,7 @@ function applyFilters<Q extends Filterable<Q>>(query: Q, f: CaseFilters): Q {
   if (s) {
     const p = `%${s}%`;
     q = q.or(
-      ['case_number', 'title', 'reporter_name', 'department', 'category_name', 'assignee_name', 'module_name', 'function_name']
+      ['case_number', 'title', 'reporter_name', 'department', 'category_name', 'assignee_name', 'module_name', 'function_name', 'company_name']
         .map((c) => `${c}.ilike.${p}`).join(','),
     );
   }
@@ -50,6 +51,7 @@ function applyFilters<Q extends Filterable<Q>>(query: Q, f: CaseFilters): Q {
   if (f.priority) q = q.eq('priority', f.priority);
   if (f.categoryId) q = q.eq('category_id', f.categoryId);
   if (f.moduleId) q = q.eq('module_id', f.moduleId);
+  if (f.companyId) q = q.eq('company_id', f.companyId);
   if (f.assignedTo === 'none') q = q.is('assigned_to', null);
   else if (f.assignedTo) q = q.eq('assigned_to', f.assignedTo);
   if (f.from) q = q.gte('received_date', f.from);

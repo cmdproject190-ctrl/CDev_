@@ -1224,6 +1224,197 @@ from (values
 ) as v(name, ord)
 where not exists (select 1 from public.departments d where lower(btrim(d.name)) = lower(v.name));
 
+-- >>>>> 20261209001200_companies.sql
+-- =====================================================================
+-- Migration 1200: BU & ບໍລິສັດ (dropdown) ໃຫ້ Admin ເພີ່ມ/ແກ້/ປິດໃຊ້ງານໄດ້
+-- cases.company_id ອ້າງອີງ companies (ບໍ່ບັງຄັບເລືອກ)
+-- ປ່ຽນຊື່ບໍລິສັດ ເຄສທີ່ໃຊ້ຢູ່ຈະສະແດງຊື່ໃໝ່; ລຶບບໍ່ໄດ້ຖ້າມີເຄສໃຊ້ (ໃຫ້ປິດໃຊ້ງານແທນ)
+-- ຣັນຊ້ຳໄດ້
+-- =====================================================================
+
+create table if not exists public.companies (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null check (char_length(btrim(name)) between 1 and 200),
+  sort_order  int not null default 0,
+  is_active   boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+create unique index if not exists companies_name_key on public.companies (lower(btrim(name)));
+
+alter table public.cases add column if not exists company_id uuid;
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'cases_company_id_fkey') then
+    alter table public.cases add constraint cases_company_id_fkey
+      foreign key (company_id) references public.companies (id) on delete restrict;
+  end if;
+end;
+$$;
+create index if not exists cases_company_idx on public.cases (company_id);
+
+-- ເລືອກໄດ້ສະເພາະບໍລິສັດທີ່ເປີດໃຊ້ງານ (ຄ່າເດີມທີ່ບໍ່ປ່ຽນບໍ່ຖືກກວດ)
+create or replace function public.cases_check_company()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if new.company_id is not null
+     and (tg_op = 'INSERT' or new.company_id is distinct from old.company_id)
+     and not exists (select 1 from public.companies c where c.id = new.company_id and c.is_active) then
+    raise exception 'company must be active' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+revoke execute on function public.cases_check_company() from public, anon, authenticated;
+
+drop trigger if exists cases_check_company on public.cases;
+create trigger cases_check_company
+  before insert or update of company_id on public.cases
+  for each row execute function public.cases_check_company();
+
+-- RLS: ສະມາຊິກເບິ່ງໄດ້, ສະເພາະ Admin ເພີ່ມ/ແກ້/ລຶບ
+alter table public.companies enable row level security;
+
+drop policy if exists companies_select_members on public.companies;
+drop policy if exists companies_insert_admin   on public.companies;
+drop policy if exists companies_update_admin   on public.companies;
+drop policy if exists companies_delete_admin   on public.companies;
+create policy companies_select_members on public.companies for select to authenticated using (public.is_active_member());
+create policy companies_insert_admin   on public.companies for insert to authenticated with check (public.is_admin());
+create policy companies_update_admin   on public.companies for update to authenticated using (public.is_admin()) with check (public.is_admin());
+create policy companies_delete_admin   on public.companies for delete to authenticated using (public.is_admin());
+
+revoke all on public.companies from anon;
+grant select, insert, update, delete on public.companies to authenticated;
+grant all privileges on public.companies to service_role;
+
+-- cases_report: ເພີ່ມຊື່ບໍລິສັດ (ຕໍ່ທ້າຍຄໍລຳເດີມ)
+create or replace view public.cases_report
+with (security_invoker = true) as
+select
+  c.id, c.case_number, c.received_date, c.title, c.reporter_name, c.department,
+  cat.name as category_name, c.priority, c.status,
+  a.full_name as assignee_name, c.due_date, c.resolution,
+  (c.due_date < (now() at time zone 'Asia/Bangkok')::date
+     and c.status not in ('resolved', 'closed', 'rejected')) as is_overdue,
+  cr.full_name as created_by_name, c.created_at,
+  up.full_name as updated_by_name, c.updated_at,
+  c.category_id, c.assigned_to,
+  m.name as module_name, f.name as function_name, c.module_id, c.function_id,
+  co.name as company_name, c.company_id
+from public.cases c
+join public.case_categories cat on cat.id = c.category_id
+left join public.profiles a  on a.id  = c.assigned_to
+left join public.profiles cr on cr.id = c.created_by
+left join public.profiles up on up.id = c.updated_by
+left join public.case_modules m   on m.id = c.module_id
+left join public.case_functions f on f.id = c.function_id
+left join public.companies co     on co.id = c.company_id;
+
+revoke all on public.cases_report from anon;
+grant select on public.cases_report to authenticated;
+
+-- ຂໍ້ມູນເລີ່ມຕົ້ນ (ບໍ່ຊ້ຳຖ້າມີແລ້ວ)
+insert into public.companies (name, sort_order)
+select v.name, v.ord
+from (values
+  ('Asia Investments and Financial Service Sole Co., Ltd.', 1),
+  ('Best Telecom Co., Ltd', 2),
+  ('Aviva Jewelry Co., Ltd.', 3),
+  ('Best Warehouse company', 4),
+  ('AIF Group-Consolidation', 5),
+  ('"Café Amazon" Coffee Shop', 6),
+  ('AIF FINTECH SOLUTION CO.,LTD', 7),
+  ('AIF Precious Metal Import-Export Service Sole Co.Ltd.', 8),
+  ('Aura Agriculture Sole Co., Ltd.', 9),
+  ('KS and Associates Law Consulting Co., Ltd.', 10),
+  ('KV Consultant and Accounting Service Sole Co.,Ltd', 11),
+  ('KNK Community Hall', 12),
+  ('Lao Crypto Mining Co., Ltd.', 13),
+  ('Lao Digital Asset Exchange Center Co., Ltd', 14),
+  ('ASL Construction Sole Co., Ltd.', 15),
+  ('BSK Investment and Services Sole Co., Ltd.', 16),
+  ('Kingnakone PTT Service', 17),
+  ('Lao Connect Co., Ltd', 18),
+  ('ALFA International Advisory Co., Ltd', 19),
+  ('Boss House', 20),
+  ('AIF Group Co.,Ltd', 21)
+) as v(name, ord)
+where not exists (select 1 from public.companies c where lower(btrim(c.name)) = lower(v.name));
+
+-- >>>>> 20261209001300_dashboard_breakdowns.sql
+-- =====================================================================
+-- Migration 1300: Dashboard ແຍກຕາມ BU & ບໍລິສັດ, Module, ໜ່ວຍງານ
+-- ເພີ່ມ by_company / by_module / by_department ໃນ dashboard_summary
+-- (ລາຍການທີ່ id ຫຼື name ເປັນ null = ເຄສທີ່ບໍ່ໄດ້ລະບຸ)
+-- ຕ້ອງຣັນ 0900 (Module) ແລະ 1200 (ບໍລິສັດ) ກ່ອນ; ຣັນຊ້ຳໄດ້
+-- =====================================================================
+
+create or replace function public.dashboard_summary(
+  p_from date default null,
+  p_to date default null,
+  p_bucket text default 'month'
+) returns jsonb
+language plpgsql stable security invoker set search_path = ''
+as $$
+declare
+  v_today date := (now() at time zone 'Asia/Bangkok')::date;
+  v_result jsonb;
+begin
+  if p_bucket not in ('day', 'week', 'month') then
+    raise exception 'invalid bucket: %', p_bucket using errcode = '22023';
+  end if;
+
+  with filtered as (
+    select c.*, (c.status not in ('resolved', 'closed', 'rejected')) as is_open
+    from public.cases c
+    where (p_from is null or c.received_date >= p_from)
+      and (p_to   is null or c.received_date <= p_to)
+  )
+  select jsonb_build_object(
+    'generated_at', now(),
+    'total',        (select count(*) from filtered),
+    'by_status',    coalesce((select jsonb_object_agg(status, n) from (
+                      select status, count(*) n from filtered group by status) s), '{}'::jsonb),
+    'by_priority',  coalesce((select jsonb_object_agg(priority, n) from (
+                      select priority, count(*) n from filtered group by priority) s), '{}'::jsonb),
+    'overdue',      (select count(*) from filtered where due_date < v_today and is_open),
+    'by_category',  coalesce((select jsonb_agg(jsonb_build_object('id', cat.id, 'name', cat.name, 'count', s.n) order by s.n desc)
+                      from (select category_id, count(*) n from filtered group by category_id) s
+                      join public.case_categories cat on cat.id = s.category_id), '[]'::jsonb),
+    'by_assignee',  coalesce((select jsonb_agg(jsonb_build_object('id', s.assigned_to, 'name', coalesce(p.full_name, 'ยังไม่มอบหมาย'),
+                                                                  'count', s.n, 'open', s.open_n) order by s.n desc)
+                      from (select assigned_to, count(*) n, count(*) filter (where is_open) open_n
+                            from filtered group by assigned_to) s
+                      left join public.profiles p on p.id = s.assigned_to), '[]'::jsonb),
+    'by_company',   coalesce((select jsonb_agg(jsonb_build_object('id', s.company_id, 'name', co.name,
+                                                                  'count', s.n, 'open', s.open_n) order by s.n desc, co.name)
+                      from (select company_id, count(*) n, count(*) filter (where is_open) open_n
+                            from filtered group by company_id) s
+                      left join public.companies co on co.id = s.company_id), '[]'::jsonb),
+    'by_module',    coalesce((select jsonb_agg(jsonb_build_object('id', s.module_id, 'name', m.name,
+                                                                  'count', s.n, 'open', s.open_n) order by s.n desc, m.name)
+                      from (select module_id, count(*) n, count(*) filter (where is_open) open_n
+                            from filtered group by module_id) s
+                      left join public.case_modules m on m.id = s.module_id), '[]'::jsonb),
+    'by_department', coalesce((select jsonb_agg(jsonb_build_object('name', s.dept, 'count', s.n, 'open', s.open_n)
+                                                order by s.n desc, s.dept)
+                      from (select nullif(btrim(department), '') dept, count(*) n, count(*) filter (where is_open) open_n
+                            from filtered group by 1) s), '[]'::jsonb),
+    'timeline',     coalesce((select jsonb_agg(jsonb_build_object('period', period, 'created', n) order by period)
+                      from (select date_trunc(p_bucket, received_date)::date period, count(*) n
+                            from filtered group by 1) s), '[]'::jsonb)
+  ) into v_result;
+
+  return v_result;
+end;
+$$;
+
+revoke execute on function public.dashboard_summary(date, date, text) from public, anon;
+grant  execute on function public.dashboard_summary(date, date, text) to authenticated;
+
 -- >>>>> seed.sql
 -- =====================================================================
 -- seed.sql — ข้อมูลตั้งต้น (รันซ้ำได้)

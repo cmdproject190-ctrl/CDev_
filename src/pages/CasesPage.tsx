@@ -12,7 +12,7 @@ import { RealtimeIndicator } from '../components/ui/RealtimeIndicator';
 import { CaseFilters } from '../components/cases/CaseFilters';
 import { CaseTable } from '../components/cases/CaseTable';
 
-const FILTER_KEYS = ['q', 'status', 'priority', 'categoryId', 'moduleId', 'assignedTo', 'from', 'to'] as const;
+const FILTER_KEYS = ['q', 'status', 'priority', 'categoryId', 'moduleId', 'companyId', 'assignedTo', 'from', 'to'] as const;
 
 function readFilters(sp: URLSearchParams): Filters {
   const f: Filters = {};

@@ -45,6 +45,14 @@ export interface Department {
   created_at: string;
 }
 
+export interface Company {
+  id: string;
+  name: string;
+  sort_order: number;
+  is_active: boolean;
+  created_at: string;
+}
+
 export interface CaseFunction {
   id: string;
   module_id: string;
@@ -63,6 +71,7 @@ export interface CaseRow {
   category_id: string;
   module_id: string | null;
   function_id: string | null;
+  company_id: string | null;
   reporter_name: string;
   department: string | null;
   priority: Priority;
@@ -111,6 +120,8 @@ export interface CaseReportRow {
   function_name: string | null;
   module_id: string | null;
   function_id: string | null;
+  company_name: string | null;
+  company_id: string | null;
 }
 
 export interface CaseHistoryRow {
@@ -154,5 +165,9 @@ export interface DashboardSummary {
   overdue: number;
   by_category: { id: string; name: string; count: number }[];
   by_assignee: { id: string | null; name: string; count: number; open: number }[];
+  /** id / name ເປັນ null = ເຄສທີ່ບໍ່ໄດ້ລະບຸ */
+  by_company: { id: string | null; name: string | null; count: number; open: number }[];
+  by_module: { id: string | null; name: string | null; count: number; open: number }[];
+  by_department: { name: string | null; count: number; open: number }[];
   timeline: { period: string; created: number }[];
 }

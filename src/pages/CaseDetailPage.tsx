@@ -26,7 +26,7 @@ import { toThaiError } from '../utils/errors';
 
 function toForm(c: CaseDetail): CaseFormValues {
   return {
-    received_date: c.received_date, title: c.title, category_id: c.category_id, module_id: c.module_id ?? '', function_id: c.function_id ?? '', reporter_name: c.reporter_name,
+    received_date: c.received_date, title: c.title, category_id: c.category_id, module_id: c.module_id ?? '', function_id: c.function_id ?? '', company_id: c.company_id ?? '', reporter_name: c.reporter_name,
     department: c.department ?? '', description: c.description ?? '', priority: c.priority, status: c.status,
     assigned_to: c.assigned_to ?? '', resolution: c.resolution ?? '', due_date: c.due_date ?? '', note: c.note ?? '',
   };
@@ -37,7 +37,7 @@ export function CaseDetailPage() {
   const navigate = useNavigate();
   const { isAdmin, profile } = useAuth();
   const toast = useToast();
-  const { moduleName, functionName } = useLookups();
+  const { moduleName, functionName, companyName } = useLookups();
 
   const caseQ = useAsync(() => getCase(id), [id]);
   const filesQ = useAsync(() => listAttachments(id), [id]);
@@ -178,7 +178,7 @@ export function CaseDetailPage() {
                     </div>
                   )}
                   <InlineError error={saveError} />
-                  <CaseForm mode="edit" values={form} errors={errors} caseNumber={kase.case_number} currentCategoryId={kase.category_id} currentModuleId={kase.module_id} currentFunctionId={kase.function_id} disabled={saving}
+                  <CaseForm mode="edit" values={form} errors={errors} caseNumber={kase.case_number} currentCategoryId={kase.category_id} currentModuleId={kase.module_id} currentFunctionId={kase.function_id} currentCompanyId={kase.company_id} disabled={saving}
                     onChange={(p) => setForm((f) => (f ? { ...f, ...p } : f))} />
                   <div className="d-flex justify-content-end gap-2">
                     <button type="button" className="btn btn-light" onClick={() => setEditing(false)} disabled={saving}>ຍົກເລີກ</button>
@@ -189,6 +189,7 @@ export function CaseDetailPage() {
                 </>
               ) : (
                 <dl className="detail-grid">
+                  <dt>BU &amp; ບໍລິສັດ</dt><dd>{companyName(kase.company_id)}</dd>
                   <dt>ປະເພດເຄສ</dt><dd>{kase.category?.name ?? '-'}</dd>
                   <dt>Module</dt><dd>{moduleName(kase.module_id)}</dd>
                   <dt>Function</dt><dd>{functionName(kase.function_id)}</dd>

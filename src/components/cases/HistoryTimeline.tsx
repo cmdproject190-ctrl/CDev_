@@ -13,13 +13,14 @@ const ICON: Record<HistoryAction, typeof Pencil> = {
 };
 
 function useDisplayValue() {
-  const { categories, memberName, moduleName, functionName } = useLookups();
+  const { categories, memberName, moduleName, functionName, companyName } = useLookups();
   return (key: string, v: unknown): string => {
     if (v === null || v === undefined || v === '') return '(ວ່າງ)';
     if (key === 'status') return STATUS_LABEL[v as CaseStatus] ?? String(v);
     if (key === 'priority') return PRIORITY_LABEL[v as Priority] ?? String(v);
     if (key === 'assigned_to') return memberName(String(v));
     if (key === 'category_id') return categories.find((c) => c.id === v)?.name ?? 'ປະເພດທີ່ຖືກລຶບ';
+    if (key === 'company_id') return companyName(String(v));
     if (key === 'module_id') return moduleName(String(v));
     if (key === 'function_id') return functionName(String(v));
     if (key.endsWith('_date')) return formatDate(String(v));

@@ -16,6 +16,7 @@ const COLUMNS: ExportColumn<CaseReportRow>[] = [
   { header: 'ລະຫັດເຄສ', value: (r) => r.case_number, width: 18 },
   { header: 'ວັນທີຮັບເລື່ອງ', value: (r) => r.received_date, width: 14 },
   { header: 'ຫົວຂໍ້ເລື່ອງ', value: (r) => r.title, width: 40 },
+  { header: 'BU & ບໍລິສັດ', value: (r) => r.company_name, width: 32 },
   { header: 'ປະເພດ', value: (r) => r.category_name, width: 18 },
   { header: 'Module', value: (r) => r.module_name, width: 18 },
   { header: 'Function', value: (r) => r.function_name, width: 32 },
@@ -59,7 +60,7 @@ function SummaryTable({ title, rows, total }: { title: string; rows: [string, nu
 }
 
 export function ReportsPage() {
-  const { categories, members, modules, settings } = useLookups();
+  const { categories, members, modules, companies, settings } = useLookups();
   const toast = useToast();
   const today = todayBangkok();
   const [f, setF] = useState<CaseFilters>({ from: `${today.slice(0, 4)}-01-01`, to: today });
@@ -140,6 +141,10 @@ export function ReportsPage() {
             <select className="form-select form-select-sm" aria-label="ປະເພດ" value={f.categoryId ?? ''} onChange={(e) => set({ categoryId: e.target.value })}>
               <option value="">ທຸກປະເພດ</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <select className="form-select form-select-sm" aria-label="BU & ບໍລິສັດ" value={f.companyId ?? ''} onChange={(e) => set({ companyId: e.target.value })}>
+              <option value="">ທຸກບໍລິສັດ</option>
+              {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
             <select className="form-select form-select-sm" aria-label="Module" value={f.moduleId ?? ''} onChange={(e) => set({ moduleId: e.target.value })}>
               <option value="">ທຸກ Module</option>

@@ -6,6 +6,7 @@ export interface CaseFormValues {
   category_id: string;
   module_id: string;
   function_id: string;
+  company_id: string;
   reporter_name: string;
   department: string;
   description: string;
@@ -56,6 +57,7 @@ export function toCasePayload(v: CaseFormValues) {
     category_id: v.category_id,
     module_id: v.module_id || null,
     function_id: v.module_id ? v.function_id || null : null,
+    company_id: v.company_id || null,
     reporter_name: v.reporter_name.trim(),
     department: n(v.department),
     description: n(v.description),

@@ -121,6 +121,10 @@ a.stat-tile:hover { border-color: #84b9f3; }
 .ranked-row:hover .ranked-bar { background: #1b64be; }
 .ranked-value { font-size: .85rem; color: var(--text); font-weight: 600; }
 .ranked-detail { grid-column: 2; font-size: .76rem; color: #666; }
+.ranked-label a { color: inherit; text-decoration: none; }
+.ranked-label a:hover { color: var(--brand); text-decoration: underline; }
+.ranked-muted .ranked-bar { background: #a9c9ee; }
+.ranked-muted .ranked-label { color: #666; }
 .chart-table { max-height: 300px; overflow-y: auto; }
 @media (max-width: 575.98px) { .ranked-row { grid-template-columns: 1fr; row-gap: 4px; } .ranked-detail { grid-column: 1; } }
 
@@ -191,6 +195,7 @@ a.stat-tile:hover { border-color: #84b9f3; }
 .fn-picker-option { padding: .4rem .9rem .4rem 1.5rem; cursor: pointer; font-size: .92rem; }
 .fn-picker-option.active { background: #e8f1fc; }
 .fn-picker-option.selected { font-weight: 600; color: var(--brand); }
+.fn-picker-flat .fn-picker-option { padding-left: .9rem; }
 .fn-picker-empty, .fn-picker-more { padding: .5rem .9rem; font-size: .85rem; color: #6c757d; }
 
 /* แนบไฟล์: ลากวาง / วางภาพจาก clipboard */

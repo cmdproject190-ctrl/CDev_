@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { CaseFunction, CaseModule, Category, Department, Profile, SystemSetting } from '../types/database';
-import { listCategories, listDepartments, listFunctions, listMembers, listModules, listSettings } from '../services/lookups';
+import type { CaseFunction, CaseModule, Category, Company, Department, Profile, SystemSetting } from '../types/database';
+import { listCategories, listCompanies, listDepartments, listFunctions, listMembers, listModules, listSettings } from '../services/lookups';
 
 export interface AppSettings {
   organization_name: string;
@@ -17,6 +17,8 @@ interface Lookups {
   modules: CaseModule[];
   functions: CaseFunction[];
   departments: Department[];
+  companies: Company[];
+  companyName: (id: string | null | undefined) => string;
   /** ໜ່ວຍງານທີ່ເປີດໃຊ້ງານ + ຄ່າເດີມ (ຖ້າບໍ່ຢູ່ໃນລາຍການ) ເພື່ອບໍ່ໃຫ້ຫາຍຕອນແກ້ໄຂ */
   departmentOptions: (current?: string | null) => string[];
   moduleName: (id: string | null | undefined) => string;
@@ -51,16 +53,18 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
   const [modules, setModules] = useState<CaseModule[]>([]);
   const [functions, setFunctions] = useState<CaseFunction[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [companies, setCompanies] = useState<Company[]>([]);
   const [rawSettings, setRawSettings] = useState<SystemSetting[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
 
   const reload = useCallback(async () => {
     try {
-      const [c, m, s, mods, fns, deps] = await Promise.all([
-        listCategories(), listMembers(), listSettings(), listModules(), listFunctions(), listDepartments(),
+      const [c, m, s, mods, fns, deps, cos] = await Promise.all([
+        listCategories(), listMembers(), listSettings(), listModules(), listFunctions(), listDepartments(), listCompanies(),
       ]);
       setDepartments(deps);
+      setCompanies(cos);
       setCategories(c);
       setModules(mods);
       setFunctions(fns);
@@ -80,12 +84,15 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
     const byId = new Map(members.map((m) => [m.id, m.full_name]));
     const modById = new Map(modules.map((m) => [m.id, m.name]));
     const fnById = new Map(functions.map((f) => [f.id, f.name]));
+    const coById = new Map(companies.map((c) => [c.id, c.name]));
     return {
       categories,
       activeCategories: categories.filter((c) => c.is_active),
       modules,
       functions,
       departments,
+      companies,
+      companyName: (id) => (id ? coById.get(id) ?? 'ບໍລິສັດທີ່ຖືກລຶບ' : '-'),
       departmentOptions: (current) => {
         const list = departments.filter((d) => d.is_active).map((d) => d.name);
         const v = current?.trim();
@@ -103,7 +110,7 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
       reload,
       memberName: (id) => (id ? byId.get(id) ?? 'ຜູ້ໃຊ້ທີ່ຖືກລຶບ' : '-'),
     };
-  }, [categories, members, modules, functions, departments, rawSettings, loading, error, reload]);
+  }, [categories, members, modules, functions, departments, companies, rawSettings, loading, error, reload]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

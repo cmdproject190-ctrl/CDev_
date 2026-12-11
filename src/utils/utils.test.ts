@@ -6,7 +6,7 @@ import { toThaiError } from './errors';
 import { addDays, isOverdue, todayBangkok, formatDate } from './format';
 
 const base: CaseFormValues = {
-  received_date: '2026-12-09', title: 'เครื่องพิมพ์เสีย', category_id: 'c1', module_id: '', function_id: '', reporter_name: 'สมชาย',
+  received_date: '2026-12-09', title: 'เครื่องพิมพ์เสีย', category_id: 'c1', module_id: '', function_id: '', company_id: '', reporter_name: 'สมชาย',
   department: '', description: '', priority: 'medium', status: 'new', assigned_to: '',
   resolution: '', due_date: '', note: '',
 };
