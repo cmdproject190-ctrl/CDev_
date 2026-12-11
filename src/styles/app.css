@@ -138,6 +138,27 @@ a.stat-tile:hover { border-color: #84b9f3; }
 .timeline-body { flex: 1; min-width: 0; font-size: .92rem; }
 .timeline-note { margin-top: 6px; background: #f6f8fb; border-left: 3px solid #84b9f3; padding: 6px 10px; border-radius: 4px; white-space: pre-wrap; word-break: break-word; }
 
+/* ປະຫວັດການດຳເນີນງານ: ແບ່ງຕາມວັນ + ລວມຕາມເຄສ */
+.feed-day + .feed-day { margin-top: 1.25rem; }
+.feed-day-title { font-size: .8rem; font-weight: 600; color: #5b6573; margin: 0 0 .5rem; padding-bottom: .35rem; border-bottom: 1px solid var(--border); }
+.feed-group { border: 1px solid var(--border); border-radius: 8px; margin-bottom: .5rem; background: #fff; }
+.feed-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding: .5rem .75rem; background: #f8fafc; border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; }
+.feed-case { font-weight: 600; font-size: .9rem; }
+.feed-meta { font-size: .78rem; color: #6c757d; }
+.feed-lines { list-style: none; margin: 0; padding: .35rem .75rem; }
+.feed-line { display: flex; align-items: flex-start; gap: .55rem; padding: .3rem 0; font-size: .88rem; }
+.feed-line + .feed-line { border-top: 1px dashed #edf0f4; }
+.feed-icon { width: 20px; height: 20px; border-radius: 50%; background: #e3effd; color: #1b64be; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; }
+.feed-line.tl-deleted .feed-icon, .feed-line.tl-attachment_deleted .feed-icon { background: var(--critical-bg); color: #a51f20; }
+.feed-line.tl-note_added .feed-icon { background: #fff3d6; color: #7a5200; }
+.feed-body { flex: 1; min-width: 0; }
+.feed-more { display: flex; align-items: center; gap: .25rem; width: 100%; padding: .3rem .75rem .45rem 2.55rem; border: 0; background: none; font-size: .8rem; color: var(--brand); text-align: left; }
+.feed-more:hover { text-decoration: underline; }
+.feed-action { font-weight: 600; margin-right: .4rem; }
+.feed-body > div:not(.timeline-note) { display: inline; margin-left: .5rem; }
+.feed-body > ul { margin-top: .15rem; }
+.feed-line.tl-created .feed-body > div:not(.timeline-note) { display: block; margin-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ===== Realtime dot ===== */
 .rt-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .rt-live { background: #0aac23; box-shadow: 0 0 0 3px rgba(10, 172, 35, .18); }

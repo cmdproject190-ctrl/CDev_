@@ -8,7 +8,7 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States';
 import { Pagination } from '../components/ui/Pagination';
 import { RealtimeIndicator } from '../components/ui/RealtimeIndicator';
-import { HistoryTimeline } from '../components/cases/HistoryTimeline';
+import { HistoryFeed } from '../components/cases/HistoryFeed';
 import { ACTION_LABEL } from '../utils/labels';
 import type { HistoryAction } from '../types/database';
 
@@ -16,7 +16,7 @@ export function HistoryPage() {
   const { members } = useLookups();
   const [f, setF] = useState<HistoryFilters>({});
   const [page, setPage] = useState(1);
-  const pageSize = 30;
+  const pageSize = 10;
   const caseNumber = useDebounce(f.caseNumber ?? '');
   const eff = useMemo(() => ({ ...f, caseNumber }), [f, caseNumber]);
   const key = JSON.stringify(eff);
@@ -49,7 +49,7 @@ export function HistoryPage() {
           {error && !data ? <ErrorState error={error} onRetry={() => void reload()} />
             : !data ? <LoadingState />
               : data.rows.length === 0 ? <EmptyState title="ບໍ່ພົບປະຫວັດຕາມເງື່ອນໄຂ" />
-                : <div className={loading ? 'opacity-50' : ''}><HistoryTimeline rows={data.rows} showCase /></div>}
+                : <div className={loading ? 'opacity-50' : ''}><HistoryFeed rows={data.rows} /></div>}
           {data && data.total > 0 && <Pagination page={page} pageSize={pageSize} total={data.total} onPage={setPage} />}
         </div>
       </div>

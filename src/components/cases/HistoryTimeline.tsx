@@ -7,7 +7,7 @@ import { useLookups } from '../../contexts/LookupsContext';
 import { ACTION_LABEL, FIELD_LABEL, PRIORITY_LABEL, STATUS_LABEL } from '../../utils/labels';
 import { formatDate, formatDateTime } from '../../utils/format';
 
-const ICON: Record<HistoryAction, typeof Pencil> = {
+export const HISTORY_ICON: Record<HistoryAction, typeof Pencil> = {
   created: FilePlus2, updated: Pencil, status_changed: ArrowRightLeft, assigned: UserCheck,
   note_added: MessageSquare, attachment_added: Paperclip, attachment_deleted: FileX2, deleted: Trash2,
 };
@@ -29,7 +29,7 @@ function useDisplayValue() {
   };
 }
 
-function Detail({ h }: { h: CaseHistoryRow }) {
+export function HistoryDetail({ h }: { h: CaseHistoryRow }) {
   const show = useDisplayValue();
   const o = h.old_value ?? {};
   const n = h.new_value ?? {};
@@ -62,7 +62,7 @@ export function HistoryTimeline({ rows, showCase }: { rows: CaseHistoryRow[]; sh
   return (
     <ol className="timeline">
       {rows.map((h) => {
-        const Icon = ICON[h.action];
+        const Icon = HISTORY_ICON[h.action];
         return (
           <li key={h.id} className={`timeline-item tl-${h.action}`}>
             <span className="timeline-icon" aria-hidden="true"><Icon size={14} /></span>
@@ -75,7 +75,7 @@ export function HistoryTimeline({ rows, showCase }: { rows: CaseHistoryRow[]; sh
                   : <span className="small text-secondary">{h.case_number}</span>)}
                 <span className="small text-secondary ms-auto text-nowrap">{formatDateTime(h.created_at)}</span>
               </div>
-              <Detail h={h} />
+              <HistoryDetail h={h} />
               {h.note && <div className="timeline-note">{h.note}</div>}
             </div>
           </li>

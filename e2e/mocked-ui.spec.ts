@@ -153,6 +153,30 @@ test('admin dashboard renders tiles and charts', async ({ page }, info) => {
   await expect(page.getByRole('cell', { name: '11', exact: true })).toBeVisible();
 });
 
+test('history page groups consecutive events per case under day headings', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  const yesterday = new Date(Date.now() - 86400000).toISOString();
+  const other = { ...history[2], id: 'h0', case_id: 'other-case', case_number: 'CASE-2026-00099', created_at: yesterday, new_value: { title: 'เคสเมื่อวาน' } };
+  const rows = [...history, other];
+  // route ທີ່ລົງທະບຽນທີຫຼັງຈະຖືກໃຊ້ກ່ອນ
+  await page.route(`${SUPA}/rest/v1/case_history*`, (route) => route.fulfill({
+    status: 200, contentType: 'application/json', headers: { 'content-range': `0-${rows.length - 1}/${rows.length}` }, body: JSON.stringify(rows),
+  }));
+  await page.goto('/history');
+  await expect(page.locator('.feed-day-title').first()).toContainText('ມື້ນີ້');
+  await expect(page.locator('.feed-day-title').nth(1)).toContainText('ມື້ວານ');
+  const groups = page.locator('.feed-group');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.first().locator('.feed-line')).toHaveCount(1);
+  await groups.first().getByRole('button', { name: 'ເບິ່ງອີກ 2 ລາຍການ' }).click();
+  await expect(groups.first().locator('.feed-line')).toHaveCount(3);
+  await groups.first().getByRole('button', { name: 'ຍຸບລົງ' }).click();
+  await expect(groups.first().locator('.feed-line')).toHaveCount(1);
+  await expect(groups.first().getByRole('link', { name: detail.case_number })).toBeVisible();
+  await expect(groups.nth(1)).toContainText('CASE-2026-00099');
+  await page.screenshot({ path: `test-results/history-${info.project.name}.png`, fullPage: true });
+});
+
 test('case list renders rows, badges and pagination', async ({ page }, info) => {
   await mockSupabase(page, S1);
   await page.goto('/cases');

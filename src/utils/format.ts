@@ -49,6 +49,17 @@ export function formatDateTime(d: string | null | undefined): string {
   return `${p.day} ${LAO_MONTHS[p.month - 1] ?? p.month} ${p.year} ${p.hour}:${p.minute}`;
 }
 
+/** ເວລາ HH:MM ຕາມເຂດເວລາລາວ */
+export function formatTime(d: string): string {
+  const p = getTzParts(new Date(d));
+  return `${p.hour}:${p.minute}`;
+}
+
+/** ວັນທີ 'YYYY-MM-DD' ຂອງ timestamp ຕາມເຂດເວລາລາວ (ໃຊ້ຈັດກຸ່ມຕາມວັນ) */
+export function dayKey(d: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(d));
+}
+
 export function formatPeriod(d: string, bucket: 'day' | 'week' | 'month'): string {
   const date = parseDateOnly(d);
   const y = date.getUTCFullYear();
