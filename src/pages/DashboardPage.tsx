@@ -30,6 +30,9 @@ function rangeParams(r: Range): { from: string | null; bucket: 'day' | 'week' | 
 }
 
 const NONE = 'ບໍ່ລະບຸ';
+
+/** ຂໍ້ຄວາມໃຕ້ແຖບ: ເຄສທີ່ຍັງບໍ່ຈົບ (ໃໝ່ / ລໍຖ້າ / ກຳລັງດຳເນີນການ) */
+const openText = (open: number) => (open > 0 ? `ຍັງຄ້າງ ${formatNumber(open)} ເຄສ` : 'ສຳເລັດທັງໝົດ');
 const TOP = 10;
 
 interface Group { id?: string | null; name: string | null; count: number; open: number }
@@ -41,23 +44,22 @@ interface Group { id?: string | null; name: string | null; count: number; open: 
 function toBars(groups: Group[], link: (g: Group) => string | undefined): RankedItem[] {
   const named = groups.filter((g) => g.name !== null);
   const none = groups.find((g) => g.name === null);
-  const detail = (open: number) => `ຍັງເປີດຢູ່ ${formatNumber(open)}`;
   const items: RankedItem[] = named.slice(0, named.length > TOP ? TOP - 1 : TOP).map((g) => ({
-    key: g.id ?? g.name ?? '', label: g.name ?? NONE, value: g.count, detail: detail(g.open), to: link(g),
+    key: g.id ?? g.name ?? '', label: g.name ?? NONE, value: g.count, detail: openText(g.open), to: link(g),
   }));
   if (named.length > TOP) {
     const rest = named.slice(TOP - 1);
     items.push({
       key: '__other', label: `ອື່ນໆ (${rest.length} ລາຍການ)`, muted: true,
-      value: rest.reduce((t, g) => t + g.count, 0), detail: detail(rest.reduce((t, g) => t + g.open, 0)),
+      value: rest.reduce((t, g) => t + g.count, 0), detail: openText(rest.reduce((t, g) => t + g.open, 0)),
     });
   }
-  if (none) items.push({ key: '__none', label: NONE, value: none.count, detail: detail(none.open), muted: true });
+  if (none) items.push({ key: '__none', label: NONE, value: none.count, detail: openText(none.open), muted: true });
   return items;
 }
 
 const groupTable = (head: string, groups: Group[]) => ({
-  headers: [head, 'ທັງໝົດ', 'ຍັງເປີດຢູ່'],
+  headers: [head, 'ທັງໝົດ', 'ຍັງຄ້າງ'],
   rows: groups.map((g) => [g.name ?? NONE, g.count, g.open]),
 });
 
@@ -145,20 +147,20 @@ export function DashboardPage() {
             </div>
 
             <div className="col-lg-6">
-              <ChartCard title="ຕາມ BU & ບໍລິສັດ" subtitle="ຕົວເລກດ້ານລຸ່ມແມ່ນເຄສທີ່ຍັງເປີດຢູ່ · ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ"
+              <ChartCard title="ຕາມ BU & ບໍລິສັດ" subtitle="ຕົວເລກທ້າຍແຖບ = ເຄສທັງໝົດ · ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ"
                 table={groupTable('BU & ບໍລິສັດ', companies)}>
                 <RankedBars items={toBars(companies, (g) => (g.id ? casesLink({ companyId: g.id }) : undefined))} />
               </ChartCard>
             </div>
             <div className="col-lg-6">
-              <ChartCard title="ຕາມ Module" subtitle="ຕົວເລກດ້ານລຸ່ມແມ່ນເຄສທີ່ຍັງເປີດຢູ່ · ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ"
+              <ChartCard title="ຕາມ Module" subtitle="ຕົວເລກທ້າຍແຖບ = ເຄສທັງໝົດ · ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ"
                 table={groupTable('Module', modulesData)}>
                 <RankedBars items={toBars(modulesData, (g) => (g.id ? casesLink({ moduleId: g.id }) : undefined))} />
               </ChartCard>
             </div>
 
             <div className="col-lg-6">
-              <ChartCard title="ຕາມໜ່ວຍງານ" subtitle="ຕົວເລກດ້ານລຸ່ມແມ່ນເຄສທີ່ຍັງເປີດຢູ່"
+              <ChartCard title="ຕາມໜ່ວຍງານ" subtitle="ຕົວເລກທ້າຍແຖບ = ເຄສທັງໝົດ"
                 table={groupTable('ໜ່ວຍງານ', departmentsData)}>
                 <RankedBars items={toBars(departmentsData, (g) => (g.name ? casesLink({ q: g.name }) : undefined))} />
               </ChartCard>
@@ -175,11 +177,11 @@ export function DashboardPage() {
             <div className="col-12">
               <ChartCard
                 title="ຕາມຜູ້ຮັບຜິດຊອບ"
-                subtitle="ຄ່າທີ່ປາຍແຖບແມ່ນເຄສທັງໝົດ ຕົວເລກດ້ານລຸ່ມແມ່ນເຄສທີ່ຍັງເປີດຢູ່"
-                table={{ headers: ['ຜູ້ຮັບຜິດຊອບ', 'ທັງໝົດ', 'ຍັງເປີດຢູ່'], rows: data.by_assignee.map((a) => [a.name, a.count, a.open]) }}
+                subtitle="ຕົວເລກທ້າຍແຖບ = ເຄສທັງໝົດ · ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ"
+                table={{ headers: ['ຜູ້ຮັບຜິດຊອບ', 'ທັງໝົດ', 'ຍັງຄ້າງ'], rows: data.by_assignee.map((a) => [a.name, a.count, a.open]) }}
               >
                 <RankedBars items={data.by_assignee.map((a) => ({
-                  key: a.id ?? 'none', label: a.id ? a.name : 'ຍັງບໍ່ມອບໝາຍ', value: a.count, detail: `ຍັງເປີດຢູ່ ${formatNumber(a.open)}`,
+                  key: a.id ?? 'none', label: a.id ? a.name : 'ຍັງບໍ່ມອບໝາຍ', value: a.count, detail: openText(a.open),
                   to: casesLink({ assignedTo: a.id ?? 'none' }), muted: !a.id,
                 }))} />
               </ChartCard>
