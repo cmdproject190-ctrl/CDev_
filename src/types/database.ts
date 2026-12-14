@@ -167,10 +167,16 @@ export interface DashboardSummary {
   by_priority: Partial<Record<Priority, number>>;
   overdue: number;
   by_category: { id: string; name: string; count: number }[];
-  by_assignee: { id: string | null; name: string; count: number; open: number }[];
+  /** new / pending / in_progress ມີຫຼັງຣັນ migration 1500 */
+  by_assignee: { id: string | null; name: string; count: number; open: number; new?: number; pending?: number; in_progress?: number }[];
   /** id / name ເປັນ null = ເຄສທີ່ບໍ່ໄດ້ລະບຸ */
   by_company: { id: string | null; name: string | null; count: number; open: number }[];
   by_module: { id: string | null; name: string | null; count: number; open: number }[];
   by_department: { name: string | null; count: number; open: number }[];
-  timeline: { period: string; created: number }[];
+  timeline: { period: string; created: number; resolved?: number }[];
+  /** ຄີລຸ່ມນີ້ມີຫຼັງຣັນ migration 1500 */
+  previous_total?: number | null;
+  by_priority_open?: Partial<Record<Priority, number>>;
+  attention?: { overdue: number; due_soon: number; unassigned: number };
+  resolution?: { resolved: number; avg_days: number | null; with_due: number; on_time: number };
 }

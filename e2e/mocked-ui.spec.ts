@@ -65,14 +65,18 @@ const summary = {
   by_status: { new: 2, pending: 1, in_progress: 2, resolved: 1, closed: 1, rejected: 1 },
   by_priority: { low: 2, medium: 2, high: 2, urgent: 2 }, overdue: 3,
   by_category: [{ id: CAT[0], name: 'ฮาร์ดแวร์', count: 3 }, { id: CAT[1], name: 'ซอฟต์แวร์', count: 3 }, { id: CAT[2], name: 'เครือข่าย', count: 2 }],
-  by_assignee: [{ id: ADMIN, name: 'สมศักดิ์ ผู้ดูแล', count: 3, open: 2 }, { id: S1, name: 'สมหญิง ใจดี', count: 3, open: 1 }, { id: S2, name: 'วิชัย ขยันงาน', count: 1, open: 1 }, { id: null, name: 'ยังไม่มอบหมาย', count: 1, open: 1 }],
+  by_assignee: [{ id: ADMIN, name: 'สมศักดิ์ ผู้ดูแล', count: 3, open: 2, new: 1, pending: 0, in_progress: 1 }, { id: S1, name: 'สมหญิง ใจดี', count: 3, open: 1, new: 0, pending: 1, in_progress: 0 }, { id: S2, name: 'วิชัย ขยันงาน', count: 1, open: 1, new: 0, pending: 0, in_progress: 1 }, { id: null, name: 'ยังไม่มอบหมาย', count: 1, open: 1, new: 1, pending: 0, in_progress: 0 }],
+  previous_total: 6,
+  by_priority_open: { low: 1, medium: 1, high: 1, urgent: 2 },
+  attention: { overdue: 3, due_soon: 2, unassigned: 1 },
+  resolution: { resolved: 2, avg_days: 2.5, with_due: 2, on_time: 1 },
   by_company: [
     ...Array.from({ length: 11 }, (_, i) => ({ id: `co-${i}`, name: i === 0 ? 'Boss House' : `Company ${i}`, count: 12 - i, open: 1 })),
     { id: null, name: null, count: 2, open: 2 },
   ],
   by_module: [{ id: 'm1', name: 'Accounting', count: 5, open: 3 }, { id: 'm2', name: 'Budget', count: 2, open: 1 }, { id: null, name: null, count: 1, open: 0 }],
   by_department: [{ name: 'Accounting', count: 4, open: 2 }, { name: 'IT', count: 3, open: 1 }, { name: null, count: 1, open: 1 }],
-  timeline: Array.from({ length: 12 }, (_, i) => ({ period: `2026-${String(i + 1).padStart(2, '0')}-01`, created: [3, 5, 2, 8, 6, 4, 9, 7, 5, 11, 6, 8][i] })),
+  timeline: Array.from({ length: 12 }, (_, i) => ({ period: `2026-${String(i + 1).padStart(2, '0')}-01`, created: [3, 5, 2, 8, 6, 4, 9, 7, 5, 11, 6, 8][i], resolved: [2, 4, 3, 6, 5, 4, 7, 8, 4, 9, 7, 5][i] })),
 };
 const detail = {
   ...cases[0], description: 'กระดาษติดบ่อยหลังเปลี่ยนตลับหมึก\nเกิดขึ้นทุกเช้า', note: null, created_by: S1, updated_by: S2,
@@ -152,8 +156,18 @@ test('admin dashboard renders tiles and charts', async ({ page }, info) => {
   await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible();
   if (info.project.name === 'desktop') await expect(page.getByRole('link', { name: 'ຈັດການຜູ້ໃຊ້ງານ' })).toBeVisible();
   await page.screenshot({ path: `test-results/dashboard-${info.project.name}.png`, fullPage: true });
-  await page.getByRole('button', { name: 'ຕາຕະລາງ' }).first().click();
-  await expect(page.getByRole('cell', { name: '11', exact: true })).toBeVisible();
+  // ລາຍລະອຽດເພີ່ມ (migration 1500)
+  await expect(page.getByRole('status').filter({ hasText: 'ກາຍກຳນົດ 3 ເຄສ' })).toBeVisible();
+  await expect(page.locator('.stat-tile', { hasText: 'ສຳເລັດຕາມກຳນົດ' })).toContainText('50%');
+  await expect(page.locator('.stat-tile', { hasText: 'ເຄສທັງໝົດ' })).toContainText('2 ຈາກຊ່ວງກ່ອນ');
+  await expect(page.getByRole('heading', { name: 'ຕ້ອງຈັດການດ່ວນ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ຮັບເຂົ້າ ທຽບກັບ ແກ້ໄຂແລ້ວ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ພາລະງານຕໍ່ຜູ້ຮັບຜິດຊອບ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ກິດຈະກຳລ່າສຸດ' })).toBeVisible();
+  const timeline = page.locator('section', { has: page.getByRole('heading', { name: 'ຮັບເຂົ້າ ທຽບກັບ ແກ້ໄຂແລ້ວ' }) });
+  await timeline.getByRole('button', { name: 'ຕາຕະລາງ' }).click();
+  await expect(timeline.getByRole('cell', { name: '11', exact: true })).toBeVisible();
+  await expect(timeline.getByRole('row', { name: / 11 9$/ })).toBeVisible();
 });
 
 test('history page groups consecutive events per case under day headings', async ({ page }, info) => {

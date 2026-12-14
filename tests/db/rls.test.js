@@ -364,3 +364,23 @@ test('cases_report counts attachments and notes per case', async () => {
   }
   assert.deepEqual(await row(), { attachment_count: 1, note_count: 2 });
 });
+
+test('dashboard_summary adds attention, resolution, workload and resolved timeline', async () => {
+  const today = (await q(db, `select (now() at time zone 'Asia/Bangkok')::date::text d`))[0].d;
+  const c = await as(db, s1, (tx) => newCase(tx, { title: 'ແກ້ໄຂທັນເວລາ' }));
+  await as(db, admin, (tx) => tx.query(`update cases set due_date = $2::date + 5 where id = $1`, [c.id, today]));
+  await as(db, s1, (tx) => tx.query(`select change_case_status($1, 'resolved', 'ແກ້ແລ້ວ')`, [c.id]));
+  const d = (await as(db, s2, (tx) => q(tx, `select dashboard_summary($1::date - 29, null, 'day') d`, [today])))[0].d;
+  assert.ok(d.resolution.resolved >= 1 && d.resolution.on_time >= 1 && d.resolution.with_due >= d.resolution.on_time);
+  assert.equal(typeof Number(d.resolution.avg_days), 'number');
+  assert.equal(d.timeline.reduce((t, p) => t + p.resolved, 0), d.resolution.resolved);
+  assert.equal(d.timeline.reduce((t, p) => t + p.created, 0), d.total);
+  for (const k of ['overdue', 'due_soon', 'unassigned']) assert.equal(typeof d.attention[k], 'number', k);
+  const open = (await q(db, `select count(*)::int n from cases where status in ('new','pending','in_progress') and assigned_to is null`))[0].n;
+  assert.equal(d.attention.unassigned, open);
+  assert.ok(d.by_assignee.every((a) => a.new + a.pending + a.in_progress === a.open));
+  assert.equal(typeof d.previous_total, 'number');
+  assert.equal((await as(db, s2, (tx) => q(tx, `select dashboard_summary() d`)))[0].d.previous_total, null);
+  const openSum = Object.values(d.by_priority_open).reduce((t, n) => t + n, 0);
+  assert.equal(openSum, (d.by_status.new ?? 0) + (d.by_status.pending ?? 0) + (d.by_status.in_progress ?? 0));
+});

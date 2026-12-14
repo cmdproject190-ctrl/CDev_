@@ -5,7 +5,7 @@ import { formatNumber } from '../../utils/format';
 import { t } from '../../i18n';
 
 const DOT: Record<CaseStatus, string> = {
-  new: '#3b82f6', pending: '#f59e0b', in_progress: '#6366f1', resolved: '#10b981', closed: '#a1a1aa', rejected: '#e5484d',
+  new: '#3b82f6', pending: '#d97706', in_progress: '#7c3aed', resolved: '#0f9f6e', closed: '#a1a1aa', rejected: '#e5484d',
 };
 
 interface Props {

@@ -171,6 +171,54 @@ a.stat-tile:hover { border-color: #a5b4fc; }
 .stat-overdue.has-overdue { border-color: #fecaca; background: #fef2f2; }
 .stat-overdue.has-overdue .stat-label, .stat-overdue.has-overdue .stat-value { color: #b42318; }
 
+/* ===== Dashboard ແບບລະອຽດ ===== */
+.segmented { display: inline-flex; background: var(--hover-bg); border-radius: 8px; padding: 3px; gap: 2px; }
+.segmented button { border: 0; background: transparent; padding: 5px 12px; border-radius: 6px; font-size: .85rem; color: var(--text-2); }
+.segmented button:hover { color: var(--text); }
+.segmented button.active { background: #fff; color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.attention-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius); border: 1px solid #fde68a; background: #fffbeb; color: #78350f; font-size: .9rem; }
+.attention-bar a { color: inherit; }
+.attention-danger { border-color: #fecaca; background: #fef2f2; color: #7f1d1d; }
+.attention-danger > svg { color: #b42318; }
+.attention-ok { border-color: #bbf7d0; background: #f0fdf4; color: #14532d; }
+.stat-sub { font-size: .76rem; color: #71717a; }
+.kpi-grid { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+.workload-list a { text-decoration: none; }
+.workload-list a:hover { text-decoration: underline; }
+.stat-tone-brand { background: var(--brand-soft); border-color: #e0e7ff; }
+.stat-tone-brand .stat-label { color: var(--brand-ink); }
+.stat-tone-danger { background: #fef2f2; border-color: #fecaca; }
+.stat-tone-danger .stat-label, .stat-tone-danger .stat-value { color: #b42318; }
+.stat-tone-warn .stat-value { color: #b45309; }
+.delta-up { color: #047857; }
+.delta-down { color: #b42318; }
+.attention-list, .status-list, .workload-list, .activity-list { list-style: none; margin: 0; padding: 0; }
+.attention-list li + li { border-top: 1px solid #f0f0f2; }
+.attention-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 9px 0; color: inherit; text-decoration: none; }
+.attention-item:hover .attention-title { color: var(--brand-strong); }
+.attention-no { width: 132px; flex-shrink: 0; font-size: .82rem; }
+.attention-main { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; }
+.attention-title { font-size: .9rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attention-meta { font-size: .78rem; color: #71717a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attention-tags { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.stack-bar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--hover-bg); }
+.status-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: .88rem; }
+.status-list li { display: flex; align-items: center; gap: 8px; }
+.status-list a { color: var(--text); text-decoration: none; }
+.status-list a:hover { color: var(--brand); text-decoration: underline; }
+.status-pct { width: 40px; text-align: right; font-size: .78rem; color: #71717a; }
+.workload-list { display: flex; flex-direction: column; gap: 12px; }
+.workload-track { display: flex; gap: 2px; height: 8px; margin-top: 6px; background: var(--hover-bg); border-radius: 4px; overflow: hidden; }
+.workload-track > span { height: 100%; }
+.priority-total { display: block; height: 100%; background: #c7d2fe; border-radius: 4px; overflow: hidden; }
+.priority-open { display: block; height: 100%; background: var(--brand); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .76rem; color: var(--text-2); }
+.chart-legend > span { display: inline-flex; align-items: center; }
+.legend-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.activity-list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; }
+.activity-list li + li { border-top: 1px solid #f0f0f2; }
+.activity-list .mini-avatar { margin-top: 1px; }
+
 /* ===== Charts ===== */
 .viz-tooltip { background: #fff; border: 1px solid rgba(11, 11, 11, .1); border-radius: 8px; padding: 8px 10px; font-size: .85rem; box-shadow: 0 4px 16px rgba(0, 0, 0, .08); }
 .ranked-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
