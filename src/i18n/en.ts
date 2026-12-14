@@ -513,4 +513,10 @@ export const EN: Record<string, string> = {
   'ເຄສຕາມສະຖານະ': 'Cases by status',
   'ແຕ່ລະຄົນຖືເຄສ': 'Cases per person',
   'ເຄສໃນຊ່ວງເວລາທີ່ເລືອກ': 'Cases in the selected period',
+  'ແກ້ໄຂຂໍ້ຄວາມ': 'text edited',
+  'ເບິ່ງການປ່ຽນແປງ': 'Show changes',
+  'ເກົ່າ': 'Old',
+  'ໃໝ່': 'New',
+  'ແກ້ໄຂຂໍ້ມູນ {0} ຄັ້ງ': 'Edited {0} times',
+  'ເບິ່ງແຕ່ລະຄັ້ງ': 'Show each edit',
 };

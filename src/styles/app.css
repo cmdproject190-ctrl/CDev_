@@ -263,6 +263,20 @@ a.stat-tile:hover { border-color: #a5b4fc; }
 .feed-body > ul { margin-top: .15rem; }
 .feed-line.tl-created .feed-body > div:not(.timeline-note) { display: block; margin-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ===== History: compact edits ===== */
+.timeline-body .feed-more { width: auto; padding: .2rem 0 0; }
+.hist-sub { list-style: none; margin: .35rem 0 0; padding: 0 0 0 .75rem; border-left: 2px solid var(--border); }
+.hist-sub > li { padding: .15rem 0; }
+.hist-sub > li > ul { margin-top: .1rem; }
+.hist-diff > summary { cursor: pointer; list-style: none; }
+.hist-diff > summary::-webkit-details-marker { display: none; }
+.hist-diff-toggle { color: var(--brand); font-size: .8rem; margin-left: .25rem; }
+.hist-diff[open] .hist-diff-toggle { display: none; }
+.hist-diff-old, .hist-diff-new { margin-top: .3rem; padding: 6px 10px; border-radius: 4px; white-space: pre-wrap; word-break: break-word; }
+.hist-diff-old { background: #fafafa; color: var(--bs-secondary-color); }
+.hist-diff-new { background: var(--brand-soft); }
+.hist-diff-tag { display: inline-block; font-size: .7rem; font-weight: 600; margin-right: .5rem; opacity: .75; }
+
 /* ===== Realtime dot ===== */
 .rt-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .rt-live { background: #0aac23; box-shadow: 0 0 0 3px rgba(10, 172, 35, .18); }

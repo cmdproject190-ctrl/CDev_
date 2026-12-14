@@ -268,6 +268,35 @@ test('case detail renders info, history and staff has no delete button', async (
   await page.screenshot({ path: `test-results/detail-${info.project.name}.png`, fullPage: true });
 });
 
+test('case history folds long text and merges back-to-back edits', async ({ page }, info) => {
+  await mockSupabase(page, S1);
+  const t0 = Date.parse(now);
+  const long = (i: number) => `รายละเอียดฉบับที่ ${i} `.repeat(20);
+  const edits = Array.from({ length: 6 }, (_, i) => ({
+    id: `e${i}`, case_id: detail.id, case_number: detail.case_number, changed_by: S2, action: 'updated',
+    old_value: { description: long(5 - i) }, new_value: { description: long(6 - i) }, note: null,
+    created_at: new Date(t0 - i * 4 * 60_000).toISOString(), actor: { full_name: profiles[2].full_name },
+  }));
+  const rows = [...edits, history[2]];
+  await page.route(`${SUPA}/rest/v1/case_history*`, (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    headers: { 'content-range': `0-${rows.length - 1}/${rows.length}`, 'access-control-expose-headers': 'content-range' },
+    body: JSON.stringify(rows),
+  }));
+  await page.goto(`/cases/${detail.id}`);
+  const tl = page.locator('ol.timeline');
+  await expect(tl.getByText('ແກ້ໄຂຂໍ້ມູນ 6 ຄັ້ງ')).toBeVisible();
+  await expect(tl.locator(':scope > li')).toHaveCount(2);
+  await expect(tl.getByText(long(6).trim())).toBeHidden();
+  await page.screenshot({ path: `test-results/history-compact-${info.project.name}.png`, fullPage: true });
+  await tl.getByText('ເບິ່ງການປ່ຽນແປງ').click();
+  await expect(tl.getByText(long(6).trim())).toBeVisible();
+  await expect(tl.getByText(long(0).trim())).toBeVisible();
+  await tl.getByRole('button', { name: 'ເບິ່ງແຕ່ລະຄັ້ງ' }).click();
+  await expect(tl.locator('.hist-sub > li')).toHaveCount(6);
+  await page.screenshot({ path: `test-results/history-expanded-${info.project.name}.png`, fullPage: true });
+});
+
 test('staff cannot open admin pages', async ({ page }) => {
   await mockSupabase(page, S1);
   await page.goto('/users');
