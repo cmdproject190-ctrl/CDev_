@@ -1,9 +1,13 @@
 import { supabase } from '../lib/supabase';
 import type { CaseDetail, CaseReportRow, CaseRow, CaseStatus, Priority } from '../types/database';
 
+/** 'open' = ຍັງຄ້າງ (ໃໝ່ + ລໍຖ້າ + ກຳລັງດຳເນີນການ) */
+export type StatusFilter = CaseStatus | 'open' | '';
+export const OPEN_STATUSES: CaseStatus[] = ['new', 'pending', 'in_progress'];
+
 export interface CaseFilters {
   q?: string;
-  status?: CaseStatus | '';
+  status?: StatusFilter;
   priority?: Priority | '';
   categoryId?: string;
   moduleId?: string;
@@ -32,6 +36,7 @@ export function sanitizeSearch(q: string): string {
 interface Filterable<T> {
   or(filters: string): T;
   eq(column: string, value: unknown): T;
+  in(column: string, values: readonly unknown[]): T;
   is(column: string, value: null): T;
   gte(column: string, value: unknown): T;
   lte(column: string, value: unknown): T;
@@ -47,7 +52,8 @@ function applyFilters<Q extends Filterable<Q>>(query: Q, f: CaseFilters): Q {
         .map((c) => `${c}.ilike.${p}`).join(','),
     );
   }
-  if (f.status) q = q.eq('status', f.status);
+  if (f.status === 'open') q = q.in('status', OPEN_STATUSES);
+  else if (f.status) q = q.eq('status', f.status);
   if (f.priority) q = q.eq('priority', f.priority);
   if (f.categoryId) q = q.eq('category_id', f.categoryId);
   if (f.moduleId) q = q.eq('module_id', f.moduleId);
@@ -74,7 +80,7 @@ export async function listCases(f: CaseFilters, page: number, pageSize: number, 
 }
 
 /** ຈຳນວນເຄສແຍກຕາມສະຖານະ (ໃຊ້ຕົວກອງອື່ນທັງໝົດ ຍົກເວັ້ນສະຖານະ) ສຳລັບແຖບສະຖານະ */
-export async function countCasesByStatus(f: CaseFilters): Promise<Record<CaseStatus | 'all', number>> {
+export async function countCasesByStatus(f: CaseFilters): Promise<Record<CaseStatus | 'all' | 'open', number>> {
   const base: CaseFilters = { ...f, status: '' };
   const one = async (status?: CaseStatus) => {
     let query = supabase.from('cases_report').select('id', { count: 'exact', head: true });
@@ -86,7 +92,9 @@ export async function countCasesByStatus(f: CaseFilters): Promise<Record<CaseSta
   };
   const keys = ['new', 'pending', 'in_progress', 'resolved', 'closed', 'rejected'] as const;
   const [all, ...rest] = await Promise.all([one(), ...keys.map((k) => one(k))]);
-  return Object.fromEntries([['all', all], ...keys.map((k, i) => [k, rest[i]])]) as Record<CaseStatus | 'all', number>;
+  const counts = Object.fromEntries([['all', all], ...keys.map((k, i) => [k, rest[i]])]) as Record<CaseStatus | 'all' | 'open', number>;
+  counts.open = counts.new + counts.pending + counts.in_progress;
+  return counts;
 }
 
 /** ดึงทุกแถวตามตัวกรอง (สำหรับรายงาน/ส่งออก) ทีละ 1,000 แถว */

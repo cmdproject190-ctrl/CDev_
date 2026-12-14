@@ -227,7 +227,7 @@ export function DashboardPage() {
         sub: delta === null ? undefined : delta === 0 ? t('ເທົ່າກັບຊ່ວງກ່ອນ') : <span className={delta > 0 ? 'delta-up' : 'delta-down'}>{delta > 0 ? '▲' : '▼'} {t('{0} ຈາກຊ່ວງກ່ອນ', formatNumber(Math.abs(delta)))}</span>,
       },
       {
-        key: 'open', label: t('ຍັງຄ້າງ'), value: formatNumber(open),
+        key: 'open', label: t('ຍັງຄ້າງ'), value: formatNumber(open), to: casesLink({ status: 'open' }),
         sub: t('ໃໝ່ {0} · ລໍຖ້າ {1} · ກຳລັງເຮັດ {2}', s.new ?? 0, s.pending ?? 0, s.in_progress ?? 0),
       },
       {

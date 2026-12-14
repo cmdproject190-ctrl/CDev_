@@ -10,7 +10,7 @@ const DOT: Record<CaseStatus, string> = {
 
 interface Props {
   value: Filters;
-  counts: Record<CaseStatus | 'all', number> | null;
+  counts: Record<CaseStatus | 'all' | 'open', number> | null;
   meId?: string;
   onChange: (f: Filters) => void;
 }
@@ -18,7 +18,7 @@ interface Props {
 /** ແຖບສະຖານະ (ພ້ອມຈຳນວນ) + ປຸ່ມກອງດ່ວນ */
 export function CaseStatusTabs({ value, counts, meId, onChange }: Props) {
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
-  const tab = (key: CaseStatus | '', label: string, n: number | undefined, dot?: string) => {
+  const tab = (key: CaseStatus | 'open' | '', label: string, n: number | undefined, dot?: string) => {
     const on = (value.status ?? '') === key;
     return (
       <button key={key || 'all'} type="button" role="tab" aria-selected={on} className={`status-tab${on ? ' active' : ''}`} onClick={() => set({ status: key })}>
@@ -36,6 +36,7 @@ export function CaseStatusTabs({ value, counts, meId, onChange }: Props) {
     <div className="mb-3">
       <div className="status-tabs" role="tablist" aria-label={t('ສະຖານະ')}>
         {tab('', t('ທັງໝົດ'), counts?.all)}
+        {tab('open', t('ຍັງຄ້າງ'), counts?.open)}
         {STATUSES.map((s) => tab(s, STATUS_LABEL[s], counts?.[s], DOT[s]))}
       </div>
       <div className="d-flex flex-wrap align-items-center gap-2 mt-2">

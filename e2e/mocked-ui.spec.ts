@@ -150,6 +150,7 @@ test('admin dashboard renders tiles, charts and tables', async ({ page }, info) 
   await expect(page.locator('.stat-tile', { hasText: 'ກາຍກຳນົດ' })).toContainText('ໃກ້ຄົບກຳນົດອີກ 2 ເຄສ');
   await expect(page.locator('.stat-tile', { hasText: 'ປິດແລ້ວ' })).toContainText('ສຳເລັດຕາມກຳນົດ 50%');
   await expect(page.locator('.stat-tile')).toHaveCount(4);
+  await expect(page.locator('a.stat-tile', { hasText: 'ຍັງຄ້າງ' })).toHaveAttribute('href', /status=open/);
   // ວົງມົນສະຖານະ: ຈຳນວນລວມຢູ່ກາງ ແລະ ລິ້ງໄປລາຍການເຄສ
   await expect(page.getByRole('img', { name: /ທັງໝົດ 8 ເຄສ/ })).toBeVisible();
   await expect(page.locator('.donut-legend').getByRole('link', { name: 'ເຄສໃໝ່' })).toHaveAttribute('href', /status=new/);
@@ -176,6 +177,16 @@ test('admin dashboard renders tiles, charts and tables', async ({ page }, info) 
   await expect(sources.getByRole('row', { name: /ฮาร์ดแวร์ 3 - -/ })).toBeVisible();
   await sources.getByRole('button', { name: 'BU & ບໍລິສັດ' }).click();
   if (info.project.name === 'desktop') await expect(page.getByRole('link', { name: 'ຈັດການຜູ້ໃຊ້ງານ' })).toBeVisible();
+});
+
+test('open filter lists new, pending and in-progress cases together', async ({ page }) => {
+  await mockSupabase(page, ADMIN);
+  const req = page.waitForRequest((r) => r.url().includes('/rest/v1/cases_report') && decodeURIComponent(r.url()).includes('status=in.(new,pending,in_progress)') && r.method() === 'GET');
+  await page.goto('/cases?status=open');
+  await req;
+  await expect(page.getByRole('tab', { name: /ຍັງຄ້າງ/ })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: /ທັງໝົດ/ }).click();
+  await expect(page).not.toHaveURL(/status=open/);
 });
 
 test('history page groups consecutive events per case under day headings', async ({ page }, info) => {
