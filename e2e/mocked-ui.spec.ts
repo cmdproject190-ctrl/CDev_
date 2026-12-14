@@ -57,6 +57,7 @@ const cases = statuses.map((status, i) => ({
   due_date: i < 3 ? '2026-12-05' : '2026-12-20',
   resolution: null,
   is_overdue: i < 3 && ['new', 'pending', 'in_progress'].includes(status),
+  attachment_count: [2, 0, 1, 0, 0, 0, 3, 0][i], note_count: [1, 0, 0, 2, 0, 0, 0, 0][i],
   created_by_name: profiles[1].full_name, created_at: now, updated_by_name: profiles[2].full_name, updated_at: now,
 }));
 const summary = {
@@ -209,7 +210,16 @@ test('case list renders rows, badges and pagination', async ({ page }, info) => 
   if (info.project.name === 'desktop') {
     await expect(page.getByRole('columnheader', { name: 'Module' })).toBeVisible();
     await expect(page.getByRole('cell', { name: /Accounting.*General Ledger › Journal Vouchers/ })).toBeVisible();
+    await expect(page.getByRole('table').getByTitle('ໄຟລ໌ແນບ 2 ໄຟລ໌')).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'BU & ບໍລິສັດ / ປະເພດ' })).toBeVisible();
   }
+  // ແຖບສະຖານະ (ພ້ອມຈຳນວນ) ແລະ ກອງດ່ວນ
+  await expect(page.getByRole('tab', { name: /ທັງໝົດ\s*8/ })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: /ກຳລັງດຳເນີນການ/ }).click();
+  await expect(page).toHaveURL(/status=in_progress/);
+  await page.getByRole('button', { name: 'ເຄສຂອງຂ້ອຍ' }).click();
+  await expect(page).toHaveURL(new RegExp(`assignedTo=${S1}`));
+  await expect(page.getByRole('button', { name: 'ເຄສຂອງຂ້ອຍ' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('case detail renders info, history and staff has no delete button', async ({ page }, info) => {
@@ -217,6 +227,8 @@ test('case detail renders info, history and staff has no delete button', async (
   await page.goto(`/cases/${detail.id}`);
   await expect(page.getByRole('heading', { name: 'CASE-2026-00001' })).toBeVisible();
   await expect(page.getByText('รับเรื่องแล้ว กำลังตรวจสอบ')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ຂໍ້ມູນເຄສ' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'ຄວາມຄືບໜ້າ' }).locator('[aria-current="step"]')).toContainText('ເຄສໃໝ່');
   await expect(page.getByRole('button', { name: 'ລຶບເຄສ' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/detail-${info.project.name}.png`, fullPage: true });
 });

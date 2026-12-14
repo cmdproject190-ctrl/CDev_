@@ -122,6 +122,9 @@ export interface CaseReportRow {
   function_id: string | null;
   company_name: string | null;
   company_id: string | null;
+  /** ມີຫຼັງຣັນ migration 1400 */
+  attachment_count?: number;
+  note_count?: number;
 }
 
 export interface CaseHistoryRow {

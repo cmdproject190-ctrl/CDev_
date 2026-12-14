@@ -93,3 +93,19 @@ export function addDays(isoDate: string, days: number): string {
 export function isOverdue(dueDate: string | null, status: string, today = todayBangkok()): boolean {
   return !!dueDate && dueDate < today && !['resolved', 'closed', 'rejected'].includes(status);
 }
+
+/** ຈຳນວນວັນຈາກ from ຫາ to (YYYY-MM-DD) */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((parseDateOnly(to).getTime() - parseDateOnly(from).getTime()) / 86_400_000);
+}
+
+export type DueTone = 'over' | 'soon' | 'normal';
+
+/** ເວລາທີ່ເຫຼືອກ່ອນຄົບກຳນົດ (ສະເພາະເຄສທີ່ຍັງເປີດ): ເກີນ / ໃກ້ (≤ 3 ວັນ) / ປົກກະຕິ */
+export function dueInfo(dueDate: string | null, status: string, today = todayBangkok()): { text: string; tone: DueTone } | null {
+  if (!dueDate || ['resolved', 'closed', 'rejected'].includes(status)) return null;
+  const d = daysBetween(today, dueDate.slice(0, 10));
+  if (d < 0) return { text: t('ເກີນ {0} ວັນ', -d), tone: 'over' };
+  if (d === 0) return { text: t('ຄົບກຳນົດມື້ນີ້'), tone: 'soon' };
+  return { text: t('ອີກ {0} ວັນ', d), tone: d <= 3 ? 'soon' : 'normal' };
+}

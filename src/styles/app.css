@@ -90,8 +90,50 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5 { font-weight: 600; letter-spacing: 
 .data-table thead th { font-size: .78rem; font-weight: 500; color: #71717a; background: #fafafa; position: sticky; top: 0; z-index: 1; border-bottom-color: var(--border); white-space: nowrap; }
 .data-table td { border-color: #f0f0f2; }
 .data-table tbody tr:hover > * { --bs-table-bg-state: #fafafb; }
-.mw-title { max-width: 280px; }
-.mw-module { max-width: 170px; }
+.mw-title { max-width: 260px; }
+.mw-module { max-width: 150px; }
+.mw-company { max-width: 160px; }
+.case-table td { padding-top: .6rem; padding-bottom: .6rem; }
+.case-no { font-weight: 600; color: var(--brand-strong); text-decoration: none; font-variant-numeric: tabular-nums; }
+.case-no:hover { text-decoration: underline; }
+.row-count { display: inline-flex; align-items: center; gap: 2px; color: #71717a; flex-shrink: 0; }
+.mini-avatar { width: 22px; height: 22px; border-radius: 50%; background: #e0e7ff; color: var(--brand-ink); font-size: .7rem; font-weight: 600; display: inline-grid; place-items: center; flex-shrink: 0; }
+.text-unassigned { color: #b42318; }
+.due-hint { display: inline-flex; align-items: center; gap: 4px; font-size: .76rem; white-space: nowrap; }
+.due-soon { color: #92400e; font-weight: 500; }
+.due-normal { color: #71717a; }
+
+/* ແຖບສະຖານະ + ກອງດ່ວນ (ໜ້າຈັດການເຄສ) */
+.status-tabs { display: flex; gap: 2px 18px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
+.status-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 2px; border: 0; background: none; color: var(--text-2); font-size: .88rem; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; }
+.status-tab:hover { color: var(--text); }
+.status-tab.active { color: var(--text); font-weight: 500; box-shadow: inset 0 -2px 0 var(--brand); }
+.status-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.status-count { font-size: .72rem; background: var(--hover-bg); color: #3f3f46; padding: 0 6px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.status-tab.active .status-count { background: var(--brand-soft); color: var(--brand-ink); }
+.quick-chip { font-size: .8rem; padding: 3px 10px; border-radius: 999px; border: 1px solid #e4e4e7; background: #fff; color: #3f3f46; }
+.quick-chip:hover { background: var(--hover-bg); }
+.quick-chip.active { background: var(--brand-soft); border-color: #c7d2fe; color: var(--brand-ink); font-weight: 500; }
+.quick-chip-danger.active { background: #fef2f2; border-color: #fecaca; color: #b42318; }
+
+/* ໜ້າລາຍລະອຽດເຄສ */
+.case-title-block { margin: -6px 0 14px; }
+.case-title { font-size: 1.15rem; font-weight: 600; margin: 0 0 2px; overflow-wrap: anywhere; }
+.case-text { font-size: .95rem; line-height: 1.7; }
+.case-text-title { font-size: .8rem; font-weight: 600; color: #71717a; margin: 18px 0 4px; }
+.stepper { list-style: none; margin: 0; padding: 12px 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; border: 1px solid var(--border); border-radius: var(--radius); }
+.stepper-step { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.stepper-bar { height: 4px; border-radius: 2px; background: #e4e4e7; }
+.stepper-step.done .stepper-bar { background: var(--brand); }
+.stepper-step.current .stepper-bar { background: #818cf8; }
+.stepper-label { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; color: #71717a; overflow-wrap: anywhere; }
+.stepper-step.done .stepper-label, .stepper-step.current .stepper-label { color: var(--text); font-weight: 500; }
+.stepper-step.done .stepper-label svg { color: var(--brand); flex-shrink: 0; }
+.stepper-date { font-size: .74rem; color: #71717a; min-height: 1em; }
+.stepper-rejected { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid #fecaca; background: #fef2f2; color: #b42318; border-radius: var(--radius); font-size: .9rem; }
+@media (min-width: 1200px) { .case-info { position: sticky; top: 72px; } }
+@media (max-width: 575.98px) { .case-info .detail-grid { grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; } .case-info .detail-grid dd { margin-bottom: 0; } }
+@media (max-width: 575.98px) { .stepper { padding: 10px; gap: 4px; } .stepper-label { font-size: .7rem; } .stepper-date { font-size: .66rem; } }
 .case-cards li + li { margin-top: 8px; }
 .case-card { display: block; border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: inherit; text-decoration: none; background: var(--surface); }
 .case-card:hover { border-color: #a5b4fc; }

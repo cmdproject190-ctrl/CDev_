@@ -1,7 +1,7 @@
 import { Search, X } from 'lucide-react';
 import { useLookups } from '../../contexts/LookupsContext';
 import type { CaseFilters as Filters } from '../../services/cases';
-import { PRIORITIES, PRIORITY_LABEL, STATUSES, STATUS_LABEL } from '../../utils/labels';
+import { PRIORITIES, PRIORITY_LABEL } from '../../utils/labels';
 import { t } from '../../i18n';
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 export function CaseFilters({ value, onChange }: Props) {
   const { categories, members, modules, companies } = useLookups();
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
-  const active = Object.entries(value).some(([k, v]) => k !== 'q' && !!v);
+  const active = Object.entries(value).some(([k, v]) => k !== 'q' && k !== 'status' && !!v);
 
   return (
     <div className="filter-bar">
@@ -28,10 +28,6 @@ export function CaseFilters({ value, onChange }: Props) {
         />
       </div>
       <div className="filter-row">
-        <select className="form-select form-select-sm" aria-label={t('ສະຖານະ')} value={value.status ?? ''} onChange={(e) => set({ status: e.target.value as Filters['status'] })}>
-          <option value="">{t('ທຸກສະຖານະ')}</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
-        </select>
         <select className="form-select form-select-sm" aria-label={t('ລະດັບຄວາມສຳຄັນ')} value={value.priority ?? ''} onChange={(e) => set({ priority: e.target.value as Filters['priority'] })}>
           <option value="">{t('ທຸກລະດັບຄວາມສຳຄັນ')}</option>
           {PRIORITIES.map((p) => <option key={p} value={p}>{PRIORITY_LABEL[p]}</option>)}
@@ -58,12 +54,8 @@ export function CaseFilters({ value, onChange }: Props) {
           <span className="text-secondary small">{t('ເຖິງ')}</span>
           <input type="date" className="form-control form-control-sm" aria-label={t('ຮັບເລື່ອງເຖິງ')} value={value.to ?? ''} min={value.from || undefined} onChange={(e) => set({ to: e.target.value })} />
         </div>
-        <div className="form-check form-switch m-0 d-flex align-items-center gap-2">
-          <input id="f-overdue" className="form-check-input m-0" type="checkbox" checked={!!value.overdueOnly} onChange={(e) => set({ overdueOnly: e.target.checked })} />
-          <label htmlFor="f-overdue" className="form-check-label small text-nowrap">{t('ສະເພາະກາຍກຳນົດ')}</label>
-        </div>
         {active && (
-          <button type="button" className="btn btn-sm btn-link text-decoration-none" onClick={() => onChange({ q: value.q })}>
+          <button type="button" className="btn btn-sm btn-link text-decoration-none" onClick={() => onChange({ q: value.q, status: value.status })}>
             <X size={14} />{t('ລ້າງຕົວກອງ')}
           </button>
         )}

@@ -12,7 +12,8 @@ import { addNote, listCaseHistory } from '../services/history';
 import type { CaseDetail } from '../types/database';
 import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState, ErrorState, InlineError, LoadingState } from '../components/ui/States';
-import { OverdueBadge, PriorityBadge, StatusBadge } from '../components/ui/Badges';
+import { Avatar, DueHint, PriorityBadge, StatusBadge } from '../components/ui/Badges';
+import { StatusStepper } from '../components/cases/StatusStepper';
 import { ConfirmDialog } from '../components/ui/Modal';
 import { RealtimeIndicator } from '../components/ui/RealtimeIndicator';
 import { CaseForm } from '../components/cases/CaseForm';
@@ -20,7 +21,7 @@ import { StatusModal } from '../components/cases/StatusModal';
 import { AssignModal } from '../components/cases/AssignModal';
 import { HistoryTimeline } from '../components/cases/HistoryTimeline';
 import { AttachmentPanel } from '../components/cases/AttachmentPanel';
-import { formatDate, formatDateTime, isOverdue } from '../utils/format';
+import { daysBetween, formatDate, formatDateTime, todayBangkok } from '../utils/format';
 import { toCasePayload, validateCase, type CaseFormValues, type FormErrors } from '../utils/validation';
 import { toThaiError } from '../utils/errors';
 import { t } from '../i18n';
@@ -143,13 +144,14 @@ export function CaseDetailPage() {
     }
   };
 
-  const overdue = isOverdue(kase.due_date, kase.status);
+  const open = !['resolved', 'closed', 'rejected'].includes(kase.status);
+  const openDays = daysBetween(kase.received_date, todayBangkok());
 
   return (
     <>
       <PageHeader
         title={kase.case_number}
-        subtitle={<span className="d-inline-flex flex-wrap gap-2 align-items-center"><StatusBadge status={kase.status} /><PriorityBadge priority={kase.priority} />{overdue && <OverdueBadge />}</span>}
+        subtitle={<span className="d-inline-flex flex-wrap gap-2 align-items-center"><StatusBadge status={kase.status} /><PriorityBadge priority={kase.priority} /><DueHint due={kase.due_date} status={kase.status} /></span>}
         actions={(
           <>
             <RealtimeIndicator status={rt} onRefresh={() => void reloadAll(false)} refreshing={caseQ.loading} />
@@ -158,17 +160,28 @@ export function CaseDetailPage() {
         )}
       />
 
+      <div className="case-title-block">
+        <h2 className="case-title">{kase.title}</h2>
+        <div className="small text-secondary">
+          {t('ແຈ້ງໂດຍ {0}', kase.reporter_name)}{kase.department ? ` (${kase.department})` : ''}
+          {' · '}{t('ຮັບເລື່ອງ {0}', formatDate(kase.received_date))}
+          {open && openDays > 0 && <>{' · '}{t('ເປີດມາແລ້ວ {0} ວັນ', openDays)}</>}
+        </div>
+      </div>
+
       <div className="action-bar mb-3">
-        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setModal('status')} disabled={editing}><ArrowRightLeft size={14} className="me-1" />{t('ປ່ຽນສະຖານະ')}</button>
-        <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setModal('assign')} disabled={editing}><UserCheck size={14} className="me-1" />{t('ມອບໝາຍ')}</button>
-        {!editing && <button type="button" className="btn btn-sm btn-outline-secondary" onClick={startEdit}><Pencil size={14} className="me-1" />{t('ແກ້ໄຂຂໍ້ມູນ')}</button>}
+        <button type="button" className="btn btn-sm btn-primary" onClick={() => setModal('status')} disabled={editing}><ArrowRightLeft size={14} className="me-1" />{t('ປ່ຽນສະຖານະ')}</button>
+        <button type="button" className="btn btn-sm btn-light" onClick={() => setModal('assign')} disabled={editing}><UserCheck size={14} className="me-1" />{t('ມອບໝາຍ')}</button>
+        {!editing && <button type="button" className="btn btn-sm btn-light" onClick={startEdit}><Pencil size={14} className="me-1" />{t('ແກ້ໄຂຂໍ້ມູນ')}</button>}
         {isAdmin && <button type="button" className="btn btn-sm btn-outline-danger ms-auto" onClick={() => setModal('delete')} disabled={editing}><Trash2 size={14} className="me-1" />{t('ລຶບເຄສ')}</button>}
       </div>
+
+      <StatusStepper status={kase.status} createdAt={kase.created_at} history={histQ.data ?? []} />
 
       <div className="row g-3">
         <div className="col-xl-8">
           <section className="card panel mb-3">
-            <div className="panel-header"><h2 className="h6 mb-0">{editing ? t('ແກ້ໄຂຂໍ້ມູນເຄສ') : kase.title}</h2></div>
+            <div className="panel-header"><h2 className="h6 mb-0">{editing ? t('ແກ້ໄຂຂໍ້ມູນເຄສ') : t('ລາຍລະອຽດ')}</h2></div>
             <div className="panel-body">
               {editing && form ? (
                 <>
@@ -189,23 +202,38 @@ export function CaseDetailPage() {
                   </div>
                 </>
               ) : (
-                <dl className="detail-grid">
-                  <dt>{t('BU & ບໍລິສັດ')}</dt><dd>{companyName(kase.company_id)}</dd>
-                  <dt>{t('ປະເພດເຄສ')}</dt><dd>{kase.category?.name ?? '-'}</dd>
-                  <dt>Module</dt><dd>{moduleName(kase.module_id)}</dd>
-                  <dt>Function</dt><dd>{functionName(kase.function_id)}</dd>
-                  <dt>{t('ຊື່ຜູ້ແຈ້ງ')}</dt><dd>{kase.reporter_name}</dd>
-                  <dt>{t('ໜ່ວຍງານ')}</dt><dd>{kase.department ?? '-'}</dd>
-                  <dt>{t('ລາຍລະອຽດ')}</dt><dd className="pre-wrap">{kase.description ?? '-'}</dd>
-                  <dt>{t('ແນວທາງແກ້ໄຂ')}</dt><dd className="pre-wrap">{kase.resolution ?? '-'}</dd>
-                  <dt>{t('ໝາຍເຫດ')}</dt><dd className="pre-wrap">{kase.note ?? '-'}</dd>
-                </dl>
+                <div className="case-text">
+                  <p className="pre-wrap mb-0">{kase.description || <span className="text-secondary">{t('ບໍ່ມີລາຍລະອຽດ')}</span>}</p>
+                  <h3 className="case-text-title">{t('ແນວທາງແກ້ໄຂ')}</h3>
+                  <p className="pre-wrap mb-0">{kase.resolution || <span className="text-secondary">{t('ຍັງບໍ່ມີ')}</span>}</p>
+                  {kase.note && (
+                    <>
+                      <h3 className="case-text-title">{t('ໝາຍເຫດ')}</h3>
+                      <p className="pre-wrap mb-0">{kase.note}</p>
+                    </>
+                  )}
+                </div>
               )}
             </div>
           </section>
 
+          <section className="card panel mb-3">
+            <div className="panel-header">
+              <h2 className="h6 mb-0">{t('ເອກະສານແນບ')}</h2>
+              {filesQ.data && filesQ.data.length > 0 && <span className="small text-secondary">{t('{0} ໄຟລ໌', filesQ.data.length)}</span>}
+            </div>
+            <div className="panel-body">
+              {filesQ.error && !filesQ.data ? <ErrorState error={filesQ.error} onRetry={() => void filesQ.reload()} />
+                : !filesQ.data ? <LoadingState />
+                  : <AttachmentPanel caseId={kase.id} caseNumber={kase.case_number} items={filesQ.data} onChanged={() => void Promise.all([filesQ.reload(true), histQ.reload(true)])} />}
+            </div>
+          </section>
+
           <section className="card panel">
-            <div className="panel-header"><h2 className="h6 mb-0">{t('ປະຫວັດການດຳເນີນງານ')}</h2></div>
+            <div className="panel-header">
+              <h2 className="h6 mb-0">{t('ປະຫວັດການດຳເນີນງານ')}</h2>
+              {histQ.data && <span className="small text-secondary">{t('{0} ລາຍການ', histQ.data.length)}</span>}
+            </div>
             <div className="panel-body">
               <div className="mb-3">
                 <label htmlFor="add-note" className="form-label small">{t('ເພີ່ມບັນທຶກການດຳເນີນງານ')}</label>
@@ -224,25 +252,31 @@ export function CaseDetailPage() {
           </section>
         </div>
 
-        <div className="col-xl-4">
-          <section className="card panel mb-3">
-            <div className="panel-header"><h2 className="h6 mb-0">{t('ຂໍ້ມູນສະຫຼຸບ')}</h2></div>
+        <div className="col-xl-4 order-first order-xl-0">
+          <section className="card panel case-info">
+            <div className="panel-header"><h2 className="h6 mb-0">{t('ຂໍ້ມູນເຄສ')}</h2></div>
             <div className="panel-body">
               <dl className="detail-grid detail-grid-compact">
-                <dt>{t('ຜູ້ຮັບຜິດຊອບ')}</dt><dd>{kase.assignee?.full_name ?? <span className="text-secondary">{t('ຍັງບໍ່ມອບໝາຍ')}</span>}</dd>
+                <dt>{t('ສະຖານະ')}</dt><dd><StatusBadge status={kase.status} /></dd>
+                <dt>{t('ຄວາມສຳຄັນ')}</dt><dd><PriorityBadge priority={kase.priority} /></dd>
+                <dt>{t('ກຳນົດສຳເລັດ')}</dt><dd>{formatDate(kase.due_date)} <DueHint due={kase.due_date} status={kase.status} /></dd>
+                <dt>{t('ຜູ້ຮັບຜິດຊອບ')}</dt><dd>{kase.assignee?.full_name ? <span className="d-inline-flex align-items-center gap-2"><Avatar name={kase.assignee.full_name} />{kase.assignee.full_name}</span> : <span className="text-unassigned">{t('ຍັງບໍ່ມອບໝາຍ')}</span>}</dd>
+              </dl>
+              <hr className="my-3" />
+              <dl className="detail-grid detail-grid-compact">
+                <dt>{t('ປະເພດເຄສ')}</dt><dd>{kase.category?.name ?? '-'}</dd>
+                <dt>Module</dt><dd>{moduleName(kase.module_id)}</dd>
+                <dt>Function</dt><dd>{functionName(kase.function_id)}</dd>
+                <dt>{t('BU & ບໍລິສັດ')}</dt><dd>{companyName(kase.company_id)}</dd>
+                <dt>{t('ຊື່ຜູ້ແຈ້ງ')}</dt><dd>{kase.reporter_name}</dd>
+                <dt>{t('ໜ່ວຍງານ')}</dt><dd>{kase.department ?? '-'}</dd>
                 <dt>{t('ວັນທີຮັບເລື່ອງ')}</dt><dd>{formatDate(kase.received_date)}</dd>
-                <dt>{t('ກຳນົດສຳເລັດ')}</dt><dd>{formatDate(kase.due_date)}{overdue && <> <OverdueBadge /></>}</dd>
+              </dl>
+              <hr className="my-3" />
+              <dl className="detail-grid detail-grid-compact">
                 <dt>{t('ສ້າງໂດຍ')}</dt><dd>{kase.creator?.full_name ?? '-'}<div className="small text-secondary">{formatDateTime(kase.created_at)}</div></dd>
                 <dt>{t('ແກ້ໄຂຫຼ້າສຸດ')}</dt><dd>{kase.updater?.full_name ?? '-'}<div className="small text-secondary">{formatDateTime(kase.updated_at)}</div></dd>
               </dl>
-            </div>
-          </section>
-          <section className="card panel">
-            <div className="panel-header"><h2 className="h6 mb-0">{t('ເອກະສານແນບ')}</h2></div>
-            <div className="panel-body">
-              {filesQ.error && !filesQ.data ? <ErrorState error={filesQ.error} onRetry={() => void filesQ.reload()} />
-                : !filesQ.data ? <LoadingState />
-                  : <AttachmentPanel caseId={kase.id} caseNumber={kase.case_number} items={filesQ.data} onChanged={() => void Promise.all([filesQ.reload(true), histQ.reload(true)])} />}
             </div>
           </section>
         </div>

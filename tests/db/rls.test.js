@@ -350,3 +350,17 @@ test('dashboard_summary breaks cases down by company, module and department', as
   assert.ok(d.by_company.some((x) => x.id === null && x.name === null), 'unassigned bucket');
   assert.ok(d.by_department.some((x) => x.name === 'Accounting'));
 });
+
+test('cases_report counts attachments and notes per case', async () => {
+  const c = await as(db, s1, (tx) => newCase(tx, { title: 'ນັບໄຟລ໌ ແລະ ບັນທຶກ' }));
+  const row = async () => (await as(db, s2, (tx) => q(tx, 'select attachment_count, note_count from cases_report where id = $1', [c.id])))[0];
+  assert.deepEqual(await row(), { attachment_count: 0, note_count: 0 });
+  const path = `${c.case_number}/22222222-shot.png`;
+  await as(db, s1, (tx) => tx.query(`insert into storage.objects (bucket_id, name) values ('case-attachments', $1)`, [path]));
+  await as(db, s1, (tx) => tx.query(
+    `insert into case_attachments (case_id, file_name, file_path, file_type, file_size) values ($1, 'shot.png', $2, 'image/png', 1024)`, [c.id, path]));
+  for (const n of ['ໂທຫາຜູ້ແຈ້ງແລ້ວ', 'ລໍຖ້າອາໄຫຼ່']) {
+    await as(db, s1, (tx) => tx.query(`insert into case_history (case_id, action, note, changed_by) values ($1, 'note_added', $2, $3)`, [c.id, n, s1]));
+  }
+  assert.deepEqual(await row(), { attachment_count: 1, note_count: 2 });
+});

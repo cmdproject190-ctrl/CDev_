@@ -3,7 +3,7 @@ import { validateCase, toCasePayload, validatePassword, type CaseFormValues } fr
 import { checkFile, resolveFileType, safeStorageName } from './files';
 import { toCsv } from './csv';
 import { toThaiError } from './errors';
-import { addDays, isOverdue, todayBangkok, formatDate } from './format';
+import { addDays, daysBetween, dueInfo, isOverdue, todayBangkok, formatDate } from './format';
 
 const base: CaseFormValues = {
   received_date: '2026-12-09', title: 'เครื่องพิมพ์เสีย', category_id: 'c1', module_id: '', function_id: '', company_id: '', reporter_name: 'สมชาย',
@@ -86,4 +86,19 @@ describe('dates', () => {
   it('formats date-only values without shifting the day', () => {
     expect(formatDate('2026-12-09')).toContain('9');
   });
+});
+
+describe('dueInfo', () => {
+  it('is empty for closed cases or no due date', () => {
+    expect(dueInfo('2026-12-01', 'resolved', '2026-12-14')).toBeNull();
+    expect(dueInfo(null, 'new', '2026-12-14')).toBeNull();
+  });
+  it('tells overdue, due today, soon and later apart', () => {
+    expect(dueInfo('2026-12-12', 'new', '2026-12-14')?.tone).toBe('over');
+    expect(dueInfo('2026-12-12', 'new', '2026-12-14')?.text).toContain('2');
+    expect(dueInfo('2026-12-14', 'pending', '2026-12-14')?.tone).toBe('soon');
+    expect(dueInfo('2026-12-17', 'in_progress', '2026-12-14')?.tone).toBe('soon');
+    expect(dueInfo('2026-12-24', 'in_progress', '2026-12-14')).toEqual({ text: expect.stringContaining('10'), tone: 'normal' });
+  });
+  it('counts days across month ends', () => expect(daysBetween('2026-11-30', '2026-12-02')).toBe(2));
 });

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FilePlus2 } from 'lucide-react';
-import { listCases, type CaseFilters as Filters, type CaseSort } from '../services/cases';
+import { countCasesByStatus, listCases, type CaseFilters as Filters, type CaseSort } from '../services/cases';
+import { useAuth } from '../contexts/AuthContext';
+import { CaseStatusTabs } from '../components/cases/CaseStatusTabs';
 import { useAsync } from '../hooks/useAsync';
 import { useDebounce } from '../hooks/useDebounce';
 import { useRealtime } from '../hooks/useRealtime';
@@ -52,8 +54,11 @@ export function CasesPage() {
     setSp(writeFilters(effective, page, pageSize, sort), { replace: true });
   }, [key, page, pageSize, sort]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const { profile } = useAuth();
   const { data, error, loading, reload } = useAsync(() => listCases(effective, page, pageSize, sort), [key, page, pageSize, sort]);
-  const rt = useRealtime([{ table: 'cases' }], () => void reload(true));
+  const countKey = JSON.stringify({ ...effective, status: '' });
+  const countsQ = useAsync(() => countCasesByStatus(effective), [countKey]);
+  const rt = useRealtime([{ table: 'cases' }], () => { void reload(true); void countsQ.reload(true); });
 
   const onFilters = (f: Filters) => {
     setFilters(f);
@@ -67,13 +72,14 @@ export function CasesPage() {
         subtitle={t('ເຄສທັງໝົດໃນລະບົບ ສະມາຊິກທຸກຄົນເຫັນລາຍການດຽວກັນ')}
         actions={(
           <>
-            <RealtimeIndicator status={rt} onRefresh={() => void reload()} refreshing={loading} />
+            <RealtimeIndicator status={rt} onRefresh={() => { void reload(); void countsQ.reload(); }} refreshing={loading} />
             <Link to="/cases/new" className="btn btn-primary btn-sm"><FilePlus2 size={14} className="me-1" />{t('ເພີ່ມເຄສ')}</Link>
           </>
         )}
       />
       <div className="card panel">
         <div className="panel-body">
+          <CaseStatusTabs value={filters} counts={countsQ.data ?? null} meId={profile?.id} onChange={onFilters} />
           <CaseFilters value={filters} onChange={onFilters} />
           <div className="d-flex justify-content-end mb-2">
             <select className="form-select form-select-sm w-auto" aria-label={t('ຈັດລຽງລຳດັບ')} value={sort} onChange={(e) => { setSort(e.target.value as CaseSort); setPage(1); }}>

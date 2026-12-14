@@ -73,6 +73,22 @@ export async function listCases(f: CaseFilters, page: number, pageSize: number, 
   return { rows: (data ?? []) as CaseReportRow[], total: count ?? 0 };
 }
 
+/** ຈຳນວນເຄສແຍກຕາມສະຖານະ (ໃຊ້ຕົວກອງອື່ນທັງໝົດ ຍົກເວັ້ນສະຖານະ) ສຳລັບແຖບສະຖານະ */
+export async function countCasesByStatus(f: CaseFilters): Promise<Record<CaseStatus | 'all', number>> {
+  const base: CaseFilters = { ...f, status: '' };
+  const one = async (status?: CaseStatus) => {
+    let query = supabase.from('cases_report').select('id', { count: 'exact', head: true });
+    query = applyFilters(query, base);
+    if (status) query = query.eq('status', status);
+    const { count, error } = await query;
+    if (error) throw error;
+    return count ?? 0;
+  };
+  const keys = ['new', 'pending', 'in_progress', 'resolved', 'closed', 'rejected'] as const;
+  const [all, ...rest] = await Promise.all([one(), ...keys.map((k) => one(k))]);
+  return Object.fromEntries([['all', all], ...keys.map((k, i) => [k, rest[i]])]) as Record<CaseStatus | 'all', number>;
+}
+
 /** ดึงทุกแถวตามตัวกรอง (สำหรับรายงาน/ส่งออก) ทีละ 1,000 แถว */
 export async function fetchAllCases(f: CaseFilters, max = 20000): Promise<CaseReportRow[]> {
   const out: CaseReportRow[] = [];
