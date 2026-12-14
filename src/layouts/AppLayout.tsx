@@ -20,7 +20,7 @@ const NAV = [
   { to: '/reports', label: t('ລາຍງານ'), icon: BarChart3 },
   { to: '/categories', label: t('ປະເພດເຄສ'), icon: Tags },
   { to: '/modules', label: 'Module / Function', icon: Boxes },
-  { to: '/departments', label: t('ໜ່ວຍງານ'), icon: Building2 },
+  { to: '/departments', label: t('ໜ່ວຍງານ/ພະແນກ'), icon: Building2 },
   { to: '/companies', label: t('BU & ບໍລິສັດ'), icon: Briefcase },
 ];
 const ADMIN_NAV = [

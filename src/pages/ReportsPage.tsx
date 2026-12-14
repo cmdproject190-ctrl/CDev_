@@ -22,7 +22,7 @@ const COLUMNS: ExportColumn<CaseReportRow>[] = [
   { header: 'Module', value: (r) => r.module_name, width: 18 },
   { header: 'Function', value: (r) => r.function_name, width: 32 },
   { header: t('ຊື່ຜູ້ແຈ້ງ'), value: (r) => r.reporter_name, width: 20 },
-  { header: t('ໜ່ວຍງານ'), value: (r) => r.department, width: 18 },
+  { header: t('ໜ່ວຍງານ/ພະແນກ'), value: (r) => r.department, width: 18 },
   { header: t('ຄວາມສຳຄັນ'), value: (r) => PRIORITY_LABEL[r.priority], width: 12 },
   { header: t('ສະຖານະ'), value: (r) => STATUS_LABEL[r.status], width: 16 },
   { header: t('ຜູ້ຮັບຜິດຊອບ'), value: (r) => r.assignee_name ?? t('ຍັງບໍ່ມອບໝາຍ'), width: 20 },
@@ -61,7 +61,7 @@ function SummaryTable({ title, rows, total }: { title: string; rows: [string, nu
 }
 
 export function ReportsPage() {
-  const { categories, members, modules, companies, settings } = useLookups();
+  const { categories, members, modules, companies, departmentNames, settings } = useLookups();
   const toast = useToast();
   const today = todayBangkok();
   const [f, setF] = useState<CaseFilters>({ from: `${today.slice(0, 4)}-01-01`, to: today });
@@ -150,6 +150,10 @@ export function ReportsPage() {
             <select className="form-select form-select-sm" aria-label="Module" value={f.moduleId ?? ''} onChange={(e) => set({ moduleId: e.target.value })}>
               <option value="">{t('ທຸກ Module')}</option>
               {modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+            <select className="form-select form-select-sm" aria-label={t('ໜ່ວຍງານ/ພະແນກ')} value={f.department ?? ''} onChange={(e) => set({ department: e.target.value })}>
+              <option value="">{t('ທຸກໜ່ວຍງານ/ພະແນກ')}</option>
+              {departmentNames(f.department).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
             <select className="form-select form-select-sm" aria-label={t('ຜູ້ຮັບຜິດຊອບ')} value={f.assignedTo ?? ''} onChange={(e) => set({ assignedTo: e.target.value })}>
               <option value="">{t('ຜູ້ຮັບຜິດຊອບທັງໝົດ')}</option>

@@ -22,6 +22,8 @@ interface Lookups {
   companyName: (id: string | null | undefined) => string;
   /** ໜ່ວຍງານທີ່ເປີດໃຊ້ງານ + ຄ່າເດີມ (ຖ້າບໍ່ຢູ່ໃນລາຍການ) ເພື່ອບໍ່ໃຫ້ຫາຍຕອນແກ້ໄຂ */
   departmentOptions: (current?: string | null) => string[];
+  /** ທຸກໜ່ວຍງານ (ລວມທີ່ປິດໃຊ້ງານ) ສຳລັບຕົວກອງ ເພາະເຄສເກົ່າອາດໃຊ້ຢູ່ */
+  departmentNames: (current?: string | null) => string[];
   moduleName: (id: string | null | undefined) => string;
   functionName: (id: string | null | undefined) => string;
   members: Profile[];
@@ -94,6 +96,11 @@ export function LookupsProvider({ children }: { children: ReactNode }) {
       departments,
       companies,
       companyName: (id) => (id ? coById.get(id) ?? t('ບໍລິສັດທີ່ຖືກລຶບ') : '-'),
+      departmentNames: (current) => {
+        const list = departments.map((d) => d.name);
+        if (current && !list.includes(current)) list.push(current);
+        return list;
+      },
       departmentOptions: (current) => {
         const list = departments.filter((d) => d.is_active).map((d) => d.name);
         const v = current?.trim();

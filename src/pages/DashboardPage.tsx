@@ -123,7 +123,7 @@ type Source = 'company' | 'module' | 'department' | 'category';
 const SOURCES: { key: Source; label: string }[] = [
   { key: 'company', label: t('BU & ບໍລິສັດ') },
   { key: 'module', label: 'Module' },
-  { key: 'department', label: t('ໜ່ວຍງານ') },
+  { key: 'department', label: t('ໜ່ວຍງານ/ພະແນກ') },
   { key: 'category', label: t('ປະເພດເຄສ') },
 ];
 interface Group { key: string; name: string; count: number; open?: number; to?: string; muted?: boolean }
@@ -135,7 +135,7 @@ function sourceGroups(data: DashboardSummary, src: Source, link: Link_): Group[]
         : src === 'department' ? data.by_department ?? []
           : data.by_category;
   const to = (g: { id?: string | null; name: string | null }) => {
-    if (src === 'department') return g.name ? link({ q: g.name }) : undefined;
+    if (src === 'department') return g.name ? link({ department: g.name }) : undefined;
     if (!g.id) return undefined;
     return link(src === 'company' ? { companyId: g.id } : src === 'module' ? { moduleId: g.id } : { categoryId: g.id });
   };

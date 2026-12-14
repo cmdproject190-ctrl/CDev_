@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function CaseFilters({ value, onChange }: Props) {
-  const { categories, members, modules, companies } = useLookups();
+  const { categories, members, modules, companies, departmentNames } = useLookups();
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
   const active = Object.entries(value).some(([k, v]) => k !== 'q' && k !== 'status' && !!v);
 
@@ -43,6 +43,10 @@ export function CaseFilters({ value, onChange }: Props) {
         <select className="form-select form-select-sm" aria-label="Module" value={value.moduleId ?? ''} onChange={(e) => set({ moduleId: e.target.value })}>
           <option value="">{t('ທຸກ Module')}</option>
           {modules.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+        </select>
+        <select className="form-select form-select-sm" aria-label={t('ໜ່ວຍງານ/ພະແນກ')} value={value.department ?? ''} onChange={(e) => set({ department: e.target.value })}>
+          <option value="">{t('ທຸກໜ່ວຍງານ/ພະແນກ')}</option>
+          {departmentNames(value.department).map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
         <select className="form-select form-select-sm" aria-label={t('ຜູ້ຮັບຜິດຊອບ')} value={value.assignedTo ?? ''} onChange={(e) => set({ assignedTo: e.target.value })}>
           <option value="">{t('ຜູ້ຮັບຜິດຊອບທັງໝົດ')}</option>

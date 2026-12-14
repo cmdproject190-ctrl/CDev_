@@ -269,7 +269,7 @@ export function CaseDetailPage() {
                 <dt>Function</dt><dd>{functionName(kase.function_id)}</dd>
                 <dt>{t('BU & ບໍລິສັດ')}</dt><dd>{companyName(kase.company_id)}</dd>
                 <dt>{t('ຊື່ຜູ້ແຈ້ງ')}</dt><dd>{kase.reporter_name}</dd>
-                <dt>{t('ໜ່ວຍງານ')}</dt><dd>{kase.department ?? '-'}</dd>
+                <dt>{t('ໜ່ວຍງານ/ພະແນກ')}</dt><dd>{kase.department ?? '-'}</dd>
                 <dt>{t('ວັນທີຮັບເລື່ອງ')}</dt><dd>{formatDate(kase.received_date)}</dd>
               </dl>
               <hr className="my-3" />

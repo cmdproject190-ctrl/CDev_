@@ -95,8 +95,8 @@ export function CaseForm({ values, errors, onChange, caseNumber, mode, currentCa
         </FormField>
       </div>
       <div className="col-md-6">
-        <FormField label={t('ໜ່ວຍງານ')} htmlFor="f-department" error={errors.department}>
-          <SearchSelect id="f-department" label={t('ໜ່ວຍງານ')} value={values.department}
+        <FormField label={t('ໜ່ວຍງານ/ພະແນກ')} htmlFor="f-department" error={errors.department}>
+          <SearchSelect id="f-department" label={t('ໜ່ວຍງານ/ພະແນກ')} value={values.department}
             options={departmentOptions(values.department).map((d) => ({ value: d, label: d }))}
             placeholder={t('ພິມຄົ້ນຫາໜ່ວຍງານ ເຊັ່ນ Finance, IT')} disabled={disabled} invalid={!!errors.department}
             onChange={(v) => onChange({ department: v })} />

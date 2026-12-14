@@ -191,6 +191,19 @@ test('open filter lists new, pending and in-progress cases together', async ({ p
   await expect(page).not.toHaveURL(/status=open/);
 });
 
+test('department filter narrows the case list and stays in the URL', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/cases');
+  const sel = page.getByRole('combobox', { name: 'ໜ່ວຍງານ/ພະແນກ' });
+  await expect(sel.locator('option').first()).toHaveText('ທຸກໜ່ວຍງານ/ພະແນກ');
+  const name = departments[0].name;
+  const req = page.waitForRequest((r) => r.url().includes('/rest/v1/cases_report') && decodeURIComponent(r.url()).includes(`department=eq.${name}`) && r.method() === 'GET');
+  await sel.selectOption(name);
+  await req;
+  await expect(page).toHaveURL(new RegExp(`department=${encodeURIComponent(name).replace(/%20/g, '\\+')}`));
+  await page.screenshot({ path: `test-results/cases-department-${info.project.name}.png` });
+});
+
 test('history page groups consecutive events per case under day headings', async ({ page }, info) => {
   await mockSupabase(page, ADMIN);
   const yesterday = new Date(Date.now() - 86400000).toISOString();
@@ -339,15 +352,15 @@ test('module/function search box filters across modules and fills both fields', 
 test('department search box lists active departments and filters by typing', async ({ page }) => {
   await mockSupabase(page, S1);
   await page.goto('/cases/new');
-  const box = page.getByRole('combobox', { name: 'ໜ່ວຍງານ' });
-  const options = page.getByRole('listbox', { name: 'ໜ່ວຍງານ' }).getByRole('option');
+  const box = page.getByRole('combobox', { name: 'ໜ່ວຍງານ/ພະແນກ' });
+  const options = page.getByRole('listbox', { name: 'ໜ່ວຍງານ/ພະແນກ' }).getByRole('option');
   await box.click();
   await expect(options).toHaveText(['Accounting', 'IT']);
   await box.fill('acc');
   await expect(options).toHaveText(['Accounting']);
   await box.press('Enter');
   await expect(box).toHaveValue('Accounting');
-  await page.getByRole('button', { name: 'ລ້າງ ໜ່ວຍງານ' }).click();
+  await page.getByRole('button', { name: 'ລ້າງ ໜ່ວຍງານ/ພະແນກ' }).click();
   await expect(box).toHaveValue('');
 });
 
@@ -384,7 +397,7 @@ test('admin sees the departments management page', async ({ page }, info) => {
   await mockSupabase(page, ADMIN);
   await page.goto('/departments');
   await expect(page.getByRole('cell', { name: 'Legal', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'ເພີ່ມໜ່ວຍງານ' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'ເພີ່ມໜ່ວຍງານ/ພະແນກ' })).toBeVisible();
   await page.screenshot({ path: `test-results/departments-${info.project.name}.png`, fullPage: true });
 });
 

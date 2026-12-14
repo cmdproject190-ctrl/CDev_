@@ -155,7 +155,7 @@ function LookupListPage({ cfg, items }: { cfg: Config; items: Item[] }) {
 }
 
 const DEPARTMENTS: Config = {
-  table: 'departments', noun: t('ໜ່ວຍງານ'), title: t('ໜ່ວຍງານ'), maxLen: 120,
+  table: 'departments', noun: t('ໜ່ວຍງານ/ພະແນກ'), title: t('ໜ່ວຍງານ/ພະແນກ'), maxLen: 120,
   renameHint: t('ປ່ຽນຊື່ແລ້ວ ເຄສເກົ່າຍັງສະແດງຊື່ເດີມ'),
   deleteNote: t('ເຄສ ແລະ ຜູ້ໃຊ້ເດີມຍັງເກັບຊື່ນີ້ໄວ້ ແຕ່ຈະເລືອກໃໝ່ບໍ່ໄດ້'),
 };

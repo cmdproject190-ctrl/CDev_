@@ -72,7 +72,7 @@ export const FIELD_LABEL: Record<string, string> = {
   function_id: 'Function',
   company_id: t('BU & ບໍລິສັດ'),
   reporter_name: t('ຊື່ຜູ້ແຈ້ງ'),
-  department: t('ໜ່ວຍງານ'),
+  department: t('ໜ່ວຍງານ/ພະແນກ'),
   priority: t('ລະດັບຄວາມສຳຄັນ'),
   status: t('ສະຖານະ'),
   assigned_to: t('ຜູ້ຮັບຜິດຊອບ'),

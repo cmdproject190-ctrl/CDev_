@@ -73,7 +73,7 @@ function UserModal({ user, selfId, onClose, onSaved }: { user: ManagedUser | nul
       <FormField label={t('ຊື່-ນາມສະກຸນ')} htmlFor="u-name" required>
         <input id="u-name" className="form-control" maxLength={120} value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </FormField>
-      <FormField label={t('ໜ່ວຍງານ')} htmlFor="u-dept">
+      <FormField label={t('ໜ່ວຍງານ/ພະແນກ')} htmlFor="u-dept">
         <select id="u-dept" className="form-select" value={department} onChange={(e) => setDepartment(e.target.value)}>
           <option value="">{t('— ບໍ່ລະບຸ —')}</option>
           {departmentOptions(department).map((d) => <option key={d} value={d}>{d}</option>)}
@@ -166,7 +166,7 @@ export function UsersPage() {
                 : (
                   <div className="table-responsive">
                     <table className="table align-middle data-table mb-0">
-                      <thead><tr><th>{t('ຊື່')}</th><th>{t('ໜ່ວຍງານ')}</th><th>{t('ບົດບາດ')}</th><th>{t('ສະຖານະ')}</th><th>{t('ເຂົ້າໃຊ້ຫຼ້າສຸດ')}</th><th className="text-end">{t('ຈັດການ')}</th></tr></thead>
+                      <thead><tr><th>{t('ຊື່')}</th><th>{t('ໜ່ວຍງານ/ພະແນກ')}</th><th>{t('ບົດບາດ')}</th><th>{t('ສະຖານະ')}</th><th>{t('ເຂົ້າໃຊ້ຫຼ້າສຸດ')}</th><th className="text-end">{t('ຈັດການ')}</th></tr></thead>
                       <tbody>
                         {data.map((u) => {
                           const self = u.id === profile?.id;

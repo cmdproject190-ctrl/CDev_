@@ -519,4 +519,6 @@ export const EN: Record<string, string> = {
   'ໃໝ່': 'New',
   'ແກ້ໄຂຂໍ້ມູນ {0} ຄັ້ງ': 'Edited {0} times',
   'ເບິ່ງແຕ່ລະຄັ້ງ': 'Show each edit',
+  'ໜ່ວຍງານ/ພະແນກ': 'Department',
+  'ທຸກໜ່ວຍງານ/ພະແນກ': 'All departments',
 };
