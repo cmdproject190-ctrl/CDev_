@@ -166,9 +166,10 @@ export interface DashboardSummary {
   by_status: Partial<Record<CaseStatus, number>>;
   by_priority: Partial<Record<Priority, number>>;
   overdue: number;
-  by_category: { id: string; name: string; count: number }[];
-  /** new / pending / in_progress ມີຫຼັງຣັນ migration 1500 */
-  by_assignee: { id: string | null; name: string; count: number; open: number; new?: number; pending?: number; in_progress?: number }[];
+  /** open ມີຫຼັງຣັນ migration 1600 */
+  by_category: { id: string; name: string; count: number; open?: number }[];
+  /** new / pending / in_progress ມີຫຼັງຣັນ migration 1500, overdue ຫຼັງ 1600 */
+  by_assignee: { id: string | null; name: string; count: number; open: number; new?: number; pending?: number; in_progress?: number; overdue?: number }[];
   /** id / name ເປັນ null = ເຄສທີ່ບໍ່ໄດ້ລະບຸ */
   by_company: { id: string | null; name: string | null; count: number; open: number }[];
   by_module: { id: string | null; name: string | null; count: number; open: number }[];

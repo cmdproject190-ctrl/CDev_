@@ -65,7 +65,7 @@ const summary = {
   by_status: { new: 2, pending: 1, in_progress: 2, resolved: 1, closed: 1, rejected: 1 },
   by_priority: { low: 2, medium: 2, high: 2, urgent: 2 }, overdue: 3,
   by_category: [{ id: CAT[0], name: 'ฮาร์ดแวร์', count: 3 }, { id: CAT[1], name: 'ซอฟต์แวร์', count: 3 }, { id: CAT[2], name: 'เครือข่าย', count: 2 }],
-  by_assignee: [{ id: ADMIN, name: 'สมศักดิ์ ผู้ดูแล', count: 3, open: 2, new: 1, pending: 0, in_progress: 1 }, { id: S1, name: 'สมหญิง ใจดี', count: 3, open: 1, new: 0, pending: 1, in_progress: 0 }, { id: S2, name: 'วิชัย ขยันงาน', count: 1, open: 1, new: 0, pending: 0, in_progress: 1 }, { id: null, name: 'ยังไม่มอบหมาย', count: 1, open: 1, new: 1, pending: 0, in_progress: 0 }],
+  by_assignee: [{ id: ADMIN, name: 'สมศักดิ์ ผู้ดูแล', count: 3, open: 2, new: 1, pending: 0, in_progress: 1, overdue: 1 }, { id: S1, name: 'สมหญิง ใจดี', count: 3, open: 1, new: 0, pending: 1, in_progress: 0, overdue: 0 }, { id: S2, name: 'วิชัย ขยันงาน', count: 1, open: 1, new: 0, pending: 0, in_progress: 1, overdue: 2 }, { id: null, name: 'ยังไม่มอบหมาย', count: 1, open: 1, new: 1, pending: 0, in_progress: 0, overdue: 0 }],
   previous_total: 6,
   by_priority_open: { low: 1, medium: 1, high: 1, urgent: 2 },
   attention: { overdue: 3, due_soon: 2, unassigned: 1 },
@@ -141,33 +141,41 @@ async function mockSupabase(page: Page, me: string) {
   });
 }
 
-test('admin dashboard renders tiles and charts', async ({ page }, info) => {
+test('admin dashboard renders tiles, charts and tables', async ({ page }, info) => {
   await mockSupabase(page, ADMIN);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await expect(page.locator('.stat-label', { hasText: 'ເຄສທັງໝົດ' })).toBeVisible();
-  await expect(page.getByText('ຕາມປະເພດເຄສ')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'ຕາມ BU & ບໍລິສັດ' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'ຕາມ Module' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'ຕາມໜ່ວຍງານ' })).toBeVisible();
-  // 11 ບໍລິສັດ: 9 ອັນດັບ + "ອື່ນໆ (2 ລາຍການ)" + ບໍ່ລະບຸ
-  await expect(page.getByText('ອື່ນໆ (2 ລາຍການ)')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Boss House' })).toHaveAttribute('href', /companyId=co-0/);
-  await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible();
-  if (info.project.name === 'desktop') await expect(page.getByRole('link', { name: 'ຈັດການຜູ້ໃຊ້ງານ' })).toBeVisible();
-  await page.screenshot({ path: `test-results/dashboard-${info.project.name}.png`, fullPage: true });
-  // ລາຍລະອຽດເພີ່ມ (migration 1500)
-  await expect(page.getByRole('status').filter({ hasText: 'ກາຍກຳນົດ 3 ເຄສ' })).toBeVisible();
-  await expect(page.locator('.stat-tile', { hasText: 'ສຳເລັດຕາມກຳນົດ' })).toContainText('50%');
   await expect(page.locator('.stat-tile', { hasText: 'ເຄສທັງໝົດ' })).toContainText('2 ຈາກຊ່ວງກ່ອນ');
-  await expect(page.getByRole('heading', { name: 'ຕ້ອງຈັດການດ່ວນ' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'ຮັບເຂົ້າ ທຽບກັບ ແກ້ໄຂແລ້ວ' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'ພາລະງານຕໍ່ຜູ້ຮັບຜິດຊອບ' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'ກິດຈະກຳລ່າສຸດ' })).toBeVisible();
-  const timeline = page.locator('section', { has: page.getByRole('heading', { name: 'ຮັບເຂົ້າ ທຽບກັບ ແກ້ໄຂແລ້ວ' }) });
+  await expect(page.locator('.stat-tile', { hasText: 'ກາຍກຳນົດ' })).toContainText('ໃກ້ຄົບກຳນົດອີກ 2 ເຄສ');
+  await expect(page.locator('.stat-tile', { hasText: 'ປິດແລ້ວ' })).toContainText('ສຳເລັດຕາມກຳນົດ 50%');
+  await expect(page.locator('.stat-tile')).toHaveCount(4);
+  // ວົງມົນສະຖານະ: ຈຳນວນລວມຢູ່ກາງ ແລະ ລິ້ງໄປລາຍການເຄສ
+  await expect(page.getByRole('img', { name: /ທັງໝົດ 8 ເຄສ/ })).toBeVisible();
+  await expect(page.locator('.donut-legend').getByRole('link', { name: 'ເຄສໃໝ່' })).toHaveAttribute('href', /status=new/);
+  // ກຣາຟແທ່ງຊຸດດຽວ ພ້ອມຕົວເລກເທິງແທ່ງ
+  await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible();
+  await expect(page.locator('.recharts-label-list').first()).toBeVisible();
+  await page.screenshot({ path: `test-results/dashboard-${info.project.name}.png`, fullPage: true });
+  const timeline = page.locator('section', { has: page.getByRole('heading', { name: 'ຈຳນວນເຄສທີ່ຮັບເລື່ອງ' }) });
   await timeline.getByRole('button', { name: 'ຕາຕະລາງ' }).click();
   await expect(timeline.getByRole('cell', { name: '11', exact: true })).toBeVisible();
-  await expect(timeline.getByRole('row', { name: / 11 9$/ })).toBeVisible();
+  // ຕາຕະລາງ
+  await expect(page.getByRole('heading', { name: 'ຕ້ອງຈັດການດ່ວນ' })).toBeVisible();
+  const team = page.locator('section', { has: page.getByRole('heading', { name: 'ແຕ່ລະຄົນຖືເຄສ' }) });
+  await expect(team.getByRole('columnheader', { name: 'ກາຍກຳນົດ' })).toBeVisible();
+  await expect(team.getByRole('row').nth(1)).toContainText('สมศักดิ์ ผู้ดูแล');
+  await expect(team.getByRole('row').last()).toContainText('ຍັງບໍ່ມອບໝາຍ');
+  const sources = page.locator('section', { has: page.getByRole('heading', { name: 'ເຄສມາຈາກໃສ' }) });
+  // 11 ບໍລິສັດ: 9 ອັນດັບ + "ອື່ນໆ (2 ລາຍການ)" + ບໍ່ລະບຸ
+  await expect(sources.getByText('ອື່ນໆ (2 ລາຍການ)')).toBeVisible();
+  await expect(sources.getByRole('link', { name: 'Boss House' })).toHaveAttribute('href', /companyId=co-0/);
+  await sources.getByRole('button', { name: 'Module' }).click();
+  await expect(sources.getByRole('link', { name: 'Accounting' })).toHaveAttribute('href', /moduleId=m1/);
+  await sources.getByRole('button', { name: 'ປະເພດເຄສ' }).click();
+  await expect(sources.getByRole('row', { name: /ฮาร์ดแวร์ 3 - -/ })).toBeVisible();
+  await sources.getByRole('button', { name: 'BU & ບໍລິສັດ' }).click();
+  if (info.project.name === 'desktop') await expect(page.getByRole('link', { name: 'ຈັດການຜູ້ໃຊ້ງານ' })).toBeVisible();
 });
 
 test('history page groups consecutive events per case under day headings', async ({ page }, info) => {
@@ -200,7 +208,7 @@ test('language switch shows the UI in English and back to Lao', async ({ page },
   await expect(page.locator('.stat-label', { hasText: 'ເຄສທັງໝົດ' })).toBeVisible();
   await page.getByRole('button', { name: 'EN' }).click();
   await expect(page.locator('.stat-label', { hasText: 'Total cases' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'By BU & Company' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Where cases come from' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.screenshot({ path: `test-results/en-dashboard-${info.project.name}.png`, fullPage: true });
   for (const [path, file] of [['/cases', 'cases'], ['/cases/new', 'create'], ['/history', 'history'], ['/reports', 'reports'], [`/cases/${detail.id}`, 'detail']]) {

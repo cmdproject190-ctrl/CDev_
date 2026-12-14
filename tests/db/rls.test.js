@@ -384,3 +384,17 @@ test('dashboard_summary adds attention, resolution, workload and resolved timeli
   const openSum = Object.values(d.by_priority_open).reduce((t, n) => t + n, 0);
   assert.equal(openSum, (d.by_status.new ?? 0) + (d.by_status.pending ?? 0) + (d.by_status.in_progress ?? 0));
 });
+
+test('dashboard_summary adds overdue per assignee and open per category', async () => {
+  const today = (await q(db, `select (now() at time zone 'Asia/Bangkok')::date::text d`))[0].d;
+  const c = await as(db, s1, (tx) => newCase(tx, { title: 'ກາຍກຳນົດຂອງ s2' }));
+  await as(db, admin, (tx) => tx.query(`update cases set received_date = $2::date - 5, due_date = $2::date - 2, assigned_to = $3 where id = $1`, [c.id, today, s2]));
+  const d = (await as(db, s1, (tx) => q(tx, `select dashboard_summary() d`)))[0].d;
+  const mine = d.by_assignee.find((a) => a.id === s2);
+  assert.ok(mine.overdue >= 1 && mine.overdue <= mine.open);
+  const overdue = (await q(db, `select count(*)::int n from cases where status in ('new','pending','in_progress') and due_date < $1::date`, [today]))[0].n;
+  assert.equal(d.by_assignee.reduce((t, a) => t + a.overdue, 0), overdue);
+  assert.ok(d.by_category.every((g) => typeof g.open === 'number' && g.open <= g.count));
+  const open = (d.by_status.new ?? 0) + (d.by_status.pending ?? 0) + (d.by_status.in_progress ?? 0);
+  assert.equal(d.by_category.reduce((t, g) => t + g.open, 0), open);
+});
