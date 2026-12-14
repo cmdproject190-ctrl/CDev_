@@ -23,11 +23,15 @@ function TooltipBox({ active, payload, twoSeries }: { active?: boolean; payload?
 
 /**
  * ຈຳນວນເຄສຕໍ່ຊ່ວງເວລາ. ຖ້າມີ resolved: ສອງແທ່ງ (ຮັບເຂົ້າ / ແກ້ໄຂແລ້ວ) ພ້ອມ legend
- * ຖ້າບໍ່ມີ: ຊຸດດຽວ (ບໍ່ມີ legend ເພາະຊື່ກຣາຟບອກແລ້ວ) ແລະ ສະແດງຕົວເລກເທິງແທ່ງເມື່ອມີບໍ່ເກີນ 16 ແທ່ງ
+ * ຖ້າບໍ່ມີ: ຊຸດດຽວ (ບໍ່ມີ legend ເພາະຊື່ກຣາຟບອກແລ້ວ)
+ * ສະແດງຕົວເລກເທິງແທ່ງເມື່ອມີບໍ່ເກີນ 16 ຊ່ວງເວລາ
  */
 export function TimelineChart({ data }: { data: TimelinePoint[] }) {
   const twoSeries = data.some((p) => p.resolved !== undefined);
-  const labels = !twoSeries && data.length <= 16;
+  const labels = data.length <= 16;
+  const label = (dataKey: string) => (
+    <LabelList dataKey={dataKey} position="top" offset={6} fill={VIZ.textPrimary} fontSize={12} fontWeight={600} formatter={(v: unknown) => (Number(v) > 0 ? formatNumber(Number(v)) : '')} />
+  );
   return (
     <>
       {twoSeries && (
@@ -44,9 +48,13 @@ export function TimelineChart({ data }: { data: TimelinePoint[] }) {
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: VIZ.textSecondary, fontSize: 12 }} width={44} tickFormatter={(v: number) => formatNumber(v)} />
             <Tooltip content={<TooltipBox twoSeries={twoSeries} />} cursor={{ fill: 'rgba(79,70,229,0.06)' }} />
             <Bar dataKey="value" name={t('ຮັບເຂົ້າ')} fill={VIZ.series} maxBarSize={twoSeries ? 16 : 24} radius={[4, 4, 0, 0]} activeBar={{ fill: VIZ.seriesHover }} isAnimationActive={false}>
-              {labels && <LabelList dataKey="value" position="top" offset={6} fill={VIZ.textPrimary} fontSize={12} fontWeight={600} formatter={(v: unknown) => (Number(v) > 0 ? formatNumber(Number(v)) : '')} />}
+              {labels && label('value')}
             </Bar>
-            {twoSeries && <Bar dataKey="resolved" name={t('ແກ້ໄຂແລ້ວ')} fill={VIZ.resolved} maxBarSize={16} radius={[4, 4, 0, 0]} isAnimationActive={false} />}
+            {twoSeries && (
+              <Bar dataKey="resolved" name={t('ແກ້ໄຂແລ້ວ')} fill={VIZ.resolved} maxBarSize={16} radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                {labels && label('resolved')}
+              </Bar>
+            )}
           </BarChart>
         </ResponsiveContainer>
       </div>

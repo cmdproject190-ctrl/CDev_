@@ -154,13 +154,15 @@ test('admin dashboard renders tiles, charts and tables', async ({ page }, info) 
   // ວົງມົນສະຖານະ: ຈຳນວນລວມຢູ່ກາງ ແລະ ລິ້ງໄປລາຍການເຄສ
   await expect(page.getByRole('img', { name: /ທັງໝົດ 8 ເຄສ/ })).toBeVisible();
   await expect(page.locator('.donut-legend').getByRole('link', { name: 'ເຄສໃໝ່' })).toHaveAttribute('href', /status=new/);
-  // ກຣາຟແທ່ງຊຸດດຽວ ພ້ອມຕົວເລກເທິງແທ່ງ
+  // ກຣາຟແທ່ງຄູ່ ຮັບເຂົ້າ / ແກ້ໄຂແລ້ວ ພ້ອມຕົວເລກເທິງແທ່ງ
   await expect(page.locator('.recharts-bar-rectangle').first()).toBeVisible();
   await expect(page.locator('.recharts-label-list').first()).toBeVisible();
   await page.screenshot({ path: `test-results/dashboard-${info.project.name}.png`, fullPage: true });
-  const timeline = page.locator('section', { has: page.getByRole('heading', { name: 'ຈຳນວນເຄສທີ່ຮັບເລື່ອງ' }) });
+  const timeline = page.locator('section', { has: page.getByRole('heading', { name: 'ຮັບເຂົ້າ ທຽບກັບ ແກ້ໄຂແລ້ວ' }) });
+  await expect(timeline.locator('.recharts-bar-rectangle')).toHaveCount(24);
   await timeline.getByRole('button', { name: 'ຕາຕະລາງ' }).click();
   await expect(timeline.getByRole('cell', { name: '11', exact: true })).toBeVisible();
+  await expect(timeline.getByRole('row', { name: / 11 9$/ })).toBeVisible();
   // ຕາຕະລາງ
   await expect(page.getByRole('heading', { name: 'ຕ້ອງຈັດການດ່ວນ' })).toBeVisible();
   const team = page.locator('section', { has: page.getByRole('heading', { name: 'ແຕ່ລະຄົນຖືເຄສ' }) });
