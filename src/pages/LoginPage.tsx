@@ -69,7 +69,7 @@ export function LoginPage() {
       <form className="login-card" onSubmit={submit} noValidate>
         <div className="d-flex justify-content-end"><LangSwitch /></div>
         <div className="text-center mb-4">
-          <div className="brand-mark brand-mark-lg mx-auto mb-3" aria-hidden="true">C</div>
+          <img src="/cmd-logo-full.png" alt="CMD – Compliance Monitoring Department" className="login-logo mx-auto mb-3" width={220} height={125} />
           <h1 className="h4 mb-1">{t('ລະບົບຈັດການເຄສ')}</h1>
           <div className="text-secondary small">{t('ເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີທີ່ຜູ້ດູແລລະບົບສ້າງໃຫ້')}</div>
         </div>

@@ -52,12 +52,11 @@ export function AppLayout() {
     <div className="app-shell">
       <aside className={`sidebar${sidebarOpen ? ' open' : ''}`} aria-label={t('ເມນູຫຼັກ')}>
         <div className="sidebar-brand">
-          <div className="brand-mark" aria-hidden="true">C</div>
           <div className="min-w-0">
-            <div className="fw-semibold text-truncate">{settings.organization_name}</div>
-            <div className="small opacity-75">{t('ລະບົບຈັດການເຄສ')}</div>
+            <img src="/cmd-logo.png" alt="CMD – Compliance Monitoring Department" className="brand-logo" width={140} height={66} />
+            <div className="brand-sub text-truncate">{settings.organization_name}</div>
           </div>
-          <button type="button" className="btn-close-plain text-white d-lg-none ms-auto" aria-label={t('ປິດເມນູ')} onClick={() => setSidebarOpen(false)}><X size={20} /></button>
+          <button type="button" className="btn-close-plain d-lg-none ms-auto align-self-start" aria-label={t('ປິດເມນູ')} onClick={() => setSidebarOpen(false)}><X size={20} /></button>
         </div>
         <nav className="sidebar-nav">
           {NAV.map(link)}

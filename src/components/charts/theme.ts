@@ -1,7 +1,7 @@
-// โทเคนกราฟ (ค่าจาก reference palette ของแนวทาง data-viz) — กราฟทุกตัวใช้สีเดียว (sequential blue)
+// โทเคนกราฟ (ค่าจาก reference palette ของแนวทาง data-viz) — กราฟทุกตัวใช้สีเดียว (indigo)
 export const VIZ = {
-  series: '#257de0',
-  seriesHover: '#1b64be',
+  series: '#6366f1',
+  seriesHover: '#4f46e5',
   grid: '#e7e7e7',
   axis: '#c2c2c2',
   textPrimary: '#191919',
