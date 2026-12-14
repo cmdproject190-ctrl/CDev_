@@ -19,7 +19,7 @@ function Counts({ r }: { r: CaseReportRow }) {
 
 function Assignee({ name }: { name: string | null }) {
   return name
-    ? <span className="d-inline-flex align-items-center gap-2"><Avatar name={name} /><span>{name}</span></span>
+    ? <span className="assignee"><Avatar name={name} /><span className="text-truncate" title={name}>{name}</span></span>
     : <span className="text-unassigned">{t('ຍັງບໍ່ມອບໝາຍ')}</span>;
 }
 
@@ -33,7 +33,7 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
               <th>{t('ລະຫັດ / ວັນທີຮັບ')}</th>
               <th>{t('ຫົວຂໍ້ເລື່ອງ / ຜູ້ແຈ້ງ')}</th>
               <th>Module</th>
-              <th>{t('BU & ບໍລິສັດ / ປະເພດ')}</th>
+              <th className="d-none d-xxl-table-cell">{t('BU & ບໍລິສັດ / ປະເພດ')}</th>
               <th>{t('ສະຖານະ')}</th>
               <th>{t('ຄວາມສຳຄັນ')}</th>
               <th>{t('ຜູ້ຮັບຜິດຊອບ')}</th>
@@ -62,7 +62,7 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
                     </>
                     : <span className="small text-secondary">-</span>}
                 </td>
-                <td className="mw-company">
+                <td className="mw-company d-none d-xxl-table-cell">
                   <div className="small text-truncate" title={r.company_name ?? undefined}>{r.company_name ?? <span className="text-secondary">-</span>}</div>
                   <div className="small text-secondary text-truncate">{r.category_name}</div>
                 </td>

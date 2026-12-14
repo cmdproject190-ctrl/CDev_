@@ -1,4 +1,4 @@
-import { AlertCircle, Clock } from 'lucide-react';
+import { AlertCircle, ArrowUp, Clock } from 'lucide-react';
 import type { CaseStatus, Priority, Role } from '../../types/database';
 import { dueInfo } from '../../utils/format';
 import { PRIORITY_BADGE, PRIORITY_LABEL, ROLE_LABEL, STATUS_BADGE, STATUS_LABEL } from '../../utils/labels';
@@ -9,7 +9,12 @@ export function StatusBadge({ status }: { status: CaseStatus }) {
 }
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
-  return <span className={PRIORITY_BADGE[priority]}>{PRIORITY_LABEL[priority]}</span>;
+  return (
+    <span className={PRIORITY_BADGE[priority]}>
+      {(priority === 'high' || priority === 'urgent') && <ArrowUp size={12} strokeWidth={2.5} aria-hidden="true" />}
+      {PRIORITY_LABEL[priority]}
+    </span>
+  );
 }
 
 export function OverdueBadge() {

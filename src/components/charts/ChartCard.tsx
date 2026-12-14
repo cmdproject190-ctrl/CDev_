@@ -19,8 +19,9 @@ export function ChartCard({ title, subtitle, children, table }: Props) {
           <h2 className="h6 mb-0">{title}</h2>
           {subtitle && <div className="small text-secondary">{subtitle}</div>}
         </div>
-        <button type="button" className="btn btn-sm btn-light" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}>
-          {asTable ? <><BarChart3 size={14} className="me-1" />{t('ກຣາຟ')}</> : <><Table2 size={14} className="me-1" />{t('ຕາຕະລາງ')}</>}
+        <button type="button" className="btn-icon" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}
+          aria-label={asTable ? t('ກຣາຟ') : t('ຕາຕະລາງ')} title={asTable ? t('ກຣາຟ') : t('ຕາຕະລາງ')}>
+          {asTable ? <BarChart3 size={15} aria-hidden="true" /> : <Table2 size={15} aria-hidden="true" />}
         </button>
       </div>
       <div className="panel-body">

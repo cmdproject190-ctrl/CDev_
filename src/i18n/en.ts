@@ -500,4 +500,6 @@ export const EN: Record<string, string> = {
   'ຍັງຄ້າງ / ທັງໝົດ': 'Open / total',
   'ກິດຈະກຳລ່າສຸດ': 'Recent activity',
   'ປະຫວັດທັງໝົດ': 'Full history',
+  'ຄ້າງ {0}': '{0} open',
+  'ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ': 'Click a name to see its cases',
 };

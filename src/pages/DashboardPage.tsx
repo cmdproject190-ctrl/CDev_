@@ -36,8 +36,6 @@ function rangeParams(r: Range): { from: string | null; bucket: 'day' | 'week' | 
 
 const NONE = t('ບໍ່ລະບຸ');
 
-/** ຂໍ້ຄວາມໃຕ້ແຖບ: ເຄສທີ່ຍັງບໍ່ຈົບ (ໃໝ່ / ລໍຖ້າ / ກຳລັງດຳເນີນການ) */
-const openText = (open: number) => (open > 0 ? t('ຍັງຄ້າງ {0} ເຄສ', formatNumber(open)) : t('ສຳເລັດທັງໝົດ'));
 const TOP = 10;
 
 interface Group { id?: string | null; name: string | null; count: number; open: number }
@@ -50,16 +48,16 @@ function toBars(groups: Group[], link: (g: Group) => string | undefined): Ranked
   const named = groups.filter((g) => g.name !== null);
   const none = groups.find((g) => g.name === null);
   const items: RankedItem[] = named.slice(0, named.length > TOP ? TOP - 1 : TOP).map((g) => ({
-    key: g.id ?? g.name ?? '', label: g.name ?? NONE, value: g.count, detail: openText(g.open), to: link(g),
+    key: g.id ?? g.name ?? '', label: g.name ?? NONE, value: g.count, open: g.open, to: link(g),
   }));
   if (named.length > TOP) {
     const rest = named.slice(TOP - 1);
     items.push({
       key: '__other', label: t('ອື່ນໆ ({0} ລາຍການ)', rest.length), muted: true,
-      value: rest.reduce((sum, g) => sum + g.count, 0), detail: openText(rest.reduce((sum, g) => sum + g.open, 0)),
+      value: rest.reduce((sum, g) => sum + g.count, 0), open: rest.reduce((sum, g) => sum + g.open, 0),
     });
   }
-  if (none) items.push({ key: '__none', label: NONE, value: none.count, detail: openText(none.open), muted: true });
+  if (none) items.push({ key: '__none', label: NONE, value: none.count, open: none.open, muted: true });
   return items;
 }
 
@@ -391,19 +389,19 @@ export function DashboardPage() {
             </div>
 
             <div className="col-lg-6 col-xl-4">
-              <ChartCard title={t('ຕາມ BU & ບໍລິສັດ')} subtitle={t('ຕົວເລກທ້າຍແຖບ = ເຄສທັງໝົດ · ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ')}
+              <ChartCard title={t('ຕາມ BU & ບໍລິສັດ')} subtitle={t('ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ')}
                 table={groupTable(t('BU & ບໍລິສັດ'), companies)}>
                 <RankedBars items={toBars(companies, (g) => (g.id ? casesLink({ companyId: g.id }) : undefined))} />
               </ChartCard>
             </div>
             <div className="col-lg-6 col-xl-4">
-              <ChartCard title={t('ຕາມ Module')} subtitle={t('ຕົວເລກທ້າຍແຖບ = ເຄສທັງໝົດ · ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ')}
+              <ChartCard title={t('ຕາມ Module')} subtitle={t('ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ')}
                 table={groupTable('Module', modulesData)}>
                 <RankedBars items={toBars(modulesData, (g) => (g.id ? casesLink({ moduleId: g.id }) : undefined))} />
               </ChartCard>
             </div>
             <div className="col-lg-6 col-xl-4">
-              <ChartCard title={t('ຕາມໜ່ວຍງານ')} subtitle={t('ຕົວເລກທ້າຍແຖບ = ເຄສທັງໝົດ')}
+              <ChartCard title={t('ຕາມໜ່ວຍງານ')} subtitle={t('ກົດຊື່ເພື່ອເບິ່ງລາຍການເຄສ')}
                 table={groupTable(t('ໜ່ວຍງານ'), departmentsData)}>
                 <RankedBars items={toBars(departmentsData, (g) => (g.name ? casesLink({ q: g.name }) : undefined))} />
               </ChartCard>

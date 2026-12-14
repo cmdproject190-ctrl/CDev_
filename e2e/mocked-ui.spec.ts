@@ -225,7 +225,7 @@ test('case list renders rows, badges and pagination', async ({ page }, info) => 
     await expect(page.getByRole('columnheader', { name: 'Module' })).toBeVisible();
     await expect(page.getByRole('cell', { name: /Accounting.*General Ledger › Journal Vouchers/ })).toBeVisible();
     await expect(page.getByRole('table').getByTitle('ໄຟລ໌ແນບ 2 ໄຟລ໌')).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'BU & ບໍລິສັດ / ປະເພດ' })).toBeVisible();
+    await expect(page.locator('th', { hasText: 'BU & ບໍລິສັດ / ປະເພດ' })).toHaveCount(1); // ສະແດງເມື່ອຈໍ ≥ 1400px
   }
   // ແຖບສະຖານະ (ພ້ອມຈຳນວນ) ແລະ ກອງດ່ວນ
   await expect(page.getByRole('tab', { name: /ທັງໝົດ\s*8/ })).toHaveAttribute('aria-selected', 'true');
