@@ -49,6 +49,8 @@ const cases = statuses.map((status, i) => ({
   reporter_name: ['คุณสมชาย', 'คุณมาลี', 'คุณประยุทธ', 'คุณอรุณี', 'คุณวีระ', 'คุณนภา', 'คุณกิตติ', 'คุณสุดา'][i],
   department: ['บัญชี', 'การเงิน', 'ธุรการ', null, 'บุคคล', 'บัญชี', 'การตลาด', 'ธุรการ'][i],
   category_name: categories[i % 3].name, category_id: categories[i % 3].id,
+  module_name: ['Accounting', 'Budget', null, 'Accounting', 'Purchase', null, 'Finance', 'Expenses'][i],
+  function_name: ['General Ledger › Journal Vouchers', 'Planning › OPEX', null, null, 'Requests › Purchase Request', null, 'Payments', null][i],
   priority: ['high', 'medium', 'urgent', 'low', 'medium', 'low', 'high', 'urgent'][i],
   status,
   assignee_name: i === 7 ? null : profiles[i % 3].full_name, assigned_to: i === 7 ? null : profiles[i % 3].id,
@@ -204,6 +206,10 @@ test('case list renders rows, badges and pagination', async ({ page }, info) => 
   await expect(page.locator('.badge-overdue').filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/ສະແດງ 1–8 ຈາກ 8 ລາຍການ/)).toBeVisible();
   await page.screenshot({ path: `test-results/cases-${info.project.name}.png`, fullPage: true });
+  if (info.project.name === 'desktop') {
+    await expect(page.getByRole('columnheader', { name: 'Module' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /Accounting.*General Ledger › Journal Vouchers/ })).toBeVisible();
+  }
 });
 
 test('case detail renders info, history and staff has no delete button', async ({ page }, info) => {
