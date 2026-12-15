@@ -598,4 +598,9 @@ export const EN: Record<string, string> = {
   'ແລະ ອີກ {0} ເຄສ': 'and {0} more',
   'ລຶບແລ້ວ {0} ເຄສ': '{0} cases deleted',
   'ລຶບບໍ່ສຳເລັດ {0} ເຄສ: {1}': 'Could not delete {0} case(s): {1}',
+  'ຕໍ່ໄປ': 'Next',
+  'ຂັ້ນຕອນ {0} ຈາກ {1}': 'Step {0} of {1}',
+  'ຢືນຢັນອີກຄັ້ງ': 'Confirm again',
+  'ແນ່ໃຈແທ້ບໍ່ວ່າຈະລຶບ': 'Are you sure you want to delete',
+  'ເຄສ ແລະ ໄຟລ໌ແນບຈະຖືກລຶບຖາວອນ ກູ້ຄືນບໍ່ໄດ້': 'The case(s) and attachments will be deleted permanently and cannot be recovered',
 };

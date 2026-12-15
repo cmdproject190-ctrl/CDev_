@@ -14,7 +14,7 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState, ErrorState, InlineError, LoadingState } from '../components/ui/States';
 import { Avatar, DueHint, PriorityBadge, StatusBadge } from '../components/ui/Badges';
 import { StatusStepper } from '../components/cases/StatusStepper';
-import { ConfirmDialog } from '../components/ui/Modal';
+import { DeleteConfirm } from '../components/ui/DeleteConfirm';
 import { RealtimeIndicator } from '../components/ui/RealtimeIndicator';
 import { CaseForm } from '../components/cases/CaseForm';
 import { StatusModal } from '../components/cases/StatusModal';
@@ -285,7 +285,7 @@ export function CaseDetailPage() {
       {modal === 'status' && <StatusModal kase={kase} onClose={() => setModal(null)} onDone={() => { setModal(null); void reloadAll(); }} />}
       {modal === 'assign' && <AssignModal kase={kase} onClose={() => setModal(null)} onDone={() => { setModal(null); void reloadAll(); }} />}
       {modal === 'delete' && (
-        <ConfirmDialog title={t('ລຶບເຄສ')} danger busy={deleting} confirmLabel={t('ລຶບເຄສຖາວອນ')}
+        <DeleteConfirm title={t('ລຶບເຄສ')} busy={deleting} confirmLabel={t('ລຶບເຄສຖາວອນ')} subject={kase.case_number}
           message={<>{t('ຕ້ອງການລຶບເຄສ')} <strong>{kase.case_number}</strong> {t('ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ການລຶບບໍ່ສາມາດຍ້ອນກັບໄດ້ ແຕ່ປະຫວັດການດຳເນີນງານຈະຍັງຖືກເກັບໄວ້')}</>}
           onConfirm={() => void doDelete()} onClose={() => setModal(null)} />
       )}

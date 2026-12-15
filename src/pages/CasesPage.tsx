@@ -14,7 +14,7 @@ import { RealtimeIndicator } from '../components/ui/RealtimeIndicator';
 import { CaseFilters } from '../components/cases/CaseFilters';
 import { CaseTable } from '../components/cases/CaseTable';
 import { t } from '../i18n';
-import { ConfirmDialog } from '../components/ui/Modal';
+import { DeleteConfirm } from '../components/ui/DeleteConfirm';
 import { useToast } from '../contexts/ToastContext';
 import { toThaiError } from '../utils/errors';
 import type { CaseReportRow } from '../types/database';
@@ -167,8 +167,10 @@ export function CasesPage() {
         </div>
       </div>
       {toDelete && (
-        <ConfirmDialog title={toDelete.length === 1 ? t('ລຶບເຄສ') : t('ລຶບ {0} ເຄສ', toDelete.length)} danger busy={deleting}
-          confirmLabel={deleting ? t('ກຳລັງລຶບ {0}/{1}', progress, toDelete.length) : toDelete.length === 1 ? t('ລຶບເຄສຖາວອນ') : t('ລຶບ {0} ເຄສຖາວອນ', toDelete.length)}
+        <DeleteConfirm title={toDelete.length === 1 ? t('ລຶບເຄສ') : t('ລຶບ {0} ເຄສ', toDelete.length)} busy={deleting}
+          busyLabel={t('ກຳລັງລຶບ {0}/{1}', progress, toDelete.length)}
+          confirmLabel={toDelete.length === 1 ? t('ລຶບເຄສຖາວອນ') : t('ລຶບ {0} ເຄສຖາວອນ', toDelete.length)}
+          subject={toDelete.length === 1 ? toDelete[0].case_number : t('{0} ເຄສ', toDelete.length)}
           message={toDelete.length === 1
             ? <>{t('ຕ້ອງການລຶບເຄສ')} <strong>{toDelete[0].case_number}</strong> {t('ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ການລຶບບໍ່ສາມາດຍ້ອນກັບໄດ້ ແຕ່ປະຫວັດການດຳເນີນງານຈະຍັງຖືກເກັບໄວ້')}</>
             : <>

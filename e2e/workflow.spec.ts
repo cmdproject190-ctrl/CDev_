@@ -49,6 +49,7 @@ test('admin sees the staff case, changes status with a note, then deletes it', a
   await page.getByRole('button', { name: 'ບັນທຶກ', exact: true }).click();
   await expect(page.getByText('ເລີ່ມດຳເນີນການ (E2E)')).toBeVisible();
   await page.getByRole('button', { name: 'ລຶບເຄສ' }).click();
-  await page.getByRole('button', { name: 'ລຶບເຄສຖາວອນ' }).click();
+  await page.getByRole('button', { name: 'ຕໍ່ໄປ' }).click();
+  await page.getByRole('button', { name: /ລຶບເຄສຖາວອນ/ }).click(); // ລໍຖ້າປຸ່ມຊັ້ນທີ 2 ປົດລັອກເອງ
   await expect(page).toHaveURL(/\/cases$/);
 });

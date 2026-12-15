@@ -154,6 +154,8 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5 { font-weight: 600; letter-spacing: 
 .case-cards li.row-selected .case-card { border-color: var(--brand); background: var(--brand-soft); }
 .case-cards .row-check { position: absolute; left: 12px; bottom: 14px; width: 1.15em; height: 1.15em; }
 .bulk-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 8px; border: 1px solid #bfd2ee; border-radius: 8px; background: var(--brand-soft); color: var(--brand-ink); font-size: .9rem; }
+.delete-final { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid #f3b4b4; border-radius: 8px; background: var(--critical-bg); color: #8f1b1c; }
+.delete-final svg { flex-shrink: 0; margin-top: 1px; }
 .bulk-list { list-style: none; padding: 0; margin: 0; max-height: 220px; overflow-y: auto; font-size: .85rem; }
 .bulk-list li { padding: 3px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .case-table .col-actions { width: 1%; padding-left: 0; padding-right: 10px; }

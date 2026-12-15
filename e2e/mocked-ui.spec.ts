@@ -372,8 +372,22 @@ test('admin deletes a case from the list after confirming', async ({ page }, inf
   await dlg.getByRole('button', { name: 'ຍົກເລີກ' }).click();
   await expect(dlg).toHaveCount(0);
   expect(fnCalls.length).toBe(before); // ຍົກເລີກແລ້ວບໍ່ຖືກລຶບ
+  // ຊັ້ນທີ 2: ຍົກເລີກກໍບໍ່ຖືກລຶບ
   await btn.click();
-  await page.getByRole('dialog').getByRole('button', { name: 'ລຶບເຄສຖາວອນ' }).click();
+  await dlg.getByRole('button', { name: 'ຕໍ່ໄປ' }).click();
+  await expect(dlg).toContainText('ຢືນຢັນອີກຄັ້ງ');
+  await dlg.getByRole('button', { name: 'ຍົກເລີກ' }).click();
+  await expect(dlg).toHaveCount(0);
+  expect(fnCalls.length).toBe(before);
+  // ຢືນຢັນຄົບ 2 ຊັ້ນ ຈຶ່ງລຶບ; ປຸ່ມຊັ້ນທີ 2 ລັອກໄວ້ກ່ອນ
+  await btn.click();
+  await dlg.getByRole('button', { name: 'ຕໍ່ໄປ' }).click();
+  const final = dlg.getByRole('button', { name: /ລຶບເຄສຖາວອນ/ });
+  await expect(final).toBeDisabled();
+  await page.screenshot({ path: `test-results/delete-step2-${info.project.name}.png` });
+  expect(fnCalls.length).toBe(before);
+  await expect(final).toBeEnabled({ timeout: 4000 });
+  await final.click();
   await expect(page.getByText('ລຶບເຄສ CASE-2026-00002 ແລ້ວ')).toBeVisible();
   const call = fnCalls.slice(before);
   expect(call).toHaveLength(1);
@@ -406,7 +420,9 @@ test('admin selects several cases and deletes them together', async ({ page }, i
   const dlg = page.getByRole('dialog');
   await expect(dlg).toContainText('CASE-2026-00002');
   await expect(dlg).toContainText('CASE-2026-00003');
-  await dlg.getByRole('button', { name: 'ລຶບ 2 ເຄສຖາວອນ' }).click();
+  await dlg.getByRole('button', { name: 'ຕໍ່ໄປ' }).click();
+  await expect(dlg).toContainText('2 ເຄສ');
+  await dlg.getByRole('button', { name: /ລຶບ 2 ເຄສຖາວອນ/ }).click(); // ລໍຖ້າປຸ່ມປົດລັອກເອງ
   await expect(page.getByText('ລຶບແລ້ວ 1 ເຄສ')).toBeVisible();
   await expect(page.getByText(/ລຶບບໍ່ສຳເລັດ 1 ເຄສ: CASE-2026-00003/)).toBeVisible();
   expect(fnCalls.slice(before)).toHaveLength(2);
