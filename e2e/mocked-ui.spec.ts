@@ -204,6 +204,86 @@ test('department filter narrows the case list and stays in the URL', async ({ pa
   await page.screenshot({ path: `test-results/cases-department-${info.project.name}.png` });
 });
 
+async function xlsx(rows: (string | null)[][]): Promise<Buffer> {
+  const { default: write } = await import('write-excel-file/node');
+  return write(rows.map((r) => r.map((v) => (v === null ? null : { value: v })))).toBuffer();
+}
+
+test('staff imports cases from Excel: rows are checked, duplicates held back, only saved rows reported', async ({ page }, info) => {
+  await mockSupabase(page, S1);
+  const posted: unknown[][] = [];
+  await page.route(`${SUPA}/rest/v1/cases*`, async (route) => {
+    const req = route.request();
+    if (req.method() === 'POST') {
+      const body = JSON.parse(req.postData() ?? '[]') as unknown[];
+      const list = Array.isArray(body) ? body : [body];
+      posted.push(list);
+      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(list.map((_, i) => ({ case_number: `CASE-2026-0010${i}` }))) });
+    }
+    if (req.url().includes('received_date=gte')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ received_date: '2026-12-02', title: 'มีอยู่แล้ว', reporter_name: 'ข' }]) });
+    }
+    return route.fallback();
+  });
+  await page.goto('/import');
+  await expect(page.getByRole('heading', { name: 'ນຳເຂົ້າຂໍ້ມູນ' })).toBeVisible();
+  // Staff ນຳເຂົ້າໄດ້ສະເພາະເຄສ (ລາຍການຕັ້ງຄ່າເປັນສິດ Admin)
+  await expect(page.getByRole('tablist')).toHaveCount(0);
+  // ແບບຟອມ: ແຜ່ນທຳອິດເປັນຫົວຖັນ, ແຜ່ນທີສອງເປັນຄ່າທີ່ໃຊ້ໄດ້ຈາກລະບົບ
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'ດາວໂຫຼດແບບຟອມເຄສ' }).click();
+  const { default: readXlsx } = await import('read-excel-file/node');
+  const sheets = await readXlsx(await (await dl).path());
+  expect(sheets.map((s) => s.sheet)).toEqual(['Cases', 'ຄ່າທີ່ໃຊ້ໄດ້']);
+  expect(sheets[0].data[0]).toContain('ຫົວຂໍ້ເລື່ອງ *');
+  expect(sheets[1].data.map((r) => r[0])).toContain('ฮาร์ดแวร์');
+  const file = await xlsx([
+    ['ວັນທີຮັບເລື່ອງ', 'ຫົວຂໍ້ເລື່ອງ *', 'ປະເພດເຄສ *', 'ຊື່ຜູ້ແຈ້ງ *', 'ໜ່ວຍງານ/ພະແນກ', 'BU & ບໍລິສັດ', 'Module', 'Function', 'ສະຖານະ', 'ຜູ້ຮັບຜິດຊອບ', 'ເລກເຄສເກົ່າ'],
+    ['01/12/2026', 'นำเข้าเคสแรก', 'ฮาร์ดแวร์', 'ก', 'Accounting', 'Boss House', null, null, 'Closed', 's1@test.local', 'OLD-7'],
+    ['01/12/2026', 'ประเภทผิด', 'ไม่มีประเภทนี้', 'ก', null, null, null, null, null, null, null],
+    ['02/12/2026', 'มีอยู่แล้ว', 'ซอฟต์แวร์', 'ข', null, null, null, null, null, null, null],
+    ['03/12/2026', 'เคสมีโมดูล', 'ซอฟต์แวร์', 'ค', null, null, 'Accounting', 'Customers › Invoices', 'ກຳລັງດຳເນີນການ', null, null],
+  ]);
+  await page.locator('#import-file').setInputFiles({ name: 'cases.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: file });
+  const summary = page.locator('.import-summary');
+  await expect(summary).toContainText('2ພ້ອມນຳເຂົ້າ');
+  await expect(summary).toContainText('1ອາດຊ້ຳກັບເຄສທີ່ມີ');
+  await expect(summary).toContainText('1ມີບັນຫາ (ຈະບໍ່ນຳເຂົ້າ)');
+  await expect(page.getByText('ບໍ່ພົບປະເພດເຄສ "ไม่มีประเภทนี้" ໃນລະບົບ')).toBeVisible();
+  await page.screenshot({ path: `test-results/import-preview-${info.project.name}.png`, fullPage: true });
+
+  await page.getByRole('button', { name: 'ນຳເຂົ້າ 2 ເຄສ' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'ນຳເຂົ້າ', exact: true }).click();
+  await expect(page.getByText('ບັນທຶກເຄສແລ້ວ 2 ເຄສ').first()).toBeVisible();
+  expect(posted).toHaveLength(1);
+  const sent = posted[0] as Record<string, unknown>[];
+  expect(sent.map((r) => r.title)).toEqual(['นำเข้าเคสแรก', 'เคสมีโมดูล']);
+  expect(sent[0]).toMatchObject({ category_id: CAT[0], department: 'Accounting', company_id: 'co2', status: 'closed', assigned_to: S1, note: 'ເລກເຄສເກົ່າ: OLD-7' });
+  expect(sent[1]).toMatchObject({ module_id: MOD[0], function_id: functions[0].id, status: 'in_progress' });
+  expect(sent[0]).not.toHaveProperty('case_number');
+  expect(sent[0]).not.toHaveProperty('created_by');
+  await page.screenshot({ path: `test-results/import-done-${info.project.name}.png`, fullPage: true });
+});
+
+test('admin imports departments and skips names that already exist', async ({ page }) => {
+  await mockSupabase(page, ADMIN);
+  const posted: unknown[] = [];
+  await page.route(`${SUPA}/rest/v1/departments*`, async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback();
+    const body = JSON.parse(route.request().postData() ?? '[]') as unknown[];
+    posted.push(...body);
+    return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(body.map((_, i) => ({ id: `new${i}` }))) });
+  });
+  await page.goto('/import');
+  await page.getByRole('tab', { name: 'ໜ່ວຍງານ/ພະແນກ' }).click();
+  await page.locator('#import-file').setInputFiles({ name: 'd.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: await xlsx([['ຊື່'], ['accounting'], ['HR'], ['Logistics'], ['hr']]) });
+  await expect(page.locator('.import-summary')).toContainText('2ພ້ອມນຳເຂົ້າ');
+  await page.getByRole('button', { name: 'ນຳເຂົ້າ 2 ລາຍການ' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'ນຳເຂົ້າ', exact: true }).click();
+  await expect(page.locator('.panel-body', { hasText: 'ເພີ່ມໜ່ວຍງານ/ພະແນກແລ້ວ 2 ລາຍການ' })).toBeVisible();
+  expect(posted).toEqual([{ name: 'HR', sort_order: 4 }, { name: 'Logistics', sort_order: 5 }]);
+});
+
 test('history page groups consecutive events per case under day headings', async ({ page }, info) => {
   await mockSupabase(page, ADMIN);
   const yesterday = new Date(Date.now() - 86400000).toISOString();

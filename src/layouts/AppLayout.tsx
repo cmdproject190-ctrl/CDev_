@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, FolderKanban, FilePlus2, History, BarChart3, Tags, Boxes, Building2, Briefcase, Users, Settings,
+  LayoutDashboard, FolderKanban, FilePlus2, History, BarChart3, Tags, Boxes, Building2, Briefcase, Users, Settings, Upload,
   Menu, X, LogOut, KeyRound, WifiOff, ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -18,6 +18,7 @@ const NAV = [
   { to: '/cases/new', label: t('ເພີ່ມເຄສ'), icon: FilePlus2 },
   { to: '/history', label: t('ປະຫວັດການດຳເນີນງານ'), icon: History },
   { to: '/reports', label: t('ລາຍງານ'), icon: BarChart3 },
+  { to: '/import', label: t('ນຳເຂົ້າຂໍ້ມູນ'), icon: Upload },
   { to: '/categories', label: t('ປະເພດເຄສ'), icon: Tags },
   { to: '/modules', label: 'Module / Function', icon: Boxes },
   { to: '/departments', label: t('ໜ່ວຍງານ/ພະແນກ'), icon: Building2 },

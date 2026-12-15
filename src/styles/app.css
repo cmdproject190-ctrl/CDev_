@@ -344,3 +344,17 @@ a.stat-tile:hover { border-color: #a5b4fc; }
 .file-drop-hint { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .2rem; font-size: .85rem; color: #5f6b7a; }
 .file-drop-hint kbd { font-size: .75rem; padding: .05rem .35rem; background: #fff; color: #333; border: 1px solid #ccd2da; border-radius: 4px; box-shadow: 0 1px 0 #ccd2da; }
 .file-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid #e3e7ed; flex-shrink: 0; }
+
+/* ===== Import ===== */
+.import-step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-size: .75rem; font-weight: 600; margin-right: 8px; }
+.import-tabs { max-width: 100%; overflow-x: auto; }
+.import-tabs button { white-space: nowrap; }
+.import-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.import-summary > div { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; flex-direction: column; }
+.import-summary strong { font-size: 1.35rem; line-height: 1.2; }
+.import-summary span { font-size: .8rem; color: var(--text-2); }
+.import-summary .warn { background: #fffbeb; border-color: #fde68a; }
+.import-summary .bad { background: var(--critical-bg); border-color: #f5c2c2; }
+.import-table { max-height: 480px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.import-table .dash-table th { position: sticky; top: 0; border-top: 0; z-index: 1; }
+.import-table .dash-table td, .import-table .dash-table th { padding: 8px 12px; }

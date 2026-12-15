@@ -41,7 +41,8 @@ describe('i18n', () => {
         if (lao.test(code)) offenders.push(`${file}:${i + 1}`);
       });
     }
-    // labels.ts ມີຊຸດປ້າຍພາສາລາວແບບກຳນົດເອງ (ACTION_LABEL) ແລະ LangSwitch ສະແດງຊື່ພາສາ
-    expect(offenders.filter((o) => !/labels\.ts|LangSwitch\.tsx/.test(o))).toEqual([]);
+    // labels.ts ມີຊຸດປ້າຍພາສາລາວແບບກຳນົດເອງ (ACTION_LABEL), LangSwitch ສະແດງຊື່ພາສາ,
+    // importWords.ts ເປັນຄຳສັບຈັບຄູ່ຫົວຖັນ Excel ທີ່ຕ້ອງມີທັງສອງພາສາສະເໝີ
+    expect(offenders.filter((o) => !/labels\.ts|LangSwitch\.tsx|importWords\.ts/.test(o))).toEqual([]);
   });
 });

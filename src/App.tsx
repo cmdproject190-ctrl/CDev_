@@ -15,6 +15,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const HistoryPage = lazy(() => import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage })));
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const ImportPage = lazy(() => import('./pages/ImportPage').then((m) => ({ default: m.ImportPage })));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage').then((m) => ({ default: m.CategoriesPage })));
 const ModulesPage = lazy(() => import('./pages/ModulesPage').then((m) => ({ default: m.ModulesPage })));
 const DepartmentsPage = lazy(() => import('./pages/LookupListPage').then((m) => ({ default: m.DepartmentsPage })));
@@ -39,6 +40,7 @@ export default function App() {
                 <Route path="cases/:id" element={<CaseDetailPage />} />
                 <Route path="history" element={page(<HistoryPage />)} />
                 <Route path="reports" element={page(<ReportsPage />)} />
+                <Route path="import" element={page(<ImportPage />)} />
                 <Route path="categories" element={page(<CategoriesPage />)} />
                 <Route path="modules" element={page(<ModulesPage />)} />
                 <Route path="departments" element={page(<DepartmentsPage />)} />
