@@ -14,6 +14,7 @@ import { TimelineChart } from '../components/charts/TimelineChart';
 import { StatusDonut } from '../components/charts/StatusDonut';
 import { STATUSES, STATUS_LABEL } from '../utils/labels';
 import { addDays, daysBetween, dueInfo, formatDateTime, formatNumber, formatPeriod, todayBangkok } from '../utils/format';
+import { fillTimeline } from '../utils/timeline';
 import { t } from '../i18n';
 
 type Range = '30d' | '90d' | 'year' | 'all';
@@ -219,6 +220,7 @@ export function DashboardPage() {
   const { from, bucket } = rangeParams(range);
   const { data, error, loading, reload } = useAsync(() => getDashboard(from, null, bucket), [from, bucket]);
   const urgentQ = useAsync(() => listAttentionCases(6), []);
+  const timeline = useMemo(() => (data ? fillTimeline(data.timeline, bucket, from, todayBangkok()) : []), [data, bucket, from]);
   const rt = useRealtime([{ table: 'cases' }, { table: 'case_history' }], () => {
     void reload(true); void urgentQ.reload(true);
   });
@@ -297,11 +299,11 @@ export function DashboardPage() {
               <ChartCard
                 title={data.timeline.some((p) => p.resolved !== undefined) ? t('ຮັບເຂົ້າ ທຽບກັບ ແກ້ໄຂແລ້ວ') : t('ຈຳນວນເຄສທີ່ຮັບເລື່ອງ')}
                 subtitle={t('ລາຍ{0}', bucket === 'day' ? t('ວັນ') : bucket === 'week' ? t('ອາທິດ (ເລີ່ມວັນຈັນ)') : t('ເດືອນ'))}
-                table={{ headers: [t('ຊ່ວງເວລາ'), t('ຮັບເຂົ້າ'), t('ແກ້ໄຂແລ້ວ')], rows: data.timeline.map((p) => [formatPeriod(p.period, bucket), p.created, p.resolved ?? '-']) }}
+                table={{ headers: [t('ຊ່ວງເວລາ'), t('ຮັບເຂົ້າ'), t('ແກ້ໄຂແລ້ວ')], rows: timeline.map((p) => [formatPeriod(p.period, bucket), p.created, p.resolved ?? '-']) }}
               >
-                {data.timeline.length === 0
+                {timeline.length === 0
                   ? <Empty text={t('ບໍ່ມີເຄສໃນຊ່ວງເວລານີ້')} />
-                  : <TimelineChart data={data.timeline.map((p) => ({ label: formatPeriod(p.period, bucket), value: p.created, resolved: p.resolved }))} />}
+                  : <TimelineChart data={timeline.map((p) => ({ label: formatPeriod(p.period, bucket), value: p.created, resolved: p.resolved }))} />}
               </ChartCard>
             </div>
 

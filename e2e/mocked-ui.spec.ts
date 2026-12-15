@@ -61,6 +61,12 @@ const cases = statuses.map((status, i) => ({
   attachment_count: [2, 0, 1, 0, 0, 0, 3, 0][i], note_count: [1, 0, 0, 2, 0, 0, 0, 0][i],
   created_by_name: profiles[1].full_name, created_at: now, updated_by_name: profiles[2].full_name, updated_at: now,
 }));
+function mondayWeeksAgo(n: number): string {
+  const d = new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' })}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) - n * 7);
+  return d.toISOString().slice(0, 10);
+}
+
 const summary = {
   generated_at: now, total: 8,
   by_status: { new: 2, pending: 1, in_progress: 2, resolved: 1, closed: 1, rejected: 1 },
@@ -77,7 +83,8 @@ const summary = {
   ],
   by_module: [{ id: 'm1', name: 'Accounting', count: 5, open: 3 }, { id: 'm2', name: 'Budget', count: 2, open: 1 }, { id: null, name: null, count: 1, open: 0 }],
   by_department: [{ name: 'Accounting', count: 4, open: 2 }, { name: 'IT', count: 3, open: 1 }, { name: null, count: 1, open: 1 }],
-  timeline: Array.from({ length: 12 }, (_, i) => ({ period: `2026-${String(i + 1).padStart(2, '0')}-01`, created: [3, 5, 2, 8, 6, 4, 9, 7, 5, 11, 6, 8][i], resolved: [2, 4, 3, 6, 5, 4, 7, 8, 4, 9, 7, 5][i] })),
+  // ລາຍອາທິດ 12 ອາທິດຫຼ້າສຸດ (ຕົ້ນອາທິດວັນຈັນ) ແບບດຽວກັບ date_trunc('week') ຂອງ SQL
+  timeline: Array.from({ length: 12 }, (_, i) => ({ period: mondayWeeksAgo(11 - i), created: [3, 5, 2, 8, 6, 4, 9, 7, 5, 11, 6, 8][i], resolved: [2, 4, 3, 6, 5, 4, 7, 8, 4, 9, 7, 5][i] })),
 };
 const detail = {
   ...cases[0], description: 'กระดาษติดบ่อยหลังเปลี่ยนตลับหมึก\nเกิดขึ้นทุกเช้า', note: null, created_by: S1, updated_by: S2,

@@ -385,6 +385,25 @@ test('dashboard_summary adds attention, resolution, workload and resolved timeli
   assert.equal(openSum, (d.by_status.new ?? 0) + (d.by_status.pending ?? 0) + (d.by_status.in_progress ?? 0));
 });
 
+test('dashboard_summary dates a case created already resolved by its received date and leaves it out of on-time', async () => {
+  const today = (await q(db, `select (now() at time zone 'Asia/Bangkok')::date::text d`))[0].d;
+  const sum = async () => (await as(db, s2, (tx) => q(tx, `select dashboard_summary($1::date - 29, null, 'day') d`, [today])))[0].d;
+  const at = (d, p) => d.timeline.find((x) => x.period === p)?.resolved ?? 0;
+  const before = await sum();
+  const recv = (await q(db, `select ($1::date - 20)::text d`, [today]))[0].d;
+  // ແບບນຳເຂົ້າຈາກ Excel: ສ້າງພ້ອມສະຖານະ resolved ຈຶ່ງບໍ່ມີ status_changed ໃນປະຫວັດ
+  await as(db, s1, (tx) => tx.query(
+    `insert into cases (title, category_id, reporter_name, department, received_date, due_date, status)
+     values ('ນຳເຂົ້າແກ້ໄຂແລ້ວ', $1, 'ຜູ້ແຈ້ງ', 'Accounting', $2::date, $2::date + 2, 'resolved')`, [catId, recv]));
+  const after = await sum();
+  assert.equal(after.resolution.resolved, before.resolution.resolved + 1);
+  assert.equal(at(after, recv), at(before, recv) + 1, 'counted as resolved on the received date');
+  assert.equal(at(after, today), at(before, today), 'not piled onto the day it was entered');
+  assert.equal(after.resolution.with_due, before.resolution.with_due, 'unknown resolve date stays out of on-time');
+  assert.equal(after.resolution.on_time, before.resolution.on_time);
+  assert.equal(after.timeline.reduce((t, p) => t + p.resolved, 0), after.resolution.resolved);
+});
+
 test('dashboard_summary adds overdue per assignee and open per category', async () => {
   const today = (await q(db, `select (now() at time zone 'Asia/Bangkok')::date::text d`))[0].d;
   const c = await as(db, s1, (tx) => newCase(tx, { title: 'ກາຍກຳນົດຂອງ s2' }));
