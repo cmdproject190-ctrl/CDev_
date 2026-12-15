@@ -55,7 +55,7 @@ export function AppLayout() {
       <aside className={`sidebar${sidebarOpen ? ' open' : ''}`} aria-label={t('ເມນູຫຼັກ')}>
         <div className="sidebar-brand">
           <div className="brand-block">
-            <img src="/cmd-logo.png" alt="CMD – Compliance Monitoring" className="brand-logo" width={160} height={48} />
+            <img src="/cmd-logo.png" alt="CMD – Compliance Monitoring" className="brand-logo" width={150} height={71} />
             <div className="brand-sub text-truncate">{settings.organization_name}</div>
           </div>
           <button type="button" className="btn-close-plain brand-close d-lg-none" aria-label={t('ປິດເມນູ')} onClick={() => setSidebarOpen(false)}><X size={20} /></button>

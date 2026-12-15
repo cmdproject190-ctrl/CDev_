@@ -48,10 +48,10 @@ h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5 { font-weight: 600; letter-spacing: 
 .sidebar { width: 240px; flex-shrink: 0; background: var(--sidebar-bg); color: var(--text); border-right: 1px solid var(--border); position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 1040; }
 .sidebar-brand { position: relative; display: flex; justify-content: center; padding: 16px 18px 14px; border-bottom: 1px solid var(--border); }
 .brand-block { min-width: 0; max-width: 100%; text-align: center; }
-.brand-logo { display: block; width: 160px; height: auto; margin: 0 auto; }
+.brand-logo { display: block; width: 150px; height: auto; margin: 0 auto; }
 .brand-close { position: absolute; top: 10px; right: 10px; }
 .brand-sub { font-size: .76rem; color: var(--text-2); margin-top: 6px; }
-.login-logo { display: block; width: 240px; max-width: 80%; height: auto; }
+.login-logo { display: block; width: 220px; max-width: 80%; height: auto; }
 .sidebar-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; }
 .side-link { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: var(--sidebar-text); text-decoration: none; font-size: .9rem; }
 .side-link svg { color: #71717a; }
