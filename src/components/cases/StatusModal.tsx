@@ -8,6 +8,9 @@ import { FormField } from '../ui/FormField';
 import { InlineError } from '../ui/States';
 import { t } from '../../i18n';
 
+// ซ่อน 'ปิดเคส' และ 'ไม่รับดำเนินการ' จากตัวเลือกเปลี่ยนสถานะ (สถานะยังมีอยู่ในระบบ เคสเดิมแสดงได้ตามปกติ)
+const HIDDEN: CaseStatus[] = ['closed', 'rejected'];
+
 export function StatusModal({ kase, onClose, onDone }: { kase: CaseRow; onClose: () => void; onDone: () => void }) {
   const toast = useToast();
   const [status, setStatus] = useState<CaseStatus>(kase.status);
@@ -45,7 +48,7 @@ export function StatusModal({ kase, onClose, onDone }: { kase: CaseRow; onClose:
       <div className="mb-3 small">{t('ສະຖານະປັດຈຸບັນ:')} <strong>{STATUS_LABEL[kase.status]}</strong></div>
       <FormField label={t('ສະຖານະໃໝ່')} htmlFor="st-new" required>
         <select id="st-new" className="form-select" value={status} onChange={(e) => setStatus(e.target.value as CaseStatus)}>
-          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+          {STATUSES.filter((s) => !HIDDEN.includes(s) || s === kase.status).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
         </select>
       </FormField>
       <FormField label={t('ໝາຍເຫດ')} htmlFor="st-note" required={needsNote} hint={t('ຈະຖືກບັນທຶກໃນປະຫວັດການດຳເນີນງານ')} className="mb-0">

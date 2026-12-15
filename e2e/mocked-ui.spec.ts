@@ -422,6 +422,14 @@ test('staff sees no checkboxes in the case list', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: /^ເລືອກ/ })).toHaveCount(0);
 });
 
+test('status dialog offers no closed or rejected option', async ({ page }) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto(`/cases/${detail.id}`);
+  await page.getByRole('button', { name: 'ປ່ຽນສະຖານະ' }).click();
+  const opts = await page.getByLabel('ສະຖານະໃໝ່').locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  expect(opts).toEqual(['new', 'pending', 'in_progress', 'resolved']);
+});
+
 test('case detail renders info, history and staff has no delete button', async ({ page }, info) => {
   await mockSupabase(page, S1);
   await page.goto(`/cases/${detail.id}`);
