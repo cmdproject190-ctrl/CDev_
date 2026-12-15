@@ -628,4 +628,7 @@ export const EN: Record<string, string> = {
   'ກຳລັງດຶງຂໍ້ມູນ...': 'Fetching data...',
   'ສຳຮອງສຳເລັດ': 'Backup complete',
   'ບັນທຶກເວລາສຳຮອງລ່າສຸດບໍ່ສຳເລັດ (ໄຟລ໌ດາວໂຫຼດແລ້ວ)': 'Could not record the backup time (the file was downloaded)',
+  'ເຫດຜົນ': 'Reason',
+  'ກາຍກຳນົດ {0} ວັນ': 'Overdue by {0} days',
+  'ໃກ້ຄົບກຳນົດ (ອີກ {0} ວັນ)': 'Due soon (in {0} days)',
 };

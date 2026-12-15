@@ -235,6 +235,9 @@ a.stat-tile:hover { border-color: #9db7df; }
 .dash-table a.text-unassigned { color: #b42318; }
 .dash-fill { width: 100%; max-width: 0; }
 .dash-case-title { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-case-desc { font-size: .8rem; color: var(--text-2); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.urgent-reasons { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.reason-unassigned { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 500; color: #a51f20; background: var(--critical-bg); border-radius: 999px; padding: 2px 8px; }
 .dash-case-meta { font-size: .76rem; color: #71717a; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dash-name { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dash-bar-cell { width: 40%; }

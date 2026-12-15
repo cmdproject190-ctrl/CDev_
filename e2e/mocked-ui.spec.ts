@@ -176,6 +176,12 @@ test('admin dashboard renders tiles, charts and tables', async ({ page }, info) 
   await expect(timeline.getByRole('row', { name: / 11 9$/ })).toBeVisible();
   // ຕາຕະລາງ
   await expect(page.getByRole('heading', { name: 'ຕ້ອງຈັດການດ່ວນ' })).toBeVisible();
+  // ຕາຕະລາງດ່ວນ: ບອກເຫດຜົນ ແລະ ລາຍລະອຽດສັ້ນໆ
+  const urgent = page.locator('section', { has: page.getByRole('heading', { name: 'ຕ້ອງຈັດການດ່ວນ' }) });
+  await expect(urgent.getByRole('columnheader', { name: 'ເຫດຜົນ' })).toBeVisible();
+  await expect(urgent.getByText(/^ກາຍກຳນົດ \d+ ວັນ$/).first()).toBeVisible();
+  await expect(urgent.locator('.reason-unassigned', { hasText: 'ຍັງບໍ່ມອບໝາຍ' })).toHaveCount(1);
+  await expect(urgent.locator('.dash-case-desc').first()).toHaveText('กระดาษติดบ่อยหลังเปลี่ยนตลับหมึก เกิดขึ้นทุกเช้า');
   const team = page.locator('section', { has: page.getByRole('heading', { name: 'ແຕ່ລະຄົນຖືເຄສ' }) });
   await expect(team.getByRole('columnheader', { name: 'ກາຍກຳນົດ' })).toBeVisible();
   await expect(team.getByRole('row').nth(1)).toContainText('สมศักดิ์ ผู้ดูแล');

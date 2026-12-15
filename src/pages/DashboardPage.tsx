@@ -1,9 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { FilePlus2 } from 'lucide-react';
-import { getDashboard, listAttentionCases } from '../services/dashboard';
-import type { CaseReportRow, DashboardSummary } from '../types/database';
-import { Avatar, DueHint } from '../components/ui/Badges';
+import { AlertCircle, Clock, FilePlus2, UserX } from 'lucide-react';
+import { getDashboard, listAttentionCases, type AttentionRow } from '../services/dashboard';
+import type { DashboardSummary } from '../types/database';
+import { Avatar } from '../components/ui/Badges';
 import { useAsync } from '../hooks/useAsync';
 import { useRealtime } from '../hooks/useRealtime';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -13,7 +13,7 @@ import { ChartCard } from '../components/charts/ChartCard';
 import { TimelineChart } from '../components/charts/TimelineChart';
 import { StatusDonut } from '../components/charts/StatusDonut';
 import { STATUSES, STATUS_LABEL } from '../utils/labels';
-import { addDays, formatDateTime, formatNumber, formatPeriod, todayBangkok } from '../utils/format';
+import { addDays, daysBetween, dueInfo, formatDateTime, formatNumber, formatPeriod, todayBangkok } from '../utils/format';
 import { t } from '../i18n';
 
 type Range = '30d' | '90d' | 'year' | 'all';
@@ -70,22 +70,37 @@ const Empty = ({ text }: { text: string }) => <div className="text-secondary sma
 const Zero = ({ n }: { n: number }) => (n > 0 ? <>{formatNumber(n)}</> : <span className="dash-zero">0</span>);
 
 /** ເຄສທີ່ຕ້ອງຈັດການດ່ວນ: ກາຍກຳນົດ / ໃກ້ຄົບກຳນົດ / ຍັງບໍ່ມອບໝາຍ */
-function DueTable({ rows }: { rows: CaseReportRow[] | null }) {
+/** ເຫດຜົນທີ່ເຄສຢູ່ໃນລາຍການດ່ວນ (ອາດມີຫຼາຍຂໍ້) */
+function UrgentReasons({ r }: { r: AttentionRow }) {
+  const due = dueInfo(r.due_date, r.status);
+  const days = r.due_date ? daysBetween(todayBangkok(), r.due_date.slice(0, 10)) : null;
+  return (
+    <div className="urgent-reasons">
+      {due?.tone === 'over' && days !== null && <span className="badge-overdue"><AlertCircle size={12} aria-hidden="true" />{t('ກາຍກຳນົດ {0} ວັນ', -days)}</span>}
+      {due?.tone === 'soon' && days === 0 && <span className="due-hint due-soon"><Clock size={12} aria-hidden="true" />{t('ຄົບກຳນົດມື້ນີ້')}</span>}
+      {due?.tone === 'soon' && days !== null && days > 0 && <span className="due-hint due-soon"><Clock size={12} aria-hidden="true" />{t('ໃກ້ຄົບກຳນົດ (ອີກ {0} ວັນ)', days)}</span>}
+      {!r.assigned_to && <span className="reason-unassigned"><UserX size={12} aria-hidden="true" />{t('ຍັງບໍ່ມອບໝາຍ')}</span>}
+    </div>
+  );
+}
+
+function DueTable({ rows }: { rows: AttentionRow[] | null }) {
   if (!rows) return <LoadingState />;
   if (!rows.length) return <Empty text={t('ບໍ່ມີເຄສທີ່ຕ້ອງຈັດການດ່ວນ')} />;
   const unassigned = <span className="text-unassigned">{t('ຍັງບໍ່ມອບໝາຍ')}</span>;
   return (
     <table className="dash-table">
-      <thead><tr><th>{t('ເຄສ')}</th><th className="d-none d-md-table-cell">{t('ຜູ້ຮັບຜິດຊອບ')}</th><th>{t('ກຳນົດ')}</th></tr></thead>
+      <thead><tr><th>{t('ເຄສ')}</th><th className="d-none d-md-table-cell">{t('ຜູ້ຮັບຜິດຊອບ')}</th><th>{t('ເຫດຜົນ')}</th></tr></thead>
       <tbody>
         {rows.map((r) => (
           <tr key={r.id}>
             <td className="dash-fill">
               <Link to={`/cases/${r.id}`} className="dash-case-title">{r.title}</Link>
+              {r.description?.trim() && <div className="dash-case-desc" title={r.description.trim().slice(0, 500)}>{r.description.replace(/\s+/g, ' ').trim()}</div>}
               <div className="dash-case-meta"><span className="case-no">{r.case_number}</span><span className="d-md-none"> · {r.assignee_name ?? unassigned}</span></div>
             </td>
             <td className="d-none d-md-table-cell text-nowrap">{r.assignee_name ?? unassigned}</td>
-            <td className="text-nowrap">{r.due_date ? <DueHint due={r.due_date} status={r.status} /> : <span className="dash-zero">-</span>}</td>
+            <td className="text-nowrap"><UrgentReasons r={r} /></td>
           </tr>
         ))}
       </tbody>
