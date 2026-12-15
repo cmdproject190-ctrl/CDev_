@@ -46,7 +46,7 @@ export function TimelineChart({ data }: { data: TimelinePoint[] }) {
             <CartesianGrid vertical={false} stroke={VIZ.grid} />
             <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: VIZ.axis }} tick={{ fill: VIZ.textSecondary, fontSize: 12 }} interval="preserveStartEnd" minTickGap={12} />
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: VIZ.textSecondary, fontSize: 12 }} width={44} tickFormatter={(v: number) => formatNumber(v)} />
-            <Tooltip content={<TooltipBox twoSeries={twoSeries} />} cursor={{ fill: 'rgba(79,70,229,0.06)' }} />
+            <Tooltip content={<TooltipBox twoSeries={twoSeries} />} cursor={{ fill: 'rgba(16,57,140,0.06)' }} />
             <Bar dataKey="value" name={t('ຮັບເຂົ້າ')} fill={VIZ.series} maxBarSize={twoSeries ? 16 : 24} radius={[4, 4, 0, 0]} activeBar={{ fill: VIZ.seriesHover }} isAnimationActive={false}>
               {labels && label('value')}
             </Bar>

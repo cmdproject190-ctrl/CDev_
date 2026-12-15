@@ -1,7 +1,7 @@
-// โทเคนกราฟ (ค่าจาก reference palette ของแนวทาง data-viz) — กราฟทุกตัวใช้สีเดียว (indigo)
+// โทเคนกราฟ (ค่าจาก reference palette ของแนวทาง data-viz) — กราฟทุกตัวใช้สีเดียว (น้ำเงินตามโลโก้)
 export const VIZ = {
-  series: '#6366f1',
-  seriesHover: '#4f46e5',
+  series: '#1073c1',
+  seriesHover: '#10398c',
   resolved: '#0f9f6e',
   statusNew: '#3b82f6',
   statusPending: '#d97706',
