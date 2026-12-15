@@ -1,5 +1,6 @@
 // ทดสอบหน้าจอที่ต้อง login โดยจำลองคำตอบของ Supabase (ไม่แตะฐานข้อมูลจริง)
 // ใช้ตรวจ layout, การแสดงผลภาษาไทย, Dashboard, ตาราง และหน้าเคส บน desktop และมือถือ
+import fs from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 const SUPA = process.env.VITE_SUPABASE_URL ?? 'https://example.supabase.co';
@@ -95,6 +96,7 @@ function b64url(o: object) {
 
 const uploads: { path: string; method: string; contentType?: string; size?: number; body?: string }[] = [];
 const fnCalls: { name: string; body: string }[] = [];
+const settingWrites: string[] = [];
 
 async function mockSupabase(page: Page, me: string) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -132,6 +134,7 @@ async function mockSupabase(page: Page, me: string) {
     if (path === '/rest/v1/companies') return send(companies);
     if (path === '/rest/v1/case_modules') return send(modules);
     if (path === '/rest/v1/case_functions') return send(functions);
+    if (path === '/rest/v1/system_settings' && req.method() === 'POST') { settingWrites.push(req.postData() ?? ''); return send(null); }
     if (path === '/rest/v1/system_settings') return send([{ id: 's1', setting_key: 'organization_name', setting_value: 'สำนักงานตัวอย่าง', updated_at: now, updated_by: ADMIN }]);
     if (path === '/rest/v1/rpc/dashboard_summary') return send(summary);
     if (path === '/rest/v1/cases_report') return send(cases, cases.length);
@@ -490,6 +493,47 @@ test('staff cannot open admin pages', async ({ page }) => {
   await mockSupabase(page, S1);
   await page.goto('/users');
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await page.goto('/backup');
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'ສຳຮອງຂໍ້ມູນ' })).toHaveCount(0);
+});
+
+test('admin downloads a backup as Excel and JSON', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/backup');
+  await expect(page.getByRole('heading', { name: 'ສຳຮອງຂໍ້ມູນ' })).toBeVisible();
+  await expect(page.getByText('ຍັງບໍ່ເຄີຍສຳຮອງຂໍ້ມູນ')).toBeVisible();
+  const before = settingWrites.length;
+
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'ດາວໂຫຼດເປັນ Excel' }).click();
+  const file = await dl;
+  expect(file.suggestedFilename()).toMatch(/^cmd-backup-\d{8}-\d{4}\.xlsx$/);
+  const { default: readXlsx } = await import('read-excel-file/node');
+  const sheets = await readXlsx(await file.path());
+  expect(sheets.map((x) => x.sheet)).toEqual(['summary', 'profiles', 'system_settings', 'case_categories', 'case_modules', 'case_functions', 'departments', 'companies', 'cases', 'case_history', 'case_attachments']);
+  const caseSheet = sheets.find((x) => x.sheet === 'cases')!.data;
+  expect(caseSheet[0]).toContain('case_number');
+  expect(caseSheet[1]).toContain(detail.case_number);
+  const hist = sheets.find((x) => x.sheet === 'case_history')!.data;
+  expect(hist.length).toBe(history.length + 1);
+  expect(sheets.find((x) => x.sheet === 'case_attachments')!.data[0][0]).toBe('(ບໍ່ມີຂໍ້ມູນ)');
+  await expect(page.getByText('ສຳຮອງສຳເລັດ')).toBeVisible();
+  await page.screenshot({ path: `test-results/backup-${info.project.name}.png`, fullPage: true });
+
+  const dj = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'ດາວໂຫຼດເປັນ JSON' }).click();
+  const json = JSON.parse(fs.readFileSync(await (await dj).path(), 'utf8'));
+  expect(json.format).toBe('cmd-case-backup');
+  expect(json.counts.cases).toBe(1);
+  expect(json.tables.profiles.length).toBe(profiles.length);
+  expect(json.tables.case_history.length).toBe(history.length);
+
+  // ບັນທຶກເວລາສຳຮອງລ່າສຸດ 2 ຄັ້ງ (Excel + JSON)
+  const writes = settingWrites.slice(before).map((w) => JSON.parse(w));
+  expect(writes).toHaveLength(2);
+  expect(writes[0].setting_key).toBe('last_backup');
+  expect(writes[1].setting_value.format).toBe('json');
 });
 
 test('create form validates before saving', async ({ page }, info) => {

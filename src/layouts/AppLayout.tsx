@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, FolderKanban, FilePlus2, History, BarChart3, Tags, Boxes, Building2, Briefcase, Users, Settings, Upload,
+  LayoutDashboard, FolderKanban, FilePlus2, History, BarChart3, Tags, Boxes, Building2, Briefcase, Users, Settings, Upload, DatabaseBackup,
   Menu, X, LogOut, KeyRound, WifiOff, ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -27,6 +27,7 @@ const NAV = [
 const ADMIN_NAV = [
   { to: '/users', label: t('ຈັດການຜູ້ໃຊ້ງານ'), icon: Users },
   { to: '/settings', label: t('ຕັ້ງຄ່າລະບົບ'), icon: Settings },
+  { to: '/backup', label: t('ສຳຮອງຂໍ້ມູນ'), icon: DatabaseBackup },
 ];
 
 export function AppLayout() {

@@ -51,7 +51,7 @@ export function SettingsPage() {
     }
   };
 
-  const last = [...rawSettings].sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+  const last = rawSettings.filter((s) => s.setting_key !== 'last_backup').sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
 
   return (
     <>

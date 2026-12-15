@@ -21,6 +21,7 @@ const ModulesPage = lazy(() => import('./pages/ModulesPage').then((m) => ({ defa
 const DepartmentsPage = lazy(() => import('./pages/LookupListPage').then((m) => ({ default: m.DepartmentsPage })));
 const CompaniesPage = lazy(() => import('./pages/LookupListPage').then((m) => ({ default: m.CompaniesPage })));
 const UsersPage = lazy(() => import('./pages/UsersPage').then((m) => ({ default: m.UsersPage })));
+const BackupPage = lazy(() => import('./pages/BackupPage').then((m) => ({ default: m.BackupPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 const page = (el: ReactNode) => <Suspense fallback={<LoadingState />}>{el}</Suspense>;
@@ -48,6 +49,7 @@ export default function App() {
                 <Route element={<AdminRoute />}>
                   <Route path="users" element={page(<UsersPage />)} />
                   <Route path="settings" element={page(<SettingsPage />)} />
+                  <Route path="backup" element={page(<BackupPage />)} />
                 </Route>
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
