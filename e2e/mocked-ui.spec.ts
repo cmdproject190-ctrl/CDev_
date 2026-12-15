@@ -94,6 +94,7 @@ function b64url(o: object) {
 }
 
 const uploads: { path: string; method: string; contentType?: string; size?: number; body?: string }[] = [];
+const fnCalls: { name: string; body: string }[] = [];
 
 async function mockSupabase(page: Page, me: string) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -115,6 +116,13 @@ async function mockSupabase(page: Page, me: string) {
       body: JSON.stringify(single && Array.isArray(body) ? body[0] ?? null : body),
     });
     if (path.startsWith('/auth/v1/user')) return send(user);
+    if (path === '/functions/v1/delete-case' && req.method() === 'POST') {
+      fnCalls.push({ name: 'delete-case', body: req.postData() ?? '' });
+      const id = JSON.parse(req.postData() ?? '{}').case_id;
+      // CASE-2026-00003 ຈຳລອງວ່າລຶບບໍ່ໄດ້ ເພື່ອທົດສອບກໍລະນີລົ້ມເຫຼວ
+      if (cases.find((c) => c.id === id)?.case_number === 'CASE-2026-00003') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'boom' }) });
+      return send({ ok: true, case_number: cases.find((c) => c.id === id)?.case_number ?? '', files_removed: 0, files_failed: [] });
+    }
     if (path === '/rest/v1/profiles') {
       const id = url.searchParams.get('id');
       return send(id ? profiles.filter((p) => `eq.${p.id}` === id) : profiles);
@@ -334,6 +342,7 @@ test('case list renders rows, badges and pagination', async ({ page }, info) => 
   await expect(page.getByText('CASE-2026-00001').filter({ visible: true }).first()).toBeVisible();
   await expect(page.locator('.badge-overdue').filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/ສະແດງ 1–8 ຈາກ 8 ລາຍການ/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^ລຶບ CASE-/ })).toHaveCount(0); // Staff ລຶບບໍ່ໄດ້
   await page.screenshot({ path: `test-results/cases-${info.project.name}.png`, fullPage: true });
   if (info.project.name === 'desktop') {
     await expect(page.getByRole('columnheader', { name: 'Module' })).toBeVisible();
@@ -348,6 +357,69 @@ test('case list renders rows, badges and pagination', async ({ page }, info) => 
   await page.getByRole('button', { name: 'ເຄສຂອງຂ້ອຍ' }).click();
   await expect(page).toHaveURL(new RegExp(`assignedTo=${S1}`));
   await expect(page.getByRole('button', { name: 'ເຄສຂອງຂ້ອຍ' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('admin deletes a case from the list after confirming', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/cases');
+  const btn = page.getByRole('button', { name: 'ລຶບ CASE-2026-00002' }).filter({ visible: true });
+  await expect(btn).toBeVisible();
+  await page.screenshot({ path: `test-results/cases-admin-${info.project.name}.png`, fullPage: true });
+  const before = fnCalls.length;
+  await btn.click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg).toContainText('CASE-2026-00002');
+  await dlg.getByRole('button', { name: 'ຍົກເລີກ' }).click();
+  await expect(dlg).toHaveCount(0);
+  expect(fnCalls.length).toBe(before); // ຍົກເລີກແລ້ວບໍ່ຖືກລຶບ
+  await btn.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'ລຶບເຄສຖາວອນ' }).click();
+  await expect(page.getByText('ລຶບເຄສ CASE-2026-00002 ແລ້ວ')).toBeVisible();
+  const call = fnCalls.slice(before);
+  expect(call).toHaveLength(1);
+  expect(JSON.parse(call[0].body).case_id).toBe(cases.find((c) => c.case_number === 'CASE-2026-00002')!.id);
+});
+
+test('admin selects several cases and deletes them together', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/cases');
+  const check = (n: string) => page.getByRole('checkbox', { name: `ເລືອກ ${n}` }).filter({ visible: true });
+  await check('CASE-2026-00002').check();
+  await check('CASE-2026-00003').check();
+  await check('CASE-2026-00005').check();
+  await expect(page.getByText('ເລືອກແລ້ວ 3 ເຄສ')).toBeVisible();
+  await check('CASE-2026-00005').uncheck();
+  await expect(page.getByText('ເລືອກແລ້ວ 2 ເຄສ')).toBeVisible();
+  if (info.project.name === 'desktop') {
+    // ເລືອກທັງໝົດ / ຍົກເລີກທັງໝົດໃນໜ້ານີ້
+    const all = page.getByRole('checkbox', { name: 'ເລືອກທັງໝົດໃນໜ້ານີ້' });
+    await all.check();
+    await expect(page.getByText('ເລືອກແລ້ວ 8 ເຄສ')).toBeVisible();
+    await all.uncheck();
+    await expect(page.getByText(/ເລືອກແລ້ວ/)).toHaveCount(0);
+    await check('CASE-2026-00002').check();
+    await check('CASE-2026-00003').check();
+  }
+  await page.screenshot({ path: `test-results/cases-bulk-${info.project.name}.png`, fullPage: true });
+  const before = fnCalls.length;
+  await page.getByRole('button', { name: 'ລຶບທີ່ເລືອກ (2)' }).click();
+  const dlg = page.getByRole('dialog');
+  await expect(dlg).toContainText('CASE-2026-00002');
+  await expect(dlg).toContainText('CASE-2026-00003');
+  await dlg.getByRole('button', { name: 'ລຶບ 2 ເຄສຖາວອນ' }).click();
+  await expect(page.getByText('ລຶບແລ້ວ 1 ເຄສ')).toBeVisible();
+  await expect(page.getByText(/ລຶບບໍ່ສຳເລັດ 1 ເຄສ: CASE-2026-00003/)).toBeVisible();
+  expect(fnCalls.slice(before)).toHaveLength(2);
+  // ເຄສທີ່ລຶບບໍ່ສຳເລັດຍັງຖືກເລືອກໄວ້ ໃຫ້ລອງໃໝ່ໄດ້
+  await expect(page.getByText('ເລືອກແລ້ວ 1 ເຄສ')).toBeVisible();
+  await expect(check('CASE-2026-00003')).toBeChecked();
+});
+
+test('staff sees no checkboxes in the case list', async ({ page }) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases');
+  await expect(page.getByText('CASE-2026-00001').filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /^ເລືອກ/ })).toHaveCount(0);
 });
 
 test('case detail renders info, history and staff has no delete button', async ({ page }, info) => {

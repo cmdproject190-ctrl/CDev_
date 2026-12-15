@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MessageSquareText, Paperclip } from 'lucide-react';
+import { MessageSquareText, Paperclip, Trash2 } from 'lucide-react';
 import type { CaseReportRow } from '../../types/database';
 import { formatDate } from '../../utils/format';
 import { Avatar, DueHint, PriorityBadge, StatusBadge } from '../ui/Badges';
@@ -23,13 +23,43 @@ function Assignee({ name }: { name: string | null }) {
     : <span className="text-unassigned">{t('ຍັງບໍ່ມອບໝາຍ')}</span>;
 }
 
-export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
+function DeleteButton({ r, onDelete }: { r: CaseReportRow; onDelete: (r: CaseReportRow) => void }) {
+  return (
+    <button type="button" className="btn btn-sm btn-light text-danger row-delete" title={t('ລຶບເຄສ')}
+      aria-label={t('ລຶບ {0}', r.case_number)} onClick={() => onDelete(r)}><Trash2 size={14} /></button>
+  );
+}
+
+export interface CaseSelection {
+  selected: ReadonlySet<string>;
+  onToggle: (r: CaseReportRow) => void;
+  onTogglePage: (on: boolean) => void;
+}
+
+function RowCheck({ r, sel }: { r: CaseReportRow; sel: CaseSelection }) {
+  return (
+    <input type="checkbox" className="form-check-input row-check" checked={sel.selected.has(r.id)}
+      aria-label={t('ເລືອກ {0}', r.case_number)} onChange={() => sel.onToggle(r)} />
+  );
+}
+
+/** onDelete / selection: ສົ່ງມາສະເພາະ Admin (RLS ກໍອະນຸຍາດໃຫ້ລຶບສະເພາະ Admin) */
+export function CaseTable({ rows, onDelete, selection }: { rows: CaseReportRow[]; onDelete?: (r: CaseReportRow) => void; selection?: CaseSelection }) {
+  const picked = selection ? rows.filter((r) => selection.selected.has(r.id)).length : 0;
+  const all = rows.length > 0 && picked === rows.length;
   return (
     <>
       <div className="table-responsive d-none d-md-block">
-        <table className="table table-hover align-middle data-table case-table mb-0">
+        <table className={`table table-hover align-middle data-table case-table mb-0${selection || onDelete ? ' has-actions' : ''}`}>
           <thead>
             <tr>
+              {selection && (
+                <th className="col-check">
+                  <input type="checkbox" className="form-check-input" checked={all} aria-label={t('ເລືອກທັງໝົດໃນໜ້ານີ້')}
+                    ref={(el) => { if (el) el.indeterminate = picked > 0 && !all; }}
+                    onChange={() => selection.onTogglePage(!all)} />
+                </th>
+              )}
               <th>{t('ລະຫັດ / ວັນທີຮັບ')}</th>
               <th>{t('ຫົວຂໍ້ເລື່ອງ / ຜູ້ແຈ້ງ')}</th>
               <th>Module</th>
@@ -38,11 +68,13 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
               <th>{t('ຄວາມສຳຄັນ')}</th>
               <th>{t('ຜູ້ຮັບຜິດຊອບ')}</th>
               <th>{t('ກຳນົດສຳເລັດ')}</th>
+              {onDelete && <th className="col-actions"><span className="visually-hidden">{t('ລຶບ')}</span></th>}
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} className={selection?.selected.has(r.id) ? 'row-selected' : undefined}>
+                {selection && <td className="col-check"><RowCheck r={r} sel={selection} /></td>}
                 <td className="text-nowrap">
                   <Link to={`/cases/${r.id}`} className="case-no">{r.case_number}</Link>
                   <div className="small text-secondary">{t('ຮັບ {0}', formatDate(r.received_date))}</div>
@@ -73,6 +105,7 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
                   {formatDate(r.due_date)}
                   <div><DueHint due={r.due_date} status={r.status} /></div>
                 </td>
+                {onDelete && <td className="col-actions text-end"><DeleteButton r={r} onDelete={onDelete} /></td>}
               </tr>
             ))}
           </tbody>
@@ -81,7 +114,7 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
 
       <ul className="list-unstyled d-md-none mb-0 case-cards">
         {rows.map((r) => (
-          <li key={r.id}>
+          <li key={r.id} className={[onDelete || selection ? 'has-delete' : '', selection?.selected.has(r.id) ? 'row-selected' : ''].join(' ').trim() || undefined}>
             <Link to={`/cases/${r.id}`} className="case-card">
               <div className="d-flex justify-content-between gap-2">
                 <span className="case-no">{r.case_number}</span>
@@ -104,6 +137,8 @@ export function CaseTable({ rows }: { rows: CaseReportRow[] }) {
                 <DueHint due={r.due_date} status={r.status} />
               </div>
             </Link>
+            {selection && <RowCheck r={r} sel={selection} />}
+            {onDelete && <DeleteButton r={r} onDelete={onDelete} />}
           </li>
         ))}
       </ul>
