@@ -46,6 +46,16 @@ export async function getAttachmentUrl(path: string, download?: string): Promise
   return data.signedUrl;
 }
 
+/** ลิงก์ชั่วคราวหลายไฟล์ในครั้งเดียว (ใช้ทำภาพย่อ) คืนค่าเป็น map path -> url */
+export async function getAttachmentUrls(paths: string[], expiresIn = 3600): Promise<Record<string, string>> {
+  if (!paths.length) return {};
+  const { data, error } = await supabase.storage.from(ATTACHMENT_BUCKET).createSignedUrls(paths, expiresIn);
+  if (error) throw error;
+  const out: Record<string, string> = {};
+  for (const d of data ?? []) if (d.path && d.signedUrl) out[d.path] = d.signedUrl;
+  return out;
+}
+
 export async function deleteAttachment(att: Attachment): Promise<void> {
   const { data, error } = await supabase.from('case_attachments').delete().eq('id', att.id).select('id');
   if (error) throw error;

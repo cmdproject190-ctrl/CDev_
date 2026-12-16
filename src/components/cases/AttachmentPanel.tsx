@@ -1,15 +1,16 @@
-import { useState } from 'react';
-import { Download, Eye, FileText, Trash2, Upload } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Download, FileText, Trash2, Upload } from 'lucide-react';
 import type { Attachment } from '../../types/database';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLookups } from '../../contexts/LookupsContext';
 import { useToast } from '../../contexts/ToastContext';
-import { deleteAttachment, getAttachmentUrl, uploadAttachment } from '../../services/attachments';
+import { deleteAttachment, getAttachmentUrl, getAttachmentUrls, uploadAttachment } from '../../services/attachments';
 import { formatBytes, formatDateTime } from '../../utils/format';
 import { toThaiError } from '../../utils/errors';
 import { ConfirmDialog } from '../ui/Modal';
 import { EmptyState } from '../ui/States';
 import { FilePicker } from './FilePicker';
+import { FileViewer } from './FileViewer';
 import { t } from '../../i18n';
 
 interface Props {
@@ -27,19 +28,35 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
   const [busy, setBusy] = useState(false);
   const [toDelete, setToDelete] = useState<Attachment | null>(null);
   const maxBytes = settings.max_upload_mb * 1024 * 1024;
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
 
-  const open = async (a: Attachment, download: boolean) => {
-    // เปิดหน้าต่างก่อนเพื่อไม่ให้ถูก popup blocker บล็อก แล้วค่อยใส่ URL
-    const win = download ? null : window.open('about:blank', '_blank');
-    if (win) win.opener = null;
+  // ขอลิงก์ภาพย่อของไฟล์รูปทั้งหมดในครั้งเดียว
+  const imagePaths = items.filter((a) => a.file_type.startsWith('image/')).map((a) => a.file_path).join('|');
+  useEffect(() => {
+    if (!imagePaths) { setThumbs({}); return; }
+    let alive = true;
+    getAttachmentUrls(imagePaths.split('|'))
+      .then((m) => { if (alive) setThumbs(m); })
+      .catch((e) => console.warn('thumbnail urls failed', e));
+    return () => { alive = false; };
+  }, [imagePaths]);
+
+  const isViewable = (a: Attachment) => a.file_type.startsWith('image/') || a.file_type === 'application/pdf' || a.file_type === 'text/plain';
+  const viewables = items.filter(isViewable);
+  const [viewIndex, setViewIndex] = useState<number | null>(null);
+
+  const download = async (a: Attachment) => {
     try {
-      const url = await getAttachmentUrl(a.file_path, download ? a.file_name : undefined);
-      if (win) win.location.href = url;
-      else window.location.href = url;
+      window.location.href = await getAttachmentUrl(a.file_path, a.file_name);
     } catch (e) {
-      win?.close();
       toast.error(toThaiError(e));
     }
+  };
+
+  const open = (a: Attachment) => {
+    const i = viewables.findIndex((v) => v.id === a.id);
+    if (i >= 0) setViewIndex(i);
+    else void download(a);
   };
 
   const upload = async (list: File[], fromQueue: boolean) => {
@@ -83,28 +100,31 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
       {items.length === 0 ? (
         <EmptyState title={t('ຍັງບໍ່ມີໄຟລ໌ແນບ')} />
       ) : (
-        <ul className="list-group list-group-flush mb-3">
+        <div className="att-grid mb-3">
           {items.map((a) => {
             const canDelete = isAdmin || a.uploaded_by === profile?.id;
-            const viewable = a.file_type.startsWith('image/') || a.file_type === 'application/pdf' || a.file_type === 'text/plain';
+            const viewable = isViewable(a);
+            const thumb = a.file_type.startsWith('image/') ? thumbs[a.file_path] : undefined;
+            const ext = (a.file_name.split('.').pop() ?? '').toUpperCase().slice(0, 5);
+            const info = `${a.file_name}\n${formatBytes(a.file_size)} · ${a.uploader?.full_name ?? '-'} · ${formatDateTime(a.created_at)}`;
             return (
-              <li key={a.id} className="list-group-item px-0 d-flex align-items-center gap-2">
-                <FileText size={18} className="text-secondary flex-shrink-0" />
-                <div className="min-w-0 flex-grow-1">
-                  <div className="text-truncate" title={a.file_name}>{a.file_name}</div>
-                  <div className="small text-secondary">{formatBytes(a.file_size)} · {a.uploader?.full_name ?? '-'} · {formatDateTime(a.created_at)}</div>
+              <div key={a.id} className="att-card" title={info}>
+                <button type="button" className="att-preview" aria-label={viewable ? t('ເປີດເບິ່ງ {0}', a.file_name) : t('ດາວໂຫຼດ {0}', a.file_name)}
+                  onClick={() => open(a)}>
+                  {thumb
+                    ? <img src={thumb} alt={a.file_name} loading="lazy" />
+                    : <span className="att-icon"><FileText size={32} /><span>{ext}</span></span>}
+                </button>
+                <div className="att-actions">
+                  <button type="button" className="btn btn-sm btn-light" title={t('ດາວໂຫຼດ')} aria-label={t('ດາວໂຫຼດ {0}', a.file_name)} onClick={() => void download(a)}><Download size={14} /></button>
+                  {canDelete && (
+                    <button type="button" className="btn btn-sm btn-light text-danger" title={t('ລຶບ')} aria-label={t('ລຶບ {0}', a.file_name)} onClick={() => setToDelete(a)}><Trash2 size={14} /></button>
+                  )}
                 </div>
-                {viewable && (
-                  <button type="button" className="btn btn-sm btn-light" title={t('ເປີດເບິ່ງ')} aria-label={t('ເປີດເບິ່ງ {0}', a.file_name)} onClick={() => void open(a, false)}><Eye size={16} /></button>
-                )}
-                <button type="button" className="btn btn-sm btn-light" title={t('ດາວໂຫຼດ')} aria-label={t('ດາວໂຫຼດ {0}', a.file_name)} onClick={() => void open(a, true)}><Download size={16} /></button>
-                {canDelete && (
-                  <button type="button" className="btn btn-sm btn-light text-danger" title={t('ລຶບ')} aria-label={t('ລຶບ {0}', a.file_name)} onClick={() => setToDelete(a)}><Trash2 size={16} /></button>
-                )}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
       <FilePicker files={pending} onChange={setPending} onReject={(m) => toast.error(m.join(' / '))} maxBytes={maxBytes} disabled={busy}
         onInstant={(list) => void upload(list, false)} />
@@ -112,6 +132,10 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
         <button type="button" className="btn btn-primary btn-sm mt-2" onClick={() => void upload(pending, true)} disabled={busy}>
           {busy ? <span className="spinner-border spinner-border-sm me-2" /> : <Upload size={14} className="me-1" />}{t('ອັບໂຫຼດ')} {pending.length} {t('ໄຟລ໌')}
         </button>
+      )}
+      {viewIndex !== null && viewables[viewIndex] && (
+        <FileViewer items={viewables} index={viewIndex} onIndex={setViewIndex}
+          onDownload={(a) => void download(a)} onClose={() => setViewIndex(null)} />
       )}
       {toDelete && (
         <ConfirmDialog title={t('ລຶບໄຟລ໌ແນບ')} danger busy={busy} confirmLabel={t('ລຶບໄຟລ໌')}
