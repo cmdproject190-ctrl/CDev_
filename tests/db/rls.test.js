@@ -417,3 +417,112 @@ test('dashboard_summary adds overdue per assignee and open per category', async 
   const open = (d.by_status.new ?? 0) + (d.by_status.pending ?? 0) + (d.by_status.in_progress ?? 0);
   assert.equal(d.by_category.reduce((t, g) => t + g.open, 0), open);
 });
+
+test('trash: case moves to trash, is hidden everywhere, and can be restored', async () => {
+  const c = await as(db, s1, (tx) => newCase(tx, { title: 'ເຄສສຳລັບຖັງຂີ້ເຫຍື້ອ' }));
+  const path = `${c.case_number}/22222222-photo.webp`;
+  await as(db, s1, (tx) => tx.query(
+    `insert into case_attachments (case_id, file_name, file_path, file_type, file_size) values ($1, 'photo.webp', $2, 'image/webp', 1000)`,
+    [c.id, path]));
+  const dashBefore = (await as(db, s2, (tx) => q(tx, `select dashboard_summary() d`)))[0].d;
+
+  // staff cannot trash a case; admin can
+  await assert.rejects(as(db, s1, (tx) => tx.query('select trash_case($1)', [c.id])), /not permitted/);
+  const num = (await as(db, admin, (tx) => q(tx, 'select trash_case($1) n', [c.id])))[0].n;
+  assert.equal(num, c.case_number);
+
+  // hidden from members (cases, report, attachments, dashboard); rows still exist
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select * from cases where id = $1', [c.id]))).length, 0);
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select * from cases_report where id = $1', [c.id]))).length, 0);
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select * from case_attachments where case_id = $1', [c.id]))).length, 0);
+  const dashAfter = (await as(db, s2, (tx) => q(tx, `select dashboard_summary() d`)))[0].d;
+  assert.equal(dashAfter.total, dashBefore.total - 1);
+  assert.equal((await q(db, 'select count(*)::int n from case_attachments where case_id = $1', [c.id]))[0].n, 1);
+
+  // nobody can edit it or fiddle with deleted_at directly
+  const upd = await as(db, admin, (tx) => tx.query(`update cases set title = 'ແກ້ໃນຖັງ' where id = $1`, [c.id]));
+  assert.equal(upd.affectedRows ?? 0, 0);
+  await assert.rejects(as(db, s1, (tx) => q(tx, `select change_case_status($1, 'closed')`, [c.id])), /not found/);
+  await assert.rejects(as(db, s1, (tx) => tx.query(
+    `insert into storage.objects (bucket_id, name) values ('case-attachments', $1)`, [`${c.case_number}/late.pdf`])), /row-level security/);
+
+  // admin sees it in the trash, staff cannot list the trash
+  await assert.rejects(as(db, s1, (tx) => q(tx, 'select * from list_trash()')), /not permitted/);
+  const trash = await as(db, admin, (tx) => q(tx, 'select * from list_trash()'));
+  const row = trash.find((r) => r.id === c.id);
+  assert.equal(row.kind, 'case');
+  assert.equal(row.file_count, 1);
+  assert.equal(row.deleted_by_name, 'Admin');
+
+  // restore brings everything back, history records both steps without an 'updated' entry
+  await as(db, admin, (tx) => q(tx, 'select restore_case($1)', [c.id]));
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select * from cases where id = $1', [c.id]))).length, 1);
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select * from case_attachments where case_id = $1', [c.id]))).length, 1);
+  const h = await q(db, `select action from case_history where case_id = $1 order by created_at`, [c.id]);
+  assert.deepEqual(h.map((x) => x.action), ['created', 'attachment_added', 'deleted', 'restored']);
+  await as(db, s1, (tx) => tx.query(`update cases set title = 'ແກ້ໄດ້ອີກຄັ້ງ' where id = $1`, [c.id]));
+  // a member cannot set deleted_at directly
+  await as(db, admin, (tx) => tx.query(`update cases set deleted_at = now() where id = $1`, [c.id]));
+  assert.equal((await q(db, 'select deleted_at from cases where id = $1', [c.id]))[0].deleted_at, null);
+});
+
+test('trash: attachments go to trash, restore, and purge returns the storage path', async () => {
+  const c = await as(db, s1, (tx) => newCase(tx, { title: 'ໄຟລ໌ໃນຖັງ' }));
+  const ins = (name) => as(db, s1, (tx) => q(tx,
+    `insert into case_attachments (case_id, file_name, file_path, file_type, file_size) values ($1, $2, $3, 'application/pdf', 500) returning id`,
+    [c.id, name, `${c.case_number}/${name}`]));
+  const a1 = (await ins('one.pdf'))[0].id;
+  const a2 = (await ins('two.pdf'))[0].id;
+
+  // another staff cannot trash s1's file; the uploader can
+  await assert.rejects(as(db, s2, (tx) => q(tx, 'select trash_attachment($1)', [a1])), /not permitted/);
+  await as(db, s1, (tx) => q(tx, 'select trash_attachment($1)', [a1]));
+  assert.deepEqual((await as(db, s2, (tx) => q(tx, 'select file_name from case_attachments where case_id = $1', [c.id]))).map((r) => r.file_name), ['two.pdf']);
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select attachment_count from cases_report where id = $1', [c.id])))[0].attachment_count, 1);
+
+  // staff cannot restore; admin can
+  await assert.rejects(as(db, s1, (tx) => q(tx, 'select restore_attachment($1)', [a1])), /not permitted/);
+  await as(db, admin, (tx) => q(tx, 'select restore_attachment($1)', [a1]));
+  assert.equal((await as(db, s2, (tx) => q(tx, 'select * from case_attachments where case_id = $1', [c.id]))).length, 2);
+
+  // purge: only items in the trash, returns the path, no duplicate history
+  await assert.rejects(as(db, admin, (tx) => q(tx, `select purge_trash('attachment', $1)`, [a2])), /not found in trash/);
+  await as(db, admin, (tx) => q(tx, 'select trash_attachment($1)', [a2]));
+  const p = (await as(db, admin, (tx) => q(tx, `select purge_trash('attachment', $1) p`, [a2])))[0].p;
+  assert.deepEqual(p, [`${c.case_number}/two.pdf`]);
+  assert.equal((await q(db, 'select count(*)::int n from case_attachments where id = $1', [a2]))[0].n, 0);
+  const h = await q(db, `select action from case_history where case_id = $1 order by created_at`, [c.id]);
+  assert.deepEqual(h.map((x) => x.action),
+    ['created', 'attachment_added', 'attachment_added', 'attachment_deleted', 'attachment_restored', 'attachment_deleted']);
+});
+
+test('trash: purging a case and expiring old items', async () => {
+  const mk = async (title) => {
+    const c = await as(db, s1, (tx) => newCase(tx, { title }));
+    await as(db, s1, (tx) => tx.query(
+      `insert into case_attachments (case_id, file_name, file_path, file_type, file_size) values ($1, 'f.pdf', $2, 'application/pdf', 10)`,
+      [c.id, `${c.case_number}/f.pdf`]));
+    await as(db, admin, (tx) => q(tx, 'select trash_case($1)', [c.id]));
+    return c;
+  };
+  const c1 = await mk('ລຶບຖາວອນທັນທີ');
+  await assert.rejects(as(db, s1, (tx) => q(tx, `select purge_trash('case', $1)`, [c1.id])), /not permitted/);
+  const p = (await as(db, admin, (tx) => q(tx, `select purge_trash('case', $1) p`, [c1.id])))[0].p;
+  assert.deepEqual(p, [`${c1.case_number}/f.pdf`]);
+  assert.equal((await q(db, 'select count(*)::int n from cases where id = $1', [c1.id]))[0].n, 0);
+  const h = await q(db, `select action, case_id from case_history where case_number = $1 order by created_at`, [c1.case_number]);
+  assert.deepEqual(h.map((x) => x.action), ['created', 'attachment_added', 'deleted', 'purged']);
+  assert.ok(h.every((x) => x.case_id === null));
+
+  // expiry: only items older than the window are purged
+  const old = await mk('ເກົ່າເກີນ 30 ວັນ');
+  const fresh = await mk('ຫາກໍລຶບ');
+  await db.transaction(async (tx) => {
+    await tx.query(`select set_config('app.trash_op', 'on', true)`);
+    await tx.query(`update cases set deleted_at = now() - interval '31 days' where id = $1`, [old.id]);
+  });
+  const paths = (await as(db, admin, (tx) => q(tx, 'select purge_expired_trash(30) p')))[0].p;
+  assert.deepEqual(paths, [`${old.case_number}/f.pdf`]);
+  assert.equal((await q(db, 'select count(*)::int n from cases where id = $1', [old.id]))[0].n, 0);
+  assert.equal((await q(db, 'select count(*)::int n from cases where id = $1', [fresh.id]))[0].n, 1);
+});

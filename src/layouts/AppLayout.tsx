@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, FolderKanban, FilePlus2, History, BarChart3, Tags, Boxes, Building2, Briefcase, Users, Settings, Upload, DatabaseBackup,
+  LayoutDashboard, FolderKanban, FilePlus2, History, BarChart3, Tags, Boxes, Building2, Briefcase, Users, Settings, Upload, DatabaseBackup, Trash2,
   Menu, X, LogOut, KeyRound, WifiOff, ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -28,6 +28,7 @@ const ADMIN_NAV = [
   { to: '/users', label: t('ຈັດການຜູ້ໃຊ້ງານ'), icon: Users },
   { to: '/settings', label: t('ຕັ້ງຄ່າລະບົບ'), icon: Settings },
   { to: '/backup', label: t('ສຳຮອງຂໍ້ມູນ'), icon: DatabaseBackup },
+  { to: '/trash', label: t('ຖັງຂີ້ເຫຍື້ອ'), icon: Trash2 },
 ];
 
 export function AppLayout() {
@@ -40,6 +41,15 @@ export function AppLayout() {
   const [pwOpen, setPwOpen] = useState(false);
 
   useEffect(() => { setSidebarOpen(false); setMenuOpen(false); }, [location.pathname]);
+
+  // ລຶບຖາວອນລາຍການໃນຖັງທີ່ໝົດອາຍຸ ຄັ້ງດຽວຕໍ່ session ເມື່ອ Admin ເຂົ້າລະບົບ
+  const adminId = profile?.role === 'admin' ? profile.id : null;
+  useEffect(() => {
+    if (!adminId || sessionStorage.getItem('cms.trashPurged')) return;
+    sessionStorage.setItem('cms.trashPurged', '1');
+    void import('../services/trash').then((m) => m.purgeExpiredTrash())
+      .catch((e) => console.warn('purge expired trash failed', e));
+  }, [adminId]);
 
   if (!profile) return null;
   const isAdmin = profile.role === 'admin';

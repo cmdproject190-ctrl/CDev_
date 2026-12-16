@@ -56,10 +56,8 @@ export async function getAttachmentUrls(paths: string[], expiresIn = 3600): Prom
   return out;
 }
 
+/** ຍ້າຍໄຟລ໌ແນບເຂົ້າຖັງຂີ້ເຫຍື້ອ (ຕົວໄຟລ໌ຍັງຢູ່ໃນ Storage ຈົນກວ່າຈະຖືກລຶບຖາວອນ) */
 export async function deleteAttachment(att: Attachment): Promise<void> {
-  const { data, error } = await supabase.from('case_attachments').delete().eq('id', att.id).select('id');
+  const { error } = await supabase.rpc('trash_attachment', { p_id: att.id });
   if (error) throw error;
-  if (!data?.length) throw new Error('not permitted');
-  const { error: sErr } = await supabase.storage.from(ATTACHMENT_BUCKET).remove([att.file_path]);
-  if (sErr) console.warn('storage remove failed', att.file_path, sErr.message);
 }

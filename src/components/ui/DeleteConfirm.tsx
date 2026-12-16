@@ -13,6 +13,8 @@ interface Props {
   busy?: boolean;
   /** ຂໍ້ຄວາມແທນປຸ່ມຢືນຢັນລະຫວ່າງລຶບ ເຊັ່ນ ຄວາມຄືບໜ້າ */
   busyLabel?: string;
+  /** ຂໍ້ຄວາມເຕືອນໃນຂັ້ນທີ 2 (ຄ່າເລີ່ມຕົ້ນ: ລຶບຖາວອນ ກູ້ຄືນບໍ່ໄດ້) */
+  finalNote?: string;
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -23,7 +25,7 @@ const ARM_SECONDS = 2;
  * ยืนยันการลบ 2 ชั้น: ชั้นแรกแสดงรายละเอียด ชั้นที่สองเตือนซ้ำ
  * ปุ่มลบในชั้นที่สองล็อก 2 วินาที กันการดับเบิลคลิกทะลุจากชั้นแรก
  */
-export function DeleteConfirm({ title, message, subject, confirmLabel, busy, busyLabel, onConfirm, onClose }: Props) {
+export function DeleteConfirm({ title, message, subject, confirmLabel, busy, busyLabel, finalNote, onConfirm, onClose }: Props) {
   const [step, setStep] = useState<1 | 2>(1);
   const [wait, setWait] = useState(ARM_SECONDS);
 
@@ -64,7 +66,7 @@ export function DeleteConfirm({ title, message, subject, confirmLabel, busy, bus
         <AlertTriangle size={20} aria-hidden="true" />
         <div>
           <div className="fw-semibold mb-1">{t('ແນ່ໃຈແທ້ບໍ່ວ່າຈະລຶບ')} <strong>{subject}</strong>?</div>
-          <div className="small">{t('ເຄສ ແລະ ໄຟລ໌ແນບຈະຖືກລຶບຖາວອນ ກູ້ຄືນບໍ່ໄດ້')}</div>
+          <div className="small">{finalNote ?? t('ເຄສ ແລະ ໄຟລ໌ແນບຈະຖືກລຶບຖາວອນ ກູ້ຄືນບໍ່ໄດ້')}</div>
         </div>
       </div>
     </Modal>

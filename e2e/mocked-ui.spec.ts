@@ -125,12 +125,23 @@ async function mockSupabase(page: Page, me: string) {
       body: JSON.stringify(single && Array.isArray(body) ? body[0] ?? null : body),
     });
     if (path.startsWith('/auth/v1/user')) return send(user);
-    if (path === '/functions/v1/delete-case' && req.method() === 'POST') {
-      fnCalls.push({ name: 'delete-case', body: req.postData() ?? '' });
-      const id = JSON.parse(req.postData() ?? '{}').case_id;
+    if (path === '/rest/v1/rpc/purge_expired_trash') return send([]);
+    if (path === '/rest/v1/rpc/list_trash') {
+      return send([
+        { kind: 'case', id: cases[1].id, case_id: cases[1].id, case_number: cases[1].case_number, label: cases[1].title, file_type: null, file_size: 245760, file_count: 2, deleted_at: now, deleted_by_name: profiles[0].full_name },
+        { kind: 'attachment', id: 'att-trash-1', case_id: detail.id, case_number: detail.case_number, label: 'screenshot-20261216-100026.webp', file_type: 'image/webp', file_size: 93700, file_count: 1, deleted_at: new Date(Date.now() - 28 * 864e5).toISOString(), deleted_by_name: profiles[1].full_name },
+      ]);
+    }
+    if (path === '/rest/v1/rpc/restore_case' || path === '/rest/v1/rpc/restore_attachment' || path === '/rest/v1/rpc/purge_trash') {
+      fnCalls.push({ name: path.split('/').pop()!, body: req.postData() ?? '' });
+      return send(path.endsWith('purge_trash') ? [] : 'ok');
+    }
+    if (path === '/rest/v1/rpc/trash_case' && req.method() === 'POST') {
+      fnCalls.push({ name: 'trash_case', body: req.postData() ?? '' });
+      const id = JSON.parse(req.postData() ?? '{}').p_case_id;
       // CASE-2026-00003 ຈຳລອງວ່າລຶບບໍ່ໄດ້ ເພື່ອທົດສອບກໍລະນີລົ້ມເຫຼວ
-      if (cases.find((c) => c.id === id)?.case_number === 'CASE-2026-00003') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'boom' }) });
-      return send({ ok: true, case_number: cases.find((c) => c.id === id)?.case_number ?? '', files_removed: 0, files_failed: [] });
+      if (cases.find((c) => c.id === id)?.case_number === 'CASE-2026-00003') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ message: 'boom' }) });
+      return send(cases.find((c) => c.id === id)?.case_number ?? '');
     }
     if (path === '/rest/v1/profiles') {
       const id = url.searchParams.get('id');
@@ -398,16 +409,16 @@ test('admin deletes a case from the list after confirming', async ({ page }, inf
   // ຢືນຢັນຄົບ 2 ຊັ້ນ ຈຶ່ງລຶບ; ປຸ່ມຊັ້ນທີ 2 ລັອກໄວ້ກ່ອນ
   await btn.click();
   await dlg.getByRole('button', { name: 'ຕໍ່ໄປ' }).click();
-  const final = dlg.getByRole('button', { name: /ລຶບເຄສຖາວອນ/ });
+  const final = dlg.getByRole('button', { name: /ຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ/ });
   await expect(final).toBeDisabled();
   await page.screenshot({ path: `test-results/delete-step2-${info.project.name}.png` });
   expect(fnCalls.length).toBe(before);
   await expect(final).toBeEnabled({ timeout: 4000 });
   await final.click();
-  await expect(page.getByText('ລຶບເຄສ CASE-2026-00002 ແລ້ວ')).toBeVisible();
+  await expect(page.getByText('ຍ້າຍເຄສ CASE-2026-00002 ໄປຖັງຂີ້ເຫຍື້ອແລ້ວ')).toBeVisible();
   const call = fnCalls.slice(before);
   expect(call).toHaveLength(1);
-  expect(JSON.parse(call[0].body).case_id).toBe(cases.find((c) => c.case_number === 'CASE-2026-00002')!.id);
+  expect(JSON.parse(call[0].body).p_case_id).toBe(cases.find((c) => c.case_number === 'CASE-2026-00002')!.id);
 });
 
 test('admin selects several cases and deletes them together', async ({ page }, info) => {
@@ -438,8 +449,8 @@ test('admin selects several cases and deletes them together', async ({ page }, i
   await expect(dlg).toContainText('CASE-2026-00003');
   await dlg.getByRole('button', { name: 'ຕໍ່ໄປ' }).click();
   await expect(dlg).toContainText('2 ເຄສ');
-  await dlg.getByRole('button', { name: /ລຶບ 2 ເຄສຖາວອນ/ }).click(); // ລໍຖ້າປຸ່ມປົດລັອກເອງ
-  await expect(page.getByText('ລຶບແລ້ວ 1 ເຄສ')).toBeVisible();
+  await dlg.getByRole('button', { name: /ຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ/ }).click(); // ລໍຖ້າປຸ່ມປົດລັອກເອງ
+  await expect(page.getByText('ຍ້າຍ 1 ເຄສ ໄປຖັງຂີ້ເຫຍື້ອແລ້ວ')).toBeVisible();
   await expect(page.getByText(/ລຶບບໍ່ສຳເລັດ 1 ເຄສ: CASE-2026-00003/)).toBeVisible();
   expect(fnCalls.slice(before)).toHaveLength(2);
   // ເຄສທີ່ລຶບບໍ່ສຳເລັດຍັງຖືກເລືອກໄວ້ ໃຫ້ລອງໃໝ່ໄດ້
@@ -716,4 +727,29 @@ test('pasting text into a textarea is not hijacked', async ({ page }) => {
   });
   await expect(page.locator('img.file-thumb')).toHaveCount(0);
   await expect(page.getByText(/^screenshot-/)).toHaveCount(0);
+});
+
+test('admin restores and permanently deletes items in the trash', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/trash');
+  await expect(page.getByRole('heading', { name: 'ຖັງຂີ້ເຫຍື້ອ' })).toBeVisible();
+  await expect(page.getByText(cases[1].case_number)).toBeVisible();
+  await expect(page.getByText('screenshot-20261216-100026.webp')).toBeVisible();
+  await page.screenshot({ path: `test-results/trash-${info.project.name}.png`, fullPage: true });
+  const before = fnCalls.length;
+  await page.getByRole('button', { name: `ກູ້ຄືນ ${cases[1].case_number}` }).click();
+  await expect(page.getByText(`ກູ້ຄືນເຄສ ${cases[1].case_number} ແລ້ວ`)).toBeVisible();
+  await page.getByRole('button', { name: 'ລຶບຖາວອນ screenshot-20261216-100026.webp' }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByRole('button', { name: 'ຕໍ່ໄປ' }).click();
+  await dlg.getByRole('button', { name: /ລຶບຖາວອນ/ }).click();
+  await expect(page.getByText('ລຶບຖາວອນແລ້ວ')).toBeVisible();
+  expect(fnCalls.slice(before).map((c) => c.name)).toEqual(['restore_case', 'purge_trash']);
+  expect(JSON.parse(fnCalls[fnCalls.length - 1].body)).toEqual({ p_kind: 'attachment', p_id: 'att-trash-1' });
+});
+
+test('staff has no trash menu', async ({ page }) => {
+  await mockSupabase(page, S1);
+  await page.goto('/cases');
+  await expect(page.getByRole('link', { name: 'ຖັງຂີ້ເຫຍື້ອ' })).toHaveCount(0);
 });

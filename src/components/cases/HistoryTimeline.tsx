@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  FilePlus2, Pencil, ArrowRightLeft, UserCheck, MessageSquare, Paperclip, Trash2, FileX2, ChevronDown, ChevronUp,
+  FilePlus2, Pencil, ArrowRightLeft, UserCheck, MessageSquare, Paperclip, Trash2, FileX2, ArchiveRestore, Ban, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import type { CaseHistoryRow, CaseStatus, HistoryAction, Priority } from '../../types/database';
 import { useLookups } from '../../contexts/LookupsContext';
@@ -12,6 +12,7 @@ import { t } from '../../i18n';
 export const HISTORY_ICON: Record<HistoryAction, typeof Pencil> = {
   created: FilePlus2, updated: Pencil, status_changed: ArrowRightLeft, assigned: UserCheck,
   note_added: MessageSquare, attachment_added: Paperclip, attachment_deleted: FileX2, deleted: Trash2,
+  restored: ArchiveRestore, purged: Ban, attachment_restored: ArchiveRestore,
 };
 
 /** ຊ່ອງຂໍ້ຄວາມຍາວ: ບໍ່ສະແດງເກົ່າ → ໃໝ່ ເຕັມໆ ແຕ່ພັບໄວ້ໃຫ້ກົດເບິ່ງ */
@@ -68,10 +69,14 @@ export function HistoryDetail({ h }: { h: CaseHistoryRow }) {
       );
     case 'attachment_added':
     case 'attachment_deleted':
+    case 'attachment_restored':
       return <div className="small">{String((n.file_name ?? o.file_name) ?? '')}</div>;
     case 'created':
       return <div className="small text-secondary">{String(n.title ?? '')}</div>;
+    case 'restored':
+      return <div className="small text-secondary">{String(n.title ?? '')}</div>;
     case 'deleted':
+    case 'purged':
       return <div className="small text-secondary">{String(o.title ?? '')}</div>;
     default:
       return null;

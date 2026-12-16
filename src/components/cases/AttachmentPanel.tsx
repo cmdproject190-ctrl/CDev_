@@ -11,6 +11,7 @@ import { ConfirmDialog } from '../ui/Modal';
 import { EmptyState } from '../ui/States';
 import { FilePicker } from './FilePicker';
 import { FileViewer } from './FileViewer';
+import { TRASH_DAYS } from '../../services/trash';
 import { t } from '../../i18n';
 
 interface Props {
@@ -85,7 +86,7 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
     setBusy(true);
     try {
       await deleteAttachment(toDelete);
-      toast.success(t('ລຶບໄຟລ໌ {0} ແລ້ວ', toDelete.file_name));
+      toast.success(t('ຍ້າຍໄຟລ໌ {0} ໄປຖັງຂີ້ເຫຍື້ອແລ້ວ', toDelete.file_name));
       setToDelete(null);
       onChanged();
     } catch (e) {
@@ -139,7 +140,7 @@ export function AttachmentPanel({ caseId, caseNumber, items, onChanged }: Props)
       )}
       {toDelete && (
         <ConfirmDialog title={t('ລຶບໄຟລ໌ແນບ')} danger busy={busy} confirmLabel={t('ລຶບໄຟລ໌')}
-          message={<>{t('ຕ້ອງການລຶບໄຟລ໌')} <strong>{toDelete.file_name}</strong> {t('ແທ້ບໍ່? ການລຶບຈະຖືກບັນທຶກໃນປະຫວັດ')}</>}
+          message={<>{t('ຕ້ອງການລຶບໄຟລ໌')} <strong>{toDelete.file_name}</strong> {t('ແທ້ບໍ່? ໄຟລ໌ຈະຢູ່ໃນຖັງຂີ້ເຫຍື້ອ {0} ວັນ ຜູ້ດູແລລະບົບກູ້ຄືນໄດ້', TRASH_DAYS)}</>}
           onConfirm={() => void remove()} onClose={() => setToDelete(null)} />
       )}
     </div>

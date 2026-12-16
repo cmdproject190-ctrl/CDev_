@@ -15,6 +15,7 @@ import { CaseFilters } from '../components/cases/CaseFilters';
 import { CaseTable } from '../components/cases/CaseTable';
 import { t } from '../i18n';
 import { DeleteConfirm } from '../components/ui/DeleteConfirm';
+import { TRASH_DAYS } from '../services/trash';
 import { useToast } from '../contexts/ToastContext';
 import { toThaiError } from '../utils/errors';
 import type { CaseReportRow } from '../types/database';
@@ -85,12 +86,10 @@ export function CasesPage() {
     setProgress(0);
     const done: string[] = [];
     const failed: { row: CaseReportRow; err: unknown }[] = [];
-    let filesFailed = 0;
     for (const row of toDelete) {
       try {
-        const r = await deleteCase(row.id);
+        await deleteCase(row.id);
         done.push(row.id);
-        filesFailed += r.files_failed.length;
       } catch (err) {
         failed.push({ row, err });
       }
@@ -99,10 +98,9 @@ export function CasesPage() {
     setDeleting(false);
     setToDelete(null);
     setSelected((m) => { const n = new Map(m); for (const id of done) n.delete(id); return n; });
-    if (done.length === 1 && toDelete.length === 1) toast.success(t('ລຶບເຄສ {0} ແລ້ວ', toDelete[0].case_number));
-    else if (done.length) toast.success(t('ລຶບແລ້ວ {0} ເຄສ', done.length));
+    if (done.length === 1 && toDelete.length === 1) toast.success(t('ຍ້າຍເຄສ {0} ໄປຖັງຂີ້ເຫຍື້ອແລ້ວ', toDelete[0].case_number));
+    else if (done.length) toast.success(t('ຍ້າຍ {0} ເຄສ ໄປຖັງຂີ້ເຫຍື້ອແລ້ວ', done.length));
     if (failed.length) toast.error(t('ລຶບບໍ່ສຳເລັດ {0} ເຄສ: {1}', failed.length, `${failed[0].row.case_number} – ${toThaiError(failed[0].err)}`));
-    if (filesFailed) toast.error(t('ລຶບໄຟລ໌ໃນ Storage ບໍ່ສຳເລັດ {0} ໄຟລ໌ (ບໍ່ກະທົບຂໍ້ມູນເຄສ)', filesFailed));
     if (done.length) {
       // ลบหมดทั้งหน้า ให้ถอยกลับไปหน้าก่อน
       if (data && done.length >= data.rows.length && page > 1) setPage(page - 1); else void reload(true);
@@ -169,12 +167,13 @@ export function CasesPage() {
       {toDelete && (
         <DeleteConfirm title={toDelete.length === 1 ? t('ລຶບເຄສ') : t('ລຶບ {0} ເຄສ', toDelete.length)} busy={deleting}
           busyLabel={t('ກຳລັງລຶບ {0}/{1}', progress, toDelete.length)}
-          confirmLabel={toDelete.length === 1 ? t('ລຶບເຄສຖາວອນ') : t('ລຶບ {0} ເຄສຖາວອນ', toDelete.length)}
+          confirmLabel={t('ຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ')}
           subject={toDelete.length === 1 ? toDelete[0].case_number : t('{0} ເຄສ', toDelete.length)}
+          finalNote={t('ເຄສ ແລະ ໄຟລ໌ແນບຈະຢູ່ໃນຖັງຂີ້ເຫຍື້ອ {0} ວັນ ກູ້ຄືນໄດ້ຈາກເມນູຖັງຂີ້ເຫຍື້ອ ຫຼັງຈາກນັ້ນຈະຖືກລຶບຖາວອນ', TRASH_DAYS)}
           message={toDelete.length === 1
-            ? <>{t('ຕ້ອງການລຶບເຄສ')} <strong>{toDelete[0].case_number}</strong> {t('ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ການລຶບບໍ່ສາມາດຍ້ອນກັບໄດ້ ແຕ່ປະຫວັດການດຳເນີນງານຈະຍັງຖືກເກັບໄວ້')}</>
+            ? <>{t('ຕ້ອງການລຶບເຄສ')} <strong>{toDelete[0].case_number}</strong> {t('ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ເຄສຈະຖືກຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ ແລະ ກູ້ຄືນໄດ້ພາຍໃນ {0} ວັນ', TRASH_DAYS)}</>
             : <>
-              <p className="mb-2">{t('ຕ້ອງການລຶບ {0} ເຄສນີ້ ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ການລຶບບໍ່ສາມາດຍ້ອນກັບໄດ້ ແຕ່ປະຫວັດການດຳເນີນງານຈະຍັງຖືກເກັບໄວ້', toDelete.length)}</p>
+              <p className="mb-2">{t('ຕ້ອງການລຶບ {0} ເຄສນີ້ ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ເຄສຈະຖືກຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ ແລະ ກູ້ຄືນໄດ້ພາຍໃນ {1} ວັນ', toDelete.length, TRASH_DAYS)}</p>
               <ul className="bulk-list">
                 {toDelete.slice(0, 10).map((r) => <li key={r.id}><strong>{r.case_number}</strong> <span className="text-secondary">{r.title}</span></li>)}
                 {toDelete.length > 10 && <li className="text-secondary">{t('ແລະ ອີກ {0} ເຄສ', toDelete.length - 10)}</li>}

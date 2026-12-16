@@ -3,7 +3,8 @@ export type CaseStatus = 'new' | 'pending' | 'in_progress' | 'resolved' | 'close
 export type Priority = 'low' | 'medium' | 'high' | 'urgent';
 export type HistoryAction =
   | 'created' | 'updated' | 'status_changed' | 'assigned' | 'note_added'
-  | 'attachment_added' | 'attachment_deleted' | 'deleted';
+  | 'attachment_added' | 'attachment_deleted' | 'deleted'
+  | 'restored' | 'purged' | 'attachment_restored';
 
 export interface Profile {
   id: string;

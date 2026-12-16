@@ -1,6 +1,6 @@
 // ทดสอบการใช้งานจริงกับ Supabase ต้องมีบัญชีทดสอบใน .env:
 // TEST_ADMIN_EMAIL / TEST_ADMIN_PASSWORD / TEST_STAFF1_EMAIL / TEST_STAFF1_PASSWORD
-// เคสที่สร้างขึ้นต้นด้วย [E2E] และ Admin จะลบทิ้งตอนจบ (ต้อง deploy Edge Function delete-case แล้ว)
+// เคสที่สร้างขึ้นต้นด้วย [E2E] และ Admin จะลบทิ้งตอนจบ (ย้ายไปถังขยะ ต้องรัน migration 1800 แล้ว)
 import { expect, test, type Page } from '@playwright/test';
 
 const admin = { email: process.env.TEST_ADMIN_EMAIL, password: process.env.TEST_ADMIN_PASSWORD };
@@ -50,6 +50,6 @@ test('admin sees the staff case, changes status with a note, then deletes it', a
   await expect(page.getByText('ເລີ່ມດຳເນີນການ (E2E)')).toBeVisible();
   await page.getByRole('button', { name: 'ລຶບເຄສ' }).click();
   await page.getByRole('button', { name: 'ຕໍ່ໄປ' }).click();
-  await page.getByRole('button', { name: /ລຶບເຄສຖາວອນ/ }).click(); // ລໍຖ້າປຸ່ມຊັ້ນທີ 2 ປົດລັອກເອງ
+  await page.getByRole('button', { name: /ຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ/ }).click(); // ລໍຖ້າປຸ່ມຊັ້ນທີ 2 ປົດລັອກເອງ
   await expect(page).toHaveURL(/\/cases$/);
 });

@@ -7,6 +7,7 @@ import { useToast } from '../contexts/ToastContext';
 import { useAsync } from '../hooks/useAsync';
 import { useRealtime } from '../hooks/useRealtime';
 import { deleteCase, getCase, updateCase, type CasePayload } from '../services/cases';
+import { TRASH_DAYS } from '../services/trash';
 import { listAttachments } from '../services/attachments';
 import { addNote, listCaseHistory } from '../services/history';
 import type { CaseDetail } from '../types/database';
@@ -134,9 +135,8 @@ export function CaseDetailPage() {
   const doDelete = async () => {
     setDeleting(true);
     try {
-      const r = await deleteCase(kase.id);
-      toast.success(t('ລຶບເຄສ {0} ແລ້ວ', r.case_number));
-      if (r.files_failed.length) toast.error(t('ລຶບໄຟລ໌ໃນ Storage ບໍ່ສຳເລັດ {0} ໄຟລ໌ (ບໍ່ກະທົບຂໍ້ມູນເຄສ)', r.files_failed.length));
+      const num = await deleteCase(kase.id);
+      toast.success(t('ຍ້າຍເຄສ {0} ໄປຖັງຂີ້ເຫຍື້ອແລ້ວ', num));
       navigate('/cases', { replace: true });
     } catch (e) {
       toast.error(toThaiError(e));
@@ -285,8 +285,9 @@ export function CaseDetailPage() {
       {modal === 'status' && <StatusModal kase={kase} onClose={() => setModal(null)} onDone={() => { setModal(null); void reloadAll(); }} />}
       {modal === 'assign' && <AssignModal kase={kase} onClose={() => setModal(null)} onDone={() => { setModal(null); void reloadAll(); }} />}
       {modal === 'delete' && (
-        <DeleteConfirm title={t('ລຶບເຄສ')} busy={deleting} confirmLabel={t('ລຶບເຄສຖາວອນ')} subject={kase.case_number}
-          message={<>{t('ຕ້ອງການລຶບເຄສ')} <strong>{kase.case_number}</strong> {t('ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ການລຶບບໍ່ສາມາດຍ້ອນກັບໄດ້ ແຕ່ປະຫວັດການດຳເນີນງານຈະຍັງຖືກເກັບໄວ້')}</>}
+        <DeleteConfirm title={t('ລຶບເຄສ')} busy={deleting} confirmLabel={t('ຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ')} subject={kase.case_number}
+          finalNote={t('ເຄສ ແລະ ໄຟລ໌ແນບຈະຢູ່ໃນຖັງຂີ້ເຫຍື້ອ {0} ວັນ ກູ້ຄືນໄດ້ຈາກເມນູຖັງຂີ້ເຫຍື້ອ ຫຼັງຈາກນັ້ນຈະຖືກລຶບຖາວອນ', TRASH_DAYS)}
+          message={<>{t('ຕ້ອງການລຶບເຄສ')} <strong>{kase.case_number}</strong> {t('ແລະ ໄຟລ໌ແນບທັງໝົດແທ້ບໍ່? ເຄສຈະຖືກຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ ແລະ ກູ້ຄືນໄດ້ພາຍໃນ {0} ວັນ', TRASH_DAYS)}</>}
           onConfirm={() => void doDelete()} onClose={() => setModal(null)} />
       )}
     </>

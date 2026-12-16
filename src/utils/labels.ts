@@ -49,7 +49,10 @@ export const ACTION_LABEL: Record<HistoryAction, string> = lang === 'en'
     note_added: 'Note added',
     attachment_added: 'File attached',
     attachment_deleted: 'Attachment deleted',
-    deleted: 'Case deleted',
+    deleted: 'Moved to trash',
+    restored: 'Case restored',
+    purged: 'Permanently deleted',
+    attachment_restored: 'Attachment restored',
   }
   : {
     created: 'ສ້າງເຄສ',
@@ -59,7 +62,10 @@ export const ACTION_LABEL: Record<HistoryAction, string> = lang === 'en'
     note_added: 'ເພີ່ມບັນທຶກ',
     attachment_added: 'ແນບໄຟລ໌',
     attachment_deleted: 'ລຶບໄຟລ໌ແນບ',
-    deleted: 'ລຶບເຄສ',
+    deleted: 'ຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ',
+    restored: 'ກູ້ຄືນເຄສ',
+    purged: 'ລຶບຖາວອນ',
+    attachment_restored: 'ກູ້ຄືນໄຟລ໌ແນບ',
   };
 
 export const FIELD_LABEL: Record<string, string> = {

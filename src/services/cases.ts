@@ -167,9 +167,9 @@ export async function assignCase(id: string, assignee: string | null, note: stri
   return data as CaseRow;
 }
 
-export interface DeleteCaseResult { ok: boolean; case_number: string; files_removed: number; files_failed: string[] }
-
-export async function deleteCase(id: string): Promise<DeleteCaseResult> {
-  const { invokeFunction } = await import('./functions');
-  return invokeFunction<DeleteCaseResult>('delete-case', { case_id: id });
+/** ຍ້າຍເຄສເຂົ້າຖັງຂີ້ເຫຍື້ອ (Admin) ຄືນເລກເຄສ; ກູ້ຄືນ ຫຼື ລຶບຖາວອນໄດ້ຈາກໜ້າຖັງຂີ້ເຫຍື້ອ */
+export async function deleteCase(id: string): Promise<string> {
+  const { data, error } = await supabase.rpc('trash_case', { p_case_id: id });
+  if (error) throw error;
+  return data as string;
 }
