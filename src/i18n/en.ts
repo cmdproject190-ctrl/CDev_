@@ -631,6 +631,9 @@ export const EN: Record<string, string> = {
   'ເຫດຜົນ': 'Reason',
   'ກາຍກຳນົດ {0} ວັນ': 'Overdue by {0} days',
   'ໃກ້ຄົບກຳນົດ (ອີກ {0} ວັນ)': 'Due soon (in {0} days)',
+  'ກຳນົດເອງ': 'Custom',
+  'ຈາກວັນທີ': 'From',
+  'ຫາວັນທີ': 'To',
   // ຖັງຂີ້ເຫຍື້ອ
   'ຖັງຂີ້ເຫຍື້ອ': 'Trash',
   'ຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ': 'Move to trash',

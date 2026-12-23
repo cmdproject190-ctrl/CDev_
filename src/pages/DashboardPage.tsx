@@ -17,16 +17,33 @@ import { addDays, daysBetween, dueInfo, formatDateTime, formatNumber, formatPeri
 import { fillTimeline } from '../utils/timeline';
 import { t } from '../i18n';
 
-type Range = '30d' | '90d' | 'year' | 'all';
+type Range = '30d' | '90d' | 'year' | 'all' | 'custom';
 const RANGES: { key: Range; label: string }[] = [
   { key: '30d', label: t('30 ວັນ') },
   { key: '90d', label: t('90 ວັນ') },
   { key: 'year', label: t('ປີນີ້') },
   { key: 'all', label: t('ທັງໝົດ') },
+  { key: 'custom', label: t('ກຳນົດເອງ') },
 ];
 
-function rangeParams(r: Range): { from: string | null; bucket: 'day' | 'week' | 'month' } {
+type Bucket = 'day' | 'week' | 'month';
+
+/** ຊ່ວງທີ່ກຳນົດເອງ: ສັ້ນສະແດງລາຍວັນ, ກາງສະແດງລາຍອາທິດ, ຍາວສະແດງລາຍເດືອນ */
+function customBucket(from: string, to: string): Bucket {
+  const days = daysBetween(from, to) + 1;
+  return days <= 31 ? 'day' : days <= 180 ? 'week' : 'month';
+}
+
+function rangeParams(r: Range, custom: { from: string; to: string }): { from: string | null; to: string | null; bucket: Bucket } {
   const today = todayBangkok();
+  if (r === 'custom') {
+    const [from, to] = [custom.from, custom.to].sort();
+    return { from, to, bucket: customBucket(from, to) };
+  }
+  return { ...presetParams(r, today), to: null };
+}
+
+function presetParams(r: Exclude<Range, 'custom'>, today: string): { from: string | null; bucket: Bucket } {
   if (r === '30d') return { from: addDays(today, -29), bucket: 'week' };
   if (r === '90d') return { from: addDays(today, -89), bucket: 'week' };
   if (r === 'year') return { from: `${today.slice(0, 4)}-01-01`, bucket: 'month' };
@@ -217,16 +234,17 @@ function SourceTable({ data, link }: { data: DashboardSummary; link: Link_ }) {
 
 export function DashboardPage() {
   const [range, setRange] = useState<Range>('90d');
-  const { from, bucket } = rangeParams(range);
-  const { data, error, loading, reload } = useAsync(() => getDashboard(from, null, bucket), [from, bucket]);
+  const [custom, setCustom] = useState(() => ({ from: addDays(todayBangkok(), -29), to: todayBangkok() }));
+  const { from, to, bucket } = rangeParams(range, custom);
+  const { data, error, loading, reload } = useAsync(() => getDashboard(from, to, bucket), [from, to, bucket]);
   const urgentQ = useAsync(() => listAttentionCases(6), []);
-  const timeline = useMemo(() => (data ? fillTimeline(data.timeline, bucket, from, todayBangkok()) : []), [data, bucket, from]);
+  const timeline = useMemo(() => (data ? fillTimeline(data.timeline, bucket, from, to ?? todayBangkok()) : []), [data, bucket, from, to]);
   const rt = useRealtime([{ table: 'cases' }, { table: 'case_history' }], () => {
     void reload(true); void urgentQ.reload(true);
   });
   /** ລິ້ງໄປໜ້າລາຍການເຄສ ໂດຍຮັກສາຊ່ວງເວລາທີ່ເລືອກໄວ້ */
   const casesLink = (params: Record<string, string>) => {
-    const qs = new URLSearchParams({ ...params, ...(from ? { from } : {}) });
+    const qs = new URLSearchParams({ ...params, ...(from ? { from } : {}), ...(to ? { to } : {}) });
     return `/cases?${qs.toString()}`;
   };
 
@@ -277,6 +295,21 @@ export function DashboardPage() {
           </button>
         ))}
       </div>
+      {range === 'custom' && (
+        <div className="date-range mb-3">
+          <label>
+            <span>{t('ຈາກວັນທີ')}</span>
+            <input type="date" className="form-control form-control-sm" value={custom.from} max={todayBangkok()}
+              onChange={(e) => { if (e.target.value) setCustom((c) => ({ ...c, from: e.target.value })); }} />
+          </label>
+          <label>
+            <span>{t('ຫາວັນທີ')}</span>
+            <input type="date" className="form-control form-control-sm" value={custom.to} max={todayBangkok()}
+              onChange={(e) => { if (e.target.value) setCustom((c) => ({ ...c, to: e.target.value })); }} />
+          </label>
+          {from && to && <span className="small text-secondary">{t('{0} ວັນ', daysBetween(from, to) + 1)}</span>}
+        </div>
+      )}
 
       {error && !data ? <ErrorState error={error} onRetry={() => void reload()} /> : !data ? <LoadingState /> : (
         <>

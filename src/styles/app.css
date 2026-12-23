@@ -210,6 +210,9 @@ a.stat-tile:hover { border-color: #9db7df; }
 .segmented { display: inline-flex; background: var(--hover-bg); border-radius: 8px; padding: 3px; gap: 2px; }
 .segmented button { border: 0; background: transparent; padding: 5px 12px; border-radius: 6px; font-size: .85rem; color: var(--text-2); }
 .segmented button:hover { color: var(--text); }
+.date-range { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .75rem; }
+.date-range label { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; color: var(--text-2); }
+.date-range input { width: 160px; }
 .segmented-sm { padding: 2px; }
 .segmented-sm button { padding: 3px 10px; font-size: .8rem; }
 .segmented button.active { background: #fff; color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }

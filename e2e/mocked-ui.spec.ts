@@ -104,6 +104,7 @@ function b64url(o: object) {
 const uploads: { path: string; method: string; contentType?: string; size?: number; body?: string }[] = [];
 const fnCalls: { name: string; body: string }[] = [];
 const settingWrites: string[] = [];
+const dashCalls: string[] = [];
 
 async function mockSupabase(page: Page, me: string) {
   const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -154,7 +155,7 @@ async function mockSupabase(page: Page, me: string) {
     if (path === '/rest/v1/case_functions') return send(functions);
     if (path === '/rest/v1/system_settings' && req.method() === 'POST') { settingWrites.push(req.postData() ?? ''); return send(null); }
     if (path === '/rest/v1/system_settings') return send([{ id: 's1', setting_key: 'organization_name', setting_value: 'สำนักงานตัวอย่าง', updated_at: now, updated_by: ADMIN }]);
-    if (path === '/rest/v1/rpc/dashboard_summary') return send(summary);
+    if (path === '/rest/v1/rpc/dashboard_summary') { dashCalls.push(req.postData() ?? ''); return send(summary); }
     if (path === '/rest/v1/cases_report') return send(cases, cases.length);
     if (path === '/rest/v1/cases') return send([detail]);
     if (path === '/rest/v1/case_history') return send(history, history.length);
@@ -752,4 +753,15 @@ test('staff has no trash menu', async ({ page }) => {
   await mockSupabase(page, S1);
   await page.goto('/cases');
   await expect(page.getByRole('link', { name: 'ຖັງຂີ້ເຫຍື້ອ' })).toHaveCount(0);
+});
+
+test('dashboard accepts a custom date range', async ({ page }, info) => {
+  await mockSupabase(page, ADMIN);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'ກຳນົດເອງ' }).click();
+  await page.getByLabel('ຈາກວັນທີ').fill('2026-12-01');
+  await page.getByLabel('ຫາວັນທີ').fill('2026-12-10');
+  await expect(page.getByText('10 ວັນ')).toBeVisible();
+  await expect.poll(() => dashCalls.map((b) => JSON.parse(b)).some((b) => b.p_from === '2026-12-01' && b.p_to === '2026-12-10' && b.p_bucket === 'day')).toBe(true);
+  await page.screenshot({ path: `test-results/dashboard-custom-${info.project.name}.png` });
 });
